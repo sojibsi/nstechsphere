@@ -872,6 +872,8 @@ class LocalDatabase {
       is_featured: !!data.is_featured,
       status: data.status || 'published',
       tags: data.tags || [],
+      seo_title: data.seo_title || data.name || '',
+      seo_description: data.seo_description || data.short_description || '',
       specifications: data.specifications || [],
       images: data.images || [
         {

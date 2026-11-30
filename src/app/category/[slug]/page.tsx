@@ -3,6 +3,64 @@ import { ProductCard } from '@/components/storefront/ProductCard';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import type { Metadata } from 'next';
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nstechsphere.store';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = db.getCategoryBySlug(slug);
+
+  if (!category) {
+    return { title: 'Category Not Found | NS TechSphere' };
+  }
+
+  const title = `${category.name} Price in Bangladesh | Buy Online at NS TechSphere`;
+  const description =
+    category.description ||
+    `Explore authentic ${category.name} collection at NS TechSphere. Best prices in Bangladesh with brand warranty and fast cash on delivery.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      category.name,
+      category.name_bn || '',
+      `${category.name} BD`,
+      `${category.name} price in Bangladesh`,
+      'NS TechSphere',
+      'authentic electronics BD',
+    ].filter(Boolean),
+    alternates: {
+      canonical: `${siteUrl}/category/${category.slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${siteUrl}/category/${category.slug}`,
+      siteName: 'NS TechSphere',
+      images: [
+        {
+          url: category.image_url || '/placeholder.png',
+          width: 800,
+          height: 600,
+          alt: category.name,
+        },
+      ],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [category.image_url || '/placeholder.png'],
+    },
+  };
+}
 
 export default async function CategoryPage({
   params,

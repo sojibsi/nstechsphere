@@ -4,7 +4,7 @@ import { ProductDetailsClient } from './ProductDetailsClient';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import type { Metadata } from 'next';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nstechsphere.store';
 
 export async function generateMetadata({
   params,
@@ -15,14 +15,18 @@ export async function generateMetadata({
   const product = db.getProductBySlug(slug);
 
   if (!product) {
-    return { title: 'Product Not Found | Gadget & Gear' };
+    return { title: 'Product Not Found | NS TechSphere' };
   }
 
   const price = product.sale_price ?? product.regular_price;
-  const title = `${product.name} - Price in Bangladesh (৳${price.toLocaleString()})`;
-  const description =
-    product.short_description ||
-    `${product.name} available at Gadget & Gear Bangladesh. 100% authentic with ${product.warranty || 'Official Brand Warranty'} and cash on delivery.`;
+  const title = product.seo_title
+    ? product.seo_title
+    : `${product.name} - Price in Bangladesh (৳${price.toLocaleString()}) | NS TechSphere`;
+  
+  const description = product.seo_description
+    ? product.seo_description
+    : (product.short_description ||
+      `Buy authentic ${product.name} at best price in Bangladesh from NS TechSphere. Genuine gadget with ${product.warranty || 'Official Brand Warranty'} and fast Cash on Delivery.`);
 
   return {
     title,
@@ -30,7 +34,8 @@ export async function generateMetadata({
     keywords: [
       product.name,
       `${product.name} price in bd`,
-      `${product.brand?.name} Bangladesh`,
+      `${product.brand?.name || 'Electronics'} Bangladesh`,
+      'NS TechSphere',
       product.sku,
       ...product.tags,
     ],
@@ -41,7 +46,7 @@ export async function generateMetadata({
       title,
       description,
       url: `${siteUrl}/products/${product.slug}`,
-      siteName: 'Gadget & Gear Bangladesh',
+      siteName: 'NS TechSphere',
       images: [
         {
           url: product.images[0]?.image_url || '/placeholder.png',

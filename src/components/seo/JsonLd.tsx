@@ -103,7 +103,7 @@ export function ProductJsonLd({ product, url, currency = 'BDT' }: ProductJsonLdP
         : 'https://schema.org/OutOfStock',
       seller: {
         '@type': 'Organization',
-        name: 'Gadget & Gear',
+        name: 'NS TechSphere',
       },
       hasMerchantReturnPolicy: {
         '@type': 'MerchantReturnPolicy',
