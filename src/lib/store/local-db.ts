@@ -1413,6 +1413,20 @@ class LocalDatabase {
     return true;
   }
 
+  updateReview(reviewId: string, updates: Partial<Review>): Review | null {
+    const review = this.reviews.find((r) => r.id === reviewId);
+    if (!review) return null;
+    Object.assign(review, updates);
+    return review;
+  }
+
+  deleteReview(reviewId: string): boolean {
+    const idx = this.reviews.findIndex((r) => r.id === reviewId);
+    if (idx === -1) return false;
+    this.reviews.splice(idx, 1);
+    return true;
+  }
+
   // --- CMS Static Pages ---
   getPages(): StaticPage[] {
     return this.pages;
