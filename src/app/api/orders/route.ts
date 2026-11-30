@@ -96,13 +96,11 @@ export async function POST(request: Request) {
 
     const order = db.createOrder(validated.data);
 
-    // Auto-sync order to Google Sheet if enabled
+    // Auto-sync order to Google Sheet synchronously before returning
     try {
       const settings = db.getSettings();
       if (settings.google_sheets?.enabled && settings.google_sheets?.webhook_url) {
-        syncOrderToGoogleSheet(order).catch((syncErr) => {
-          console.warn('[Google Sheets Sync Error]', syncErr);
-        });
+        await syncOrderToGoogleSheet(order);
       }
     } catch (e) {
       console.warn('[Google Sheets Pre-sync Error]', e);

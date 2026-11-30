@@ -1,3 +1,15 @@
+let fsModule: any = null;
+let ORDERS_FILE = '';
+
+if (typeof window === 'undefined') {
+  try {
+    fsModule = require('fs');
+    const pathModule = require('path');
+    const osModule = require('os');
+    ORDERS_FILE = pathModule.join(osModule.tmpdir(), 'ns_orders.json');
+  } catch {}
+}
+
 import {
   Product,
   Category,
@@ -1046,11 +1058,25 @@ class LocalDatabase {
 
   // --- Orders ---
   getOrders(): Order[] {
+    try {
+      if (fsModule && ORDERS_FILE && fsModule.existsSync(ORDERS_FILE)) {
+        const fileContent = fsModule.readFileSync(ORDERS_FILE, 'utf8');
+        const saved = JSON.parse(fileContent);
+        if (Array.isArray(saved) && saved.length >= this.orders.length) {
+          this.orders = saved;
+        }
+      }
+    } catch {}
     return this.orders;
   }
 
   getOrderByNumber(orderNumber: string): Order | undefined {
-    return this.orders.find((o) => o.order_number === orderNumber);
+    let order = this.orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
+    if (!order) {
+      this.getOrders();
+      order = this.orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
+    }
+    return order;
   }
 
   createOrder(orderData: {
@@ -1160,6 +1186,11 @@ class LocalDatabase {
     };
 
     this.orders.unshift(newOrder);
+    try {
+      if (fsModule && ORDERS_FILE) {
+        fsModule.writeFileSync(ORDERS_FILE, JSON.stringify(this.orders), 'utf8');
+      }
+    } catch {}
     this.logActivity(orderData.customer_email || 'guest', 'PLACE_ORDER', 'ORDER', newOrder.order_number, {
       grand_total: grandTotal,
       items_count: orderItems.length,

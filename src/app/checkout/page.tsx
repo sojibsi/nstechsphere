@@ -107,6 +107,9 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (res.ok && data.order_number) {
+        try {
+          localStorage.setItem('ns_last_order', JSON.stringify(data));
+        } catch {}
         clearCart();
         showToast(t.orderSuccessTitle, 'success');
         router.push(`/order-confirmation/${data.order_number}`);
