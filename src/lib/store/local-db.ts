@@ -1056,6 +1056,13 @@ class LocalDatabase {
     return this.brands[idx];
   }
 
+  deleteBrand(id: string): boolean {
+    const idx = this.brands.findIndex((b) => b.id === id);
+    if (idx === -1) return false;
+    this.brands.splice(idx, 1);
+    return true;
+  }
+
   // --- Orders ---
   getOrders(): Order[] {
     try {
@@ -1219,6 +1226,19 @@ class LocalDatabase {
     const order = this.orders.find((o) => o.id === orderId);
     if (!order) return false;
     order.tracking_number = trackingNumber;
+    return true;
+  }
+
+  deleteOrder(id: string): boolean {
+    const idx = this.orders.findIndex((o) => o.id === id || o.order_number === id);
+    if (idx === -1) return false;
+    const removed = this.orders.splice(idx, 1)[0];
+    try {
+      if (fsModule && ORDERS_FILE) {
+        fsModule.writeFileSync(ORDERS_FILE, JSON.stringify(this.orders), 'utf8');
+      }
+    } catch {}
+    this.logActivity('admin@nstechsphere.store', 'DELETE_ORDER', 'ORDER', removed.order_number);
     return true;
   }
 

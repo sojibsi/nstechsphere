@@ -12,6 +12,10 @@ import {
   Search,
   Check,
   X,
+  Eye,
+  EyeOff,
+  CheckSquare,
+  Square,
 } from 'lucide-react';
 
 export default function AdminProductsPage() {
@@ -20,6 +24,8 @@ export default function AdminProductsPage() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
 
   // Modal State for Add / Edit
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -141,7 +147,75 @@ export default function AdminProductsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to permanently delete this product?')) return;
     await fetch(`/api/products/${id}`, { method: 'DELETE' });
+    setSelectedIds((prev) => prev.filter((item) => item !== id));
     loadData();
+  };
+
+  const handleToggleVisibility = async (p: Product) => {
+    const nextStatus = p.status === 'published' ? 'draft' : 'published';
+    await fetch(`/api/products/${p.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    loadData();
+  };
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = (filteredIds: string[]) => {
+    if (selectedIds.length === filteredIds.length && filteredIds.length > 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(filteredIds);
+    }
+  };
+
+  const handleBulkStatus = async (status: 'published' | 'draft') => {
+    if (selectedIds.length === 0) return;
+    setIsBulkProcessing(true);
+    try {
+      await Promise.all(
+        selectedIds.map((id) =>
+          fetch(`/api/products/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status }),
+          })
+        )
+      );
+      setSelectedIds([]);
+      loadData();
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (
+      !confirm(
+        `Are you sure you want to permanently delete ${selectedIds.length} selected product(s)?`
+      )
+    ) {
+      return;
+    }
+    setIsBulkProcessing(true);
+    try {
+      await Promise.all(
+        selectedIds.map((id) =>
+          fetch(`/api/products/${id}`, { method: 'DELETE' })
+        )
+      );
+      setSelectedIds([]);
+      loadData();
+    } finally {
+      setIsBulkProcessing(false);
+    }
   };
 
   const handleDuplicate = async (p: Product) => {
@@ -219,17 +293,83 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Search Input */}
-      <div className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 max-w-sm">
-        <Search className="w-4 h-4 text-neutral-400 ml-2" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter by title or SKU..."
-          className="text-xs bg-transparent text-foreground outline-none w-full"
-        />
+      {/* Search & Selection Indicator */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 max-w-sm w-full">
+          <Search className="w-4 h-4 text-neutral-400 ml-2 shrink-0" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter by title or SKU..."
+            className="text-xs bg-transparent text-foreground outline-none w-full"
+          />
+        </div>
+
+        {selectedIds.length > 0 && (
+          <div className="flex items-center gap-2 text-xs text-neutral-500 font-medium">
+            <span>{selectedIds.length} of {filtered.length} selected</span>
+            <button
+              onClick={() => setSelectedIds([])}
+              className="text-[11px] underline hover:text-foreground ml-1"
+            >
+              Clear
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Floating Bulk Actions Bar */}
+      {selectedIds.length > 0 && (
+        <div className="sticky top-20 z-30 p-3 sm:px-5 sm:py-3.5 rounded-2xl bg-black/90 dark:bg-white/95 text-white dark:text-black backdrop-blur-md shadow-2xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center gap-2 text-xs font-bold">
+            <span className="w-6 h-6 rounded-full bg-white/20 dark:bg-black/10 flex items-center justify-center text-[11px]">
+              {selectedIds.length}
+            </span>
+            <span>Items Selected</span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              disabled={isBulkProcessing}
+              onClick={() => handleBulkStatus('draft')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 dark:bg-black/10 hover:bg-white/20 dark:hover:bg-black/20 text-xs font-semibold transition-colors disabled:opacity-50"
+              title="Hide all selected products from the storefront"
+            >
+              <EyeOff className="w-3.5 h-3.5" />
+              <span>Hide (Draft)</span>
+            </button>
+
+            <button
+              disabled={isBulkProcessing}
+              onClick={() => handleBulkStatus('published')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 dark:bg-black/10 hover:bg-white/20 dark:hover:bg-black/20 text-xs font-semibold transition-colors disabled:opacity-50"
+              title="Unhide and publish all selected products to the storefront"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Unhide (Publish)</span>
+            </button>
+
+            <button
+              disabled={isBulkProcessing}
+              onClick={handleBulkDelete}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/20 text-red-300 dark:bg-red-500/10 dark:text-red-600 hover:bg-red-500/30 text-xs font-bold transition-colors disabled:opacity-50"
+              title="Permanently delete all selected products"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete ({selectedIds.length})</span>
+            </button>
+
+            <button
+              onClick={() => setSelectedIds([])}
+              className="p-1.5 rounded-xl hover:bg-white/10 dark:hover:bg-black/10 text-neutral-400 hover:text-white dark:hover:text-black transition-colors"
+              title="Deselect All"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Table */}
       <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 overflow-hidden shadow-sm">
@@ -237,6 +377,15 @@ export default function AdminProductsPage() {
           <table className="w-full text-xs text-left">
             <thead className="bg-neutral-50 dark:bg-neutral-900/60 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 font-semibold uppercase tracking-wider text-[10px]">
               <tr>
+                <th className="py-3 px-4 w-10 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all products"
+                    checked={filtered.length > 0 && selectedIds.length === filtered.length}
+                    onChange={() => handleSelectAll(filtered.map((p) => p.id))}
+                    className="w-4 h-4 rounded border-neutral-300 dark:border-neutral-700 text-black dark:text-white cursor-pointer accent-black dark:accent-white"
+                  />
+                </th>
                 <th className="py-3 px-4">Device</th>
                 <th className="py-3 px-4">SKU</th>
                 <th className="py-3 px-4">Price (BDT)</th>
@@ -246,71 +395,112 @@ export default function AdminProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-              {filtered.map((product) => (
-                <tr key={product.id} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30">
-                  <td className="py-3 px-4 flex items-center gap-3">
-                    <img
-                      src={product.images[0]?.image_url || '/placeholder.png'}
-                      alt=""
-                      className="w-10 h-10 object-cover rounded-lg border border-neutral-200 dark:border-neutral-800 shrink-0"
-                    />
-                    <div>
-                      <div className="font-semibold text-foreground line-clamp-1">
-                        {product.name}
+              {filtered.map((product) => {
+                const isSelected = selectedIds.includes(product.id);
+                const isPublished = product.status === 'published';
+
+                return (
+                  <tr
+                    key={product.id}
+                    className={`transition-colors ${
+                      isSelected
+                        ? 'bg-neutral-100/70 dark:bg-neutral-900/60'
+                        : 'hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30'
+                    }`}
+                  >
+                    <td className="py-3 px-4 text-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${product.name}`}
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(product.id)}
+                        className="w-4 h-4 rounded border-neutral-300 dark:border-neutral-700 text-black dark:text-white cursor-pointer accent-black dark:accent-white"
+                      />
+                    </td>
+                    <td className="py-3 px-4 flex items-center gap-3">
+                      <img
+                        src={product.images[0]?.image_url || '/placeholder.png'}
+                        alt=""
+                        className="w-10 h-10 object-cover rounded-lg border border-neutral-200 dark:border-neutral-800 shrink-0"
+                      />
+                      <div>
+                        <div className="font-semibold text-foreground line-clamp-1">
+                          {product.name}
+                        </div>
+                        <div className="text-[11px] text-neutral-400">
+                          {product.brand?.name || 'Authentic'}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-neutral-400">
-                        {product.brand?.name || 'Authentic'}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 font-mono font-medium">{product.sku}</td>
-                  <td className="py-3 px-4 font-bold text-foreground">
-                    {formatPrice(product.sale_price ?? product.regular_price)}
-                    {product.sale_price && (
-                      <span className="text-[10px] text-neutral-400 line-through ml-1.5 font-normal">
-                        {formatPrice(product.regular_price)}
+                    </td>
+                    <td className="py-3 px-4 font-mono font-medium">{product.sku}</td>
+                    <td className="py-3 px-4 font-bold text-foreground">
+                      {formatPrice(product.sale_price ?? product.regular_price)}
+                      {product.sale_price && (
+                        <span className="text-[10px] text-neutral-400 line-through ml-1.5 font-normal">
+                          {formatPrice(product.regular_price)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`font-semibold ${
+                          product.stock_quantity < 10 ? 'text-red-500' : 'text-foreground'
+                        }`}
+                      >
+                        {product.stock_quantity} units
                       </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`font-semibold ${
-                        product.stock_quantity < 10 ? 'text-red-500' : 'text-foreground'
-                      }`}
-                    >
-                      {product.stock_quantity} units
-                    </span>
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-                      {product.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-right space-x-2">
-                    <button
-                      onClick={() => openEditModal(product)}
-                      className="p-1.5 text-neutral-400 hover:text-foreground transition-colors"
-                      title="Edit Product"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDuplicate(product)}
-                      className="p-1.5 text-neutral-400 hover:text-foreground transition-colors"
-                      title="Duplicate"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(product.id)}
-                      className="p-1.5 text-neutral-400 hover:text-red-500 transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-3 px-4">
+                      <button
+                        onClick={() => handleToggleVisibility(product)}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-colors inline-flex items-center gap-1 ${
+                          isPublished
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                            : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-400 border-neutral-300 dark:border-neutral-700'
+                        }`}
+                        title={isPublished ? 'Click to Hide (Draft)' : 'Click to Unhide (Publish)'}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${isPublished ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
+                        <span>{product.status}</span>
+                      </button>
+                    </td>
+                    <td className="py-3 px-4 text-right space-x-1.5">
+                      <button
+                        onClick={() => handleToggleVisibility(product)}
+                        className={`p-1.5 rounded-lg transition-colors ${
+                          isPublished
+                            ? 'text-neutral-400 hover:text-amber-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                            : 'text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                        }`}
+                        title={isPublished ? 'Hide from store (Set Draft)' : 'Unhide / Publish to store'}
+                      >
+                        {isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                      <button
+                        onClick={() => openEditModal(product)}
+                        className="p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
+                        title="Edit Product"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDuplicate(product)}
+                        className="p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
+                        title="Duplicate"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(product.id)}
+                        className="p-1.5 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
