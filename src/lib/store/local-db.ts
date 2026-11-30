@@ -48,8 +48,9 @@ const initialSettings: WebsiteSettings = {
     youtube: 'https://www.youtube.com/@nstechsphere',
   },
   google_sheets: {
-    enabled: false,
-    webhook_url: '',
+    enabled: true,
+    webhook_url:
+      'https://script.google.com/macros/s/AKfycbz_XhhWdGHI6FkEwp_FaFxikU46SCAEAV9hQH-wts8FrvlINcIpJ878VsW6916lVz4/exec',
     sheet_name: 'NS TechSphere Order Management',
     auto_sync: true,
   },
