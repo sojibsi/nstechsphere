@@ -718,79 +718,7 @@ const initialCoupons: Coupon[] = [
   },
 ];
 
-const initialOrders: Order[] = [
-  {
-    id: 'ord-101',
-    order_number: 'NS-20261125-4821',
-    customer_name: 'Tanvir Hossain',
-    customer_email: 'tanvir.dev@gmail.com',
-    customer_phone: '+8801712345678',
-    division: 'Dhaka',
-    district: 'Dhaka',
-    area: 'Gulshan-2',
-    full_address: 'House 14, Road 45, Gulshan-2, Dhaka',
-    order_notes: 'Please call before delivery',
-    subtotal: 179900,
-    discount: 2500,
-    shipping_charge: 70,
-    grand_total: 177470,
-    order_status: 'processing',
-    payment_status: 'unpaid',
-    payment_method: 'cod',
-    tracking_number: 'TRK-DH-84912',
-    created_at: new Date(Date.now() - 3600000 * 12).toISOString(),
-    items: [
-      {
-        id: 'ord-item-1',
-        order_id: 'ord-101',
-        product_id: 'prod-iphone-16-pro-max',
-        variant_id: 'var-1',
-        product_name: 'iPhone 16 Pro Max 256GB - Titanium',
-        variant_name: 'Natural Titanium / 256GB',
-        sku: 'APL-IP16PM-256-NT',
-        unit_price: 179900,
-        quantity: 1,
-        total_price: 179900,
-        image_url: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?q=80&w=400&auto=format&fit=crop',
-      },
-    ],
-  },
-  {
-    id: 'ord-102',
-    order_number: 'NS-20261124-9124',
-    customer_name: 'Nusrat Jahan',
-    customer_email: 'nusrat.jahan@hotmail.com',
-    customer_phone: '+8801819876543',
-    division: 'Chittagong',
-    district: 'Chittagong',
-    area: 'Nasirabad',
-    full_address: 'Flat B3, Green Valley, Nasirabad, Chittagong',
-    subtotal: 38900,
-    discount: 0,
-    shipping_charge: 130,
-    grand_total: 39030,
-    order_status: 'shipped',
-    payment_status: 'unpaid',
-    payment_method: 'cod',
-    tracking_number: 'SA-CTG-55109',
-    created_at: new Date(Date.now() - 3600000 * 36).toISOString(),
-    items: [
-      {
-        id: 'ord-item-2',
-        order_id: 'ord-102',
-        product_id: 'prod-sony-wh1000xm5',
-        variant_id: 'var-sony-blk',
-        product_name: 'Sony WH-1000XM5 Wireless Headphones',
-        variant_name: 'Midnight Black',
-        sku: 'SNY-WH1000XM5-BLK',
-        unit_price: 38900,
-        quantity: 1,
-        total_price: 38900,
-        image_url: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=400&auto=format&fit=crop',
-      },
-    ],
-  },
-];
+const initialOrders: Order[] = [];
 
 const initialReviews: Review[] = [
   {
@@ -1069,7 +997,7 @@ class LocalDatabase {
       if (fsModule && ORDERS_FILE && fsModule.existsSync(ORDERS_FILE)) {
         const fileContent = fsModule.readFileSync(ORDERS_FILE, 'utf8');
         const saved = JSON.parse(fileContent);
-        if (Array.isArray(saved) && saved.length >= this.orders.length) {
+        if (Array.isArray(saved)) {
           this.orders = saved;
         }
       }
