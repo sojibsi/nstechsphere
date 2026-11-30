@@ -14,6 +14,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { language, settings, addToCart, wishlist, toggleWishlist, t } = useApp();
   const [isHovered, setIsHovered] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
 
   const isWishlisted = wishlist.includes(product.id);
   const displayName = language === 'bn' ? product.name_bn || product.name : product.name;
@@ -29,6 +30,15 @@ export function ProductCard({ product }: ProductCardProps) {
   // Secondary image on hover if available
   const primaryImg = product.images[0]?.image_url || '/placeholder.png';
   const secondaryImg = product.images[1]?.image_url || primaryImg;
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    addToCart(product, 1);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 1200);
+  };
 
   return (
     <div
@@ -77,6 +87,10 @@ export function ProductCard({ product }: ProductCardProps) {
           alt={product.name}
           className="w-full h-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
           loading="lazy"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src =
+              'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=800&auto=format&fit=crop';
+          }}
         />
         {isOutOfStock && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center">
@@ -124,26 +138,39 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         {/* Price & Action */}
-        <div className="pt-2 sm:pt-3 border-t border-neutral-100 dark:border-neutral-900 flex items-center justify-between mt-auto gap-1.5 sm:gap-2">
-          <div>
-            <div className="text-sm sm:text-base md:text-lg font-black text-foreground tracking-tight">
+        <div className="pt-2 sm:pt-2.5 border-t border-neutral-100 dark:border-neutral-900 flex items-center justify-between mt-auto gap-2">
+          <div className="flex flex-col">
+            <span className="text-xs sm:text-sm md:text-base font-black text-foreground tracking-tight">
               {formatPrice(currentPrice, settings.general.currency_symbol)}
-            </div>
+            </span>
             {hasDiscount && (
-              <div className="text-[10px] sm:text-xs text-neutral-400 line-through">
+              <span className="text-[10px] sm:text-[11px] text-neutral-400 line-through -mt-0.5 font-normal">
                 {formatPrice(product.regular_price, settings.general.currency_symbol)}
-              </div>
+              </span>
             )}
           </div>
 
           <button
-            onClick={() => addToCart(product, 1)}
+            onClick={handleAddToCart}
             disabled={isOutOfStock}
             aria-label="Add to cart"
-            className="flex items-center justify-center gap-1.5 p-2 sm:px-3.5 sm:py-2.5 rounded-xl liquid-glass-primary text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm shrink-0"
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-200 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 border ${
+              isAdded
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800 shadow-xs'
+                : 'bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 border-transparent shadow-xs'
+            }`}
           >
-            <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.addToCart}</span>
+            {isAdded ? (
+              <>
+                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500 animate-in zoom-in-50 duration-150 shrink-0" />
+                <span className="font-bold text-[11px]">Added</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="hidden xs:inline sm:inline">{t.addToCart}</span>
+              </>
+            )}
           </button>
         </div>
       </div>
