@@ -3,7 +3,22 @@
 import React, { useState, useEffect } from 'react';
 import { WebsiteSettings } from '@/types';
 import { useApp } from '@/lib/context/app-context';
-import { Settings, Save, ShieldCheck, CheckCircle2, Lock, KeyRound, ShieldAlert } from 'lucide-react';
+import {
+  Settings,
+  Save,
+  ShieldCheck,
+  CheckCircle2,
+  Lock,
+  KeyRound,
+  ShieldAlert,
+  FileSpreadsheet,
+  Copy,
+  Check,
+  RefreshCw,
+  AlertCircle,
+  Sparkles,
+} from 'lucide-react';
+import { GOOGLE_APPS_SCRIPT_CODE } from '@/lib/services/google-sheets';
 
 export default function AdminSettingsPage() {
   const { settings: globalSettings, updateSettingsState, showToast } = useApp();
@@ -16,6 +31,50 @@ export default function AdminSettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isUpdatingSecurity, setIsUpdatingSecurity] = useState(false);
+
+  // Google Sheets automation state
+  const [isTestingWebhook, setIsTestingWebhook] = useState(false);
+  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleCopyScript = () => {
+    navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_CODE);
+    setCopiedCode(true);
+    showToast('Apps Script code copied to clipboard!', 'success');
+    setTimeout(() => setCopiedCode(false), 3000);
+  };
+
+  const handleTestWebhook = async () => {
+    const url = settings.google_sheets?.webhook_url?.trim();
+    if (!url) {
+      showToast('Please enter a Webhook URL first', 'error');
+      return;
+    }
+    setIsTestingWebhook(true);
+    setTestResult(null);
+    try {
+      const res = await fetch('/api/admin/google-sheets/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          webhookUrl: url,
+          sheetName: settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+        }),
+      });
+      const data = await res.json();
+      setTestResult(data);
+      if (data.success) {
+        showToast('Webhook connection verified successfully!', 'success');
+      } else {
+        showToast(data.message || 'Connection test failed', 'error');
+      }
+    } catch {
+      setTestResult({ success: false, message: 'Failed to communicate with webhook service' });
+      showToast('Error communicating with webhook service', 'error');
+    } finally {
+      setIsTestingWebhook(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/settings')
@@ -292,6 +351,209 @@ export default function AdminSettingsPage() {
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
                 required
               />
+            </div>
+          </div>
+        </div>
+
+        {/* Google Sheets Order Automation (Matched to Reference Architecture) */}
+        <div className="p-6 sm:p-7 rounded-3xl border border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-950/20 space-y-6 shadow-sm">
+          {/* Header & Toggle Switch */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-emerald-500/20">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <FileSpreadsheet className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm sm:text-base font-bold text-foreground">
+                    Google Sheets Order Automation
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                    Real-Time
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  Automatically sync every customer order to your Google Sheet in real time.
+                </p>
+              </div>
+            </div>
+
+            {/* Toggle Switch */}
+            <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
+              <span className="text-xs font-bold text-foreground">
+                {settings.google_sheets?.enabled ? 'Enabled' : 'Disabled'}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setSettings({
+                    ...settings,
+                    google_sheets: {
+                      enabled: !settings.google_sheets?.enabled,
+                      webhook_url: settings.google_sheets?.webhook_url || '',
+                      sheet_name: settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+                      auto_sync: true,
+                    },
+                  })
+                }
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                  settings.google_sheets?.enabled ? 'bg-emerald-600' : 'bg-neutral-300 dark:bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    settings.google_sheets?.enabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Webhook URL Input & Test Connection */}
+          <div className="space-y-4">
+            <div>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-foreground block mb-1.5">
+                Google Apps Script Webhook URL
+              </label>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input
+                  type="url"
+                  placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                  value={settings.google_sheets?.webhook_url || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      google_sheets: {
+                        enabled: settings.google_sheets?.enabled ?? false,
+                        webhook_url: e.target.value,
+                        sheet_name: settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+                        auto_sync: true,
+                      },
+                    })
+                  }
+                  className="flex-1 text-xs px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-foreground outline-none font-mono focus:border-emerald-500 transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={handleTestWebhook}
+                  disabled={isTestingWebhook || !settings.google_sheets?.webhook_url}
+                  className="px-5 py-2.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-500/20 active:scale-95 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 shrink-0"
+                >
+                  {isTestingWebhook ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Testing...</span>
+                    </>
+                  ) : (
+                    <span>Test Connection</span>
+                  )}
+                </button>
+              </div>
+              <p className="text-[11px] text-neutral-400 mt-1">
+                Paste the Web app URL generated from your Google Sheet's Apps Script.
+              </p>
+            </div>
+
+            {/* Target Tab Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-foreground block mb-1.5">
+                  Target Sheet Tab Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="NS TechSphere Order Management"
+                  value={settings.google_sheets?.sheet_name || 'NS TechSphere Order Management'}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      google_sheets: {
+                        enabled: settings.google_sheets?.enabled ?? false,
+                        webhook_url: settings.google_sheets?.webhook_url || '',
+                        sheet_name: e.target.value,
+                        auto_sync: true,
+                      },
+                    })
+                  }
+                  className="w-full text-xs px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-foreground outline-none font-medium focus:border-emerald-500 transition-colors"
+                />
+                <p className="text-[11px] text-neutral-400 mt-1">
+                  Default: <strong>NS TechSphere Order Management</strong> (Inside your same Google Sheet).
+                </p>
+              </div>
+            </div>
+
+            {/* Test Connection Result Alert */}
+            {testResult && (
+              <div
+                className={`p-3.5 rounded-xl text-xs flex items-center gap-2.5 ${
+                  testResult.success
+                    ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300'
+                }`}
+              >
+                {testResult.success ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                )}
+                <span>{testResult.message}</span>
+              </div>
+            )}
+
+            {/* 2-Minute Setup Guide (Matched to Reference Architecture) */}
+            <div className="p-5 rounded-2xl bg-neutral-900 text-neutral-200 border border-neutral-800 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-neutral-800">
+                <div className="flex items-center gap-2 text-xs font-bold text-white">
+                  <span>📕</span>
+                  <span>How to set up Google Sheet (2-Minute Guide):</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyScript}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white text-xs font-bold border border-neutral-700 active:scale-95 transition-all self-start sm:self-auto"
+                >
+                  {copiedCode ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-emerald-400">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Script Code</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <ol className="text-xs text-neutral-300 space-y-2 list-decimal list-inside leading-relaxed">
+                <li>
+                  Open your Google Sheet (where <span className="text-emerald-400 font-semibold">CN Oreder Management</span> already exists).
+                </li>
+                <li>
+                  From top menu, click <strong className="text-white">Extensions &gt; Apps Script</strong>.
+                </li>
+                <li>
+                  Replace existing code by clicking <strong className="text-white">'Copy Script Code'</strong> above, paste and <strong>Save (💾)</strong>.
+                </li>
+                <li>
+                  Click <strong className="text-white">Deploy &gt; Manage deployments</strong> (or New deployment). Select <strong className="text-white">'Web app'</strong> from gear icon.
+                </li>
+                <li>
+                  Set Execute as: <strong className="text-white">'Me'</strong> and Who has access: <strong className="text-emerald-400 font-bold">'Anyone'</strong>. Click Deploy.
+                </li>
+                <li>
+                  Copy the Web app URL and paste it into the field above, toggle <strong className="text-emerald-400">ON</strong>, and click <strong>Save Settings</strong> below.
+                </li>
+              </ol>
+
+              <div className="pt-2 border-t border-neutral-800/80 flex items-center gap-2 text-[11px] text-neutral-400">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>
+                  Our script automatically routes NS TechSphere orders to <strong className="text-neutral-200">NS TechSphere Order Management</strong> tab and Crazy Needs orders to <strong className="text-neutral-200">CN Oreder Management</strong> tab!
+                </span>
+              </div>
             </div>
           </div>
         </div>

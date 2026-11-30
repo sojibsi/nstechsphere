@@ -15,6 +15,8 @@ import {
   X,
   Phone,
   MapPin,
+  FileSpreadsheet,
+  RefreshCw,
 } from 'lucide-react';
 
 export default function AdminOrdersPage() {
@@ -23,6 +25,7 @@ export default function AdminOrdersPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isLoading, setIsLoading] = useState(true);
+  const [isSyncingSheet, setIsSyncingSheet] = useState(false);
 
   const loadOrders = () => {
     setIsLoading(true);
@@ -67,6 +70,27 @@ export default function AdminOrdersPage() {
       body: JSON.stringify({ tracking_number: trackingNumber }),
     });
     loadOrders();
+  };
+
+  const handleSyncOrderToSheet = async (orderId: string) => {
+    setIsSyncingSheet(true);
+    try {
+      const res = await fetch('/api/admin/google-sheets/sync-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message || 'Order synced successfully to Google Sheet!');
+      } else {
+        alert(data.message || 'Failed to sync order. Check your webhook settings.');
+      }
+    } catch {
+      alert('Error communicating with Google Sheets service.');
+    } finally {
+      setIsSyncingSheet(false);
+    }
   };
 
   const filtered = orders.filter((o) => {
@@ -303,6 +327,31 @@ export default function AdminOrdersPage() {
             <div className="flex justify-between items-center text-xs font-bold pt-2 border-t border-neutral-200 dark:border-neutral-800 text-foreground">
               <span>Grand Total:</span>
               <span className="text-base font-black">{formatPrice(selectedOrder.grand_total)}</span>
+            </div>
+
+            {/* Google Sheets Sync Action */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+              <span className="text-[11px] text-neutral-400">
+                Google Sheets Automation:
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSyncOrderToSheet(selectedOrder.id)}
+                disabled={isSyncingSheet}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-500/20 active:scale-95 transition-all disabled:opacity-50"
+              >
+                {isSyncingSheet ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Syncing to Sheet...</span>
+                  </>
+                ) : (
+                  <>
+                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    <span>Sync to Google Sheet</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

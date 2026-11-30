@@ -47,6 +47,12 @@ const initialSettings: WebsiteSettings = {
     instagram: 'https://www.instagram.com/nstechsphere/',
     youtube: 'https://www.youtube.com/@nstechsphere',
   },
+  google_sheets: {
+    enabled: false,
+    webhook_url: '',
+    sheet_name: 'NS TechSphere Order Management',
+    auto_sync: true,
+  },
 };
 
 const initialBrands: Brand[] = [
@@ -1291,6 +1297,13 @@ class LocalDatabase {
       shipping: { ...this.settings.shipping, ...(newSettings.shipping || {}) },
       payment: { ...this.settings.payment, ...(newSettings.payment || {}) },
       social: { ...this.settings.social, ...(newSettings.social || {}) },
+      google_sheets: {
+        enabled: this.settings.google_sheets?.enabled ?? false,
+        webhook_url: this.settings.google_sheets?.webhook_url || '',
+        sheet_name: this.settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+        auto_sync: this.settings.google_sheets?.auto_sync ?? true,
+        ...(newSettings.google_sheets || {}),
+      },
     };
     this.logActivity('admin@nstechsphere.store', 'UPDATE_SETTINGS', 'SYSTEM', 'CONFIG');
     return this.settings;

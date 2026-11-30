@@ -1,6 +1,13 @@
 export type Language = 'en' | 'bn';
 export type Theme = 'light' | 'dark';
 
+export interface GoogleSheetsSettings {
+  enabled: boolean;
+  webhook_url: string;
+  sheet_name: string;
+  auto_sync?: boolean;
+}
+
 export interface WebsiteSettings {
   general: {
     brand_name: string;
@@ -33,6 +40,7 @@ export interface WebsiteSettings {
     instagram: string;
     youtube: string;
   };
+  google_sheets?: GoogleSheetsSettings;
 }
 
 export interface Brand {

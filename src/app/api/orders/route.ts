@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
+import { syncOrderToGoogleSheet } from '@/lib/services/google-sheets';
 import { z } from 'zod';
 
 const OrderItemSchema = z.object({
@@ -94,6 +95,19 @@ export async function POST(request: Request) {
     }
 
     const order = db.createOrder(validated.data);
+
+    // Auto-sync order to Google Sheet if enabled
+    try {
+      const settings = db.getSettings();
+      if (settings.google_sheets?.enabled && settings.google_sheets?.webhook_url) {
+        syncOrderToGoogleSheet(order).catch((syncErr) => {
+          console.warn('[Google Sheets Sync Error]', syncErr);
+        });
+      }
+    } catch (e) {
+      console.warn('[Google Sheets Pre-sync Error]', e);
+    }
+
     return NextResponse.json(order, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to process order' }, { status: 500 });
