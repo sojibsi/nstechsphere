@@ -94,14 +94,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLanguageState(savedLang);
     }
 
-    // 2. Theme
+    // 2. Theme - Default is ALWAYS 'light' for first-time visitors
     const savedTheme = localStorage.getItem('gng_theme') as Theme;
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      setThemeState(savedTheme);
-      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    if (savedTheme === 'dark') {
       setThemeState('dark');
       document.documentElement.classList.add('dark');
+    } else {
+      setThemeState('light');
+      document.documentElement.classList.remove('dark');
     }
 
     // 3. Cart

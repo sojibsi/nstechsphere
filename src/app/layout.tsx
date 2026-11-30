@@ -104,6 +104,23 @@ export default function RootLayout({
         />
         <OrganizationJsonLd settings={settings} url={siteUrl} />
         <WebSiteJsonLd url={siteUrl} name={settings.general.brand_name} />
+        {/* Anti-FOUC script: Guarantees default theme is ALWAYS Light for first-time visitors */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var saved = localStorage.getItem('gng_theme');
+                if (saved === 'dark') {
+                  document.documentElement.classList.add('dark');
+                } else {
+                  document.documentElement.classList.remove('dark');
+                }
+              } catch (e) {
+                document.documentElement.classList.remove('dark');
+              }
+            `,
+          }}
+        />
       </head>
       <body className="min-h-screen flex flex-col bg-background text-foreground selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black">
         <AppProvider>
