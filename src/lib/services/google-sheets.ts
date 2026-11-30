@@ -10,15 +10,20 @@ export interface GoogleSheetOrderPayload {
   dateTime: string;
   customerName: string;
   phoneNumber: string;
+  phone?: string;
   district: string;
   fullAddress: string;
   orderedItems: string;
+  products?: string;
   subtotal: number;
   deliveryFee: number;
+  deliveryCharge?: number;
   grandTotal: number;
   paymentMethod: string;
   status: string;
+  orderStatus?: string;
   customerNotes: string;
+  orderNotes?: string;
   deliveryStatus: string;
 }
 
@@ -101,6 +106,8 @@ export function buildGoogleSheetPayload(
   else if (order.payment_method === 'nagad') paymentLabel = 'Nagad';
   else if (order.payment_method === 'sslcommerz') paymentLabel = 'Online Payment';
 
+  const itemsStr = formatOrderedItems(order);
+
   return {
     action: 'order',
     isTest: false,
@@ -110,15 +117,20 @@ export function buildGoogleSheetPayload(
     dateTime: formatDhakaDateTime(order.created_at),
     customerName: order.customer_name,
     phoneNumber: order.customer_phone,
+    phone: order.customer_phone,
     district: order.district,
     fullAddress: formatFullAddress(order),
-    orderedItems: formatOrderedItems(order),
+    orderedItems: itemsStr,
+    products: itemsStr,
     subtotal: order.subtotal,
     deliveryFee: order.shipping_charge,
+    deliveryCharge: order.shipping_charge,
     grandTotal: order.grand_total,
     paymentMethod: paymentLabel,
     status: order.order_status.toUpperCase(),
+    orderStatus: order.order_status.toUpperCase(),
     customerNotes: order.order_notes || '',
+    orderNotes: order.order_notes || '',
     deliveryStatus: 'Pending',
   };
 }
