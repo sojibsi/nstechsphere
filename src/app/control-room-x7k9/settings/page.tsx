@@ -58,7 +58,7 @@ export default function AdminSettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           webhookUrl: url,
-          sheetName: settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+          sheetName: settings.google_sheets?.sheet_name || 'NS Order Management',
         }),
       });
       const data = await res.json();
@@ -391,7 +391,7 @@ export default function AdminSettingsPage() {
                     google_sheets: {
                       enabled: !settings.google_sheets?.enabled,
                       webhook_url: settings.google_sheets?.webhook_url || '',
-                      sheet_name: settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+                      sheet_name: settings.google_sheets?.sheet_name || 'NS Order Management',
                       auto_sync: true,
                     },
                   })
@@ -426,7 +426,7 @@ export default function AdminSettingsPage() {
                       google_sheets: {
                         enabled: settings.google_sheets?.enabled ?? false,
                         webhook_url: e.target.value,
-                        sheet_name: settings.google_sheets?.sheet_name || 'NS TechSphere Order Management',
+                        sheet_name: settings.google_sheets?.sheet_name || 'NS Order Management',
                         auto_sync: true,
                       },
                     })
@@ -462,8 +462,8 @@ export default function AdminSettingsPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="NS TechSphere Order Management"
-                  value={settings.google_sheets?.sheet_name || 'NS TechSphere Order Management'}
+                  placeholder="NS Order Management"
+                  value={settings.google_sheets?.sheet_name || 'NS Order Management'}
                   onChange={(e) =>
                     setSettings({
                       ...settings,
@@ -478,7 +478,7 @@ export default function AdminSettingsPage() {
                   className="w-full text-xs px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-foreground outline-none font-medium focus:border-emerald-500 transition-colors"
                 />
                 <p className="text-[11px] text-neutral-400 mt-1">
-                  Default: <strong>NS TechSphere Order Management</strong> (Inside your same Google Sheet).
+                  Default: <strong>NS Order Management</strong> (Inside your same Google Sheet).
                 </p>
               </div>
             </div>
@@ -551,7 +551,7 @@ export default function AdminSettingsPage() {
               <div className="pt-2 border-t border-neutral-800/80 flex items-center gap-2 text-[11px] text-neutral-400">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span>
-                  Our script automatically routes NS TechSphere orders to <strong className="text-neutral-200">NS TechSphere Order Management</strong> tab and Crazy Needs orders to <strong className="text-neutral-200">CN Oreder Management</strong> tab!
+                  Our script automatically routes NS TechSphere orders to <strong className="text-neutral-200">NS Order Management</strong> tab and Crazy Needs orders to <strong className="text-neutral-200">CN Order Management</strong> tab!
                 </span>
               </div>
             </div>

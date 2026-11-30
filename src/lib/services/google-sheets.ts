@@ -99,7 +99,7 @@ export function buildGoogleSheetPayload(
   const targetSheet =
     customSheetName ||
     settings.google_sheets?.sheet_name ||
-    'NS TechSphere Order Management';
+    'NS Order Management';
 
   let paymentLabel = 'Cash on Delivery (COD)';
   if (order.payment_method === 'bkash') paymentLabel = 'bKash';
@@ -220,7 +220,7 @@ export async function testGoogleSheetsWebhook(
     action: 'ping',
     isTest: true,
     store: 'NS TechSphere',
-    sheetName: sheetName || 'NS TechSphere Order Management',
+    sheetName: sheetName || 'NS Order Management',
     timestamp: new Date().toISOString(),
   };
 

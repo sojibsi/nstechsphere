@@ -69,7 +69,7 @@ describe('Google Sheets Service', () => {
     expect(payload.grandTotal).toBe(120070);
     expect(payload.paymentMethod).toBe('Cash on Delivery (COD)');
     expect(payload.customerNotes).toBe('Please call before delivery');
-    expect(payload.sheetName).toBe('NS TechSphere Order Management');
+    expect(payload.sheetName).toBe('NS Order Management');
     expect(payload.deliveryStatus).toBe('Pending');
   });
 });
