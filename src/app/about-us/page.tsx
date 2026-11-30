@@ -6,7 +6,6 @@ import {
   Truck,
   Users,
   CheckCircle2,
-  Sparkles,
   ChevronRight,
   ArrowRight,
   Headphones,
@@ -65,8 +64,7 @@ export default function AboutUsPage() {
 
       {/* Hero Header */}
       <div className="rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 liquid-glass-elevated p-6 sm:p-12 relative overflow-hidden space-y-4">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
           <span>Our Story & Mission</span>
         </div>
         <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">

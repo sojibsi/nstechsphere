@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { Product, Category, Brand } from '@/types';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { useApp } from '@/lib/context/app-context';
-import { Filter, SlidersHorizontal, X, Sparkles } from 'lucide-react';
+import { Filter, SlidersHorizontal, X } from 'lucide-react';
 
 function NewArrivalsContent() {
   const { t } = useApp();
@@ -91,7 +91,6 @@ function NewArrivalsContent() {
           )}
 
           <div className="hidden md:flex items-center gap-1.5 text-xs text-neutral-400 pl-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span className="font-semibold text-foreground">New Arrivals</span>
             <span>• {sortedProducts.length} devices</span>
           </div>

@@ -13,7 +13,6 @@ import {
   Phone,
   ShieldCheck,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import { Order } from '@/types';
 import { formatPrice } from '@/lib/utils';
@@ -72,8 +71,7 @@ export default function OrderConfirmationPage() {
         <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-lg animate-in zoom-in-90 duration-300">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
           <span>Order Successfully Placed</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight">

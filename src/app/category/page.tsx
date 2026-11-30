@@ -1,6 +1,6 @@
 import { db } from '@/lib/store/local-db';
 import Link from 'next/link';
-import { ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
+import { ChevronRight, ArrowRight } from 'lucide-react';
 
 export default function CategoriesIndexPage() {
   const categories = db.getCategories();
@@ -19,8 +19,7 @@ export default function CategoriesIndexPage() {
       {/* Hero Banner */}
       <div className="rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 liquid-glass-elevated p-6 sm:p-10 relative overflow-hidden">
         <div className="max-w-xl space-y-2 relative z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
             <span>Product Catalog</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">

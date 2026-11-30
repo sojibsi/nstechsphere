@@ -17,7 +17,6 @@ import {
   CheckSquare,
   Square,
   Globe,
-  Sparkles,
   Tag,
   Layers,
   Smartphone,
@@ -1016,7 +1015,7 @@ export default function AdminProductsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60">
                       <div>
                         <div className="flex items-center gap-1.5 text-xs font-bold text-blue-900 dark:text-blue-300">
-                          <Sparkles className="w-4 h-4 text-blue-500" />
+                          <Globe className="w-4 h-4 text-blue-500" />
                           <span>Professional Search Engine Optimization</span>
                         </div>
                         <p className="text-[11px] text-blue-700/80 dark:text-blue-400 mt-0.5">
@@ -1027,10 +1026,9 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={handleAutoFillSEO}
-                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm shrink-0"
+                        className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm shrink-0"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>1-Click Auto Fill SEO</span>
+                        <span>Auto-Fill SEO Fields</span>
                       </button>
                     </div>
 

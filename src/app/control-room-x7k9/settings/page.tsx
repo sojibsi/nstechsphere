@@ -16,7 +16,6 @@ import {
   Check,
   RefreshCw,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 import { GOOGLE_APPS_SCRIPT_CODE } from '@/lib/services/google-sheets';
 
@@ -548,8 +547,7 @@ export default function AdminSettingsPage() {
                 </li>
               </ol>
 
-              <div className="pt-2 border-t border-neutral-800/80 flex items-center gap-2 text-[11px] text-neutral-400">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <div className="pt-2 border-t border-neutral-800/80 text-[11px] text-neutral-400">
                 <span>
                   Our script automatically routes NS TechSphere orders to <strong className="text-neutral-200">NS Order Management</strong> tab and Crazy Needs orders to <strong className="text-neutral-200">CN Order Management</strong> tab!
                 </span>
