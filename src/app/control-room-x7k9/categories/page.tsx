@@ -29,7 +29,7 @@ export default function AdminCategoriesPage() {
   const [imageUrl, setImageUrl] = useState('');
 
   const loadCategories = () => {
-    fetch('/api/categories?all=true', { cache: 'no-store' })
+    fetch(`/api/categories?all=true&_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setCategories(Array.isArray(data) ? data : []));
   };

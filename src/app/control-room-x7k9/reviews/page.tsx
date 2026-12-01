@@ -34,7 +34,7 @@ export default function AdminReviewsPage() {
   const [isApproved, setIsApproved] = useState(true);
 
   const loadReviews = () => {
-    fetch('/api/reviews?all=true', { cache: 'no-store' })
+    fetch(`/api/reviews?all=true&_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setReviews(Array.isArray(data) ? data : []));
   };

@@ -27,7 +27,7 @@ export default function AdminBrandsPage() {
   const [logoUrl, setLogoUrl] = useState('');
 
   const loadBrands = () => {
-    fetch('/api/brands?all=true', { cache: 'no-store' })
+    fetch(`/api/brands?all=true&_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setBrands(Array.isArray(data) ? data : []));
   };

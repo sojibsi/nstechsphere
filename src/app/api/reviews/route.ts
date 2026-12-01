@@ -3,9 +3,12 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 export async function GET(request: Request) {
@@ -34,7 +37,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await db.sync(['reviews']);
     const { productId, customerName, rating, comment } = await request.json();
     if (!productId || !customerName || !rating || !comment) {
       return NextResponse.json(
@@ -42,12 +44,13 @@ export async function POST(request: Request) {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const review = db.addReview(productId, customerName, Number(rating), comment);
-    await db.persist(['reviews']);
+    const review = await db.atomicMutate('reviews', [], [], () =>
+      db.addReview(productId, customerName, Number(rating), comment)
+    );
     return NextResponse.json(review, { status: 201, headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to submit review' },
+      { error: error?.message || 'Failed to submit review' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -55,7 +58,6 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await db.sync(['reviews']);
     const body = await request.json();
     const { action, ids, updates } = body || {};
 
@@ -66,23 +68,28 @@ export async function PATCH(request: Request) {
       );
     }
 
-    let affected = 0;
-    if (action === 'delete') {
-      affected = db.bulkDeleteReviews(ids);
-    } else if (action === 'update' && updates && typeof updates === 'object') {
-      affected = db.bulkUpdateReviews(ids, updates);
-    } else {
+    if (action !== 'delete' && !(action === 'update' && updates && typeof updates === 'object')) {
       return NextResponse.json(
         { error: 'Invalid bulk action' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    await db.persist(['reviews']);
-    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('reviews', [], [], () => {
+      const affected =
+        action === 'delete'
+          ? db.bulkDeleteReviews(ids)
+          : db.bulkUpdateReviews(ids, updates);
+      return { affected, reviews: db.getAllReviewsAdmin() };
+    });
+
     return NextResponse.json(
-      { error: 'Failed to process bulk review action' },
+      { success: true, affected: result.affected, reviews: result.reviews },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to process bulk review action' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }

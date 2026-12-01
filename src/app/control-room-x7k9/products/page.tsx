@@ -35,6 +35,8 @@ export default function AdminProductsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+  const [busyIds, setBusyIds] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Modal State for Add / Edit
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -73,19 +75,21 @@ export default function AdminProductsPage() {
       .replace(/^-+|-+$/g, '');
   };
 
-  const loadData = () => {
+  const loadData = async () => {
     setIsLoading(true);
-    Promise.all([
-      fetch('/api/products?all=true', { cache: 'no-store' }).then((r) => r.json()),
-      fetch('/api/categories?all=true', { cache: 'no-store' }).then((r) => r.json()),
-      fetch('/api/brands?all=true', { cache: 'no-store' }).then((r) => r.json()),
-    ])
-      .then(([prods, cats, brs]) => {
-        setProducts(Array.isArray(prods) ? prods : []);
-        setCategories(Array.isArray(cats) ? cats : []);
-        setBrands(Array.isArray(brs) ? brs : []);
-      })
-      .finally(() => setIsLoading(false));
+    const ts = Date.now();
+    try {
+      const [prods, cats, brs] = await Promise.all([
+        fetch(`/api/products?all=true&_t=${ts}`, { cache: 'no-store' }).then((r) => r.json()),
+        fetch(`/api/categories?all=true&_t=${ts}`, { cache: 'no-store' }).then((r) => r.json()),
+        fetch(`/api/brands?all=true&_t=${ts}`, { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      setProducts(Array.isArray(prods) ? prods : []);
+      setCategories(Array.isArray(cats) ? cats : []);
+      setBrands(Array.isArray(brs) ? brs : []);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -270,39 +274,88 @@ export default function AdminProductsPage() {
       categories: assignedCategories,
     };
 
-    if (editingProduct) {
-      await fetch(`/api/products/${editingProduct.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-    } else {
-      await fetch('/api/products', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-    }
+    setIsSaving(true);
+    try {
+      const res = editingProduct
+        ? await fetch(`/api/products/${editingProduct.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        : await fetch('/api/products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
 
-    setIsModalOpen(false);
-    loadData();
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to save product. Please try again.');
+        return;
+      }
+
+      const saved = await res.json();
+      setProducts((prev) =>
+        editingProduct
+          ? prev.map((p) => (p.id === saved.id ? saved : p))
+          : [saved, ...prev]
+      );
+      setIsModalOpen(false);
+    } catch {
+      alert('Network error while saving product. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
+    if (busyIds.includes(id)) return;
     if (!confirm('Are you sure you want to permanently delete this product?')) return;
-    await fetch(`/api/products/${id}`, { method: 'DELETE' });
-    setSelectedIds((prev) => prev.filter((item) => item !== id));
-    loadData();
+    setBusyIds((prev) => [...prev, id]);
+    try {
+      const res = await fetch(`/api/products/${id}`, {
+        method: 'DELETE',
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to delete product. Please try again.');
+        return;
+      }
+      const data = await res.json();
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
+      if (Array.isArray(data?.products)) {
+        setProducts(data.products);
+      } else {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+      }
+    } catch {
+      alert('Network error while deleting product. Please try again.');
+    } finally {
+      setBusyIds((prev) => prev.filter((item) => item !== id));
+    }
   };
 
   const handleToggleVisibility = async (p: Product) => {
+    if (busyIds.includes(p.id)) return;
     const nextStatus = p.status === 'published' ? 'draft' : 'published';
-    await fetch(`/api/products/${p.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: nextStatus }),
-    });
-    loadData();
+    setBusyIds((prev) => [...prev, p.id]);
+    try {
+      const res = await fetch(`/api/products/${p.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to update product visibility.');
+        return;
+      }
+      const updated = await res.json();
+      setProducts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    } finally {
+      setBusyIds((prev) => prev.filter((item) => item !== p.id));
+    }
   };
 
   const handleToggleSelect = (id: string) => {
@@ -320,10 +373,10 @@ export default function AdminProductsPage() {
   };
 
   const handleBulkStatus = async (status: 'published' | 'draft') => {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0 || isBulkProcessing) return;
     setIsBulkProcessing(true);
     try {
-      await fetch('/api/products', {
+      const res = await fetch('/api/products', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -332,15 +385,25 @@ export default function AdminProductsPage() {
           updates: { status },
         }),
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to update selected products.');
+        return;
+      }
+      const data = await res.json();
       setSelectedIds([]);
-      loadData();
+      if (Array.isArray(data?.products)) {
+        setProducts(data.products);
+      } else {
+        await loadData();
+      }
     } finally {
       setIsBulkProcessing(false);
     }
   };
 
   const handleBulkDelete = async () => {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0 || isBulkProcessing) return;
     if (
       !confirm(
         `Are you sure you want to permanently delete ${selectedIds.length} selected product(s)?`
@@ -350,7 +413,7 @@ export default function AdminProductsPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await fetch('/api/products', {
+      const res = await fetch('/api/products', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -358,27 +421,46 @@ export default function AdminProductsPage() {
           ids: selectedIds,
         }),
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to delete selected products.');
+        return;
+      }
+      const data = await res.json();
       setSelectedIds([]);
-      loadData();
+      if (Array.isArray(data?.products)) {
+        setProducts(data.products);
+      } else {
+        await loadData();
+      }
     } finally {
       setIsBulkProcessing(false);
     }
   };
 
   const handleDuplicate = async (p: Product) => {
-    const payload = {
-      ...p,
-      name: `${p.name} (Copy)`,
-      name_bn: `${p.name_bn || p.name} (কপি)`,
-      sku: `${p.sku}-CPY`,
-      slug: `${p.slug}-copy-${Date.now().toString().slice(-4)}`,
-    };
-    await fetch('/api/products', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    loadData();
+    if (busyIds.includes(p.id)) return;
+    setBusyIds((prev) => [...prev, p.id]);
+    try {
+      const payload = {
+        ...p,
+        name: `${p.name} (Copy)`,
+        name_bn: `${p.name_bn || p.name} (কপি)`,
+        sku: `${p.sku}-CPY`,
+        slug: `${p.slug}-copy-${Date.now().toString().slice(-4)}`,
+      };
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        setProducts((prev) => [created, ...prev]);
+      }
+    } finally {
+      setBusyIds((prev) => prev.filter((item) => item !== p.id));
+    }
   };
 
   const handleExportCSV = () => {
@@ -587,12 +669,15 @@ export default function AdminProductsPage() {
                 filtered.map((product) => {
                   const isSelected = selectedIds.includes(product.id);
                   const isPublished = product.status === 'published';
+                  const isRowBusy = busyIds.includes(product.id);
 
                   return (
                     <tr
                       key={product.id}
                       className={`transition-colors ${
-                        isSelected
+                        isRowBusy
+                          ? 'opacity-45 pointer-events-none'
+                          : isSelected
                           ? 'bg-neutral-100/70 dark:bg-neutral-900/60'
                           : 'hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30'
                       }`}
@@ -1280,9 +1365,10 @@ export default function AdminProductsPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth shadow-sm"
+                    disabled={isSaving}
+                    className="px-6 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth shadow-sm disabled:opacity-50"
                   >
-                    Save Product
+                    {isSaving ? 'Saving...' : 'Save Product'}
                   </button>
                 </div>
               </div>

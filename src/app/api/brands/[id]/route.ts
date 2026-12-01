@@ -3,9 +3,12 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 export async function PUT(
@@ -13,21 +16,21 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await db.sync(['brands']);
     const { id } = await params;
     const body = await request.json();
-    const updated = db.updateBrand(id, body);
+    const updated = await db.atomicMutate('brands', [], [], () =>
+      db.updateBrand(id, body)
+    );
     if (!updated) {
       return NextResponse.json(
         { error: 'Brand not found' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }
-    await db.persist(['brands']);
     return NextResponse.json(updated, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to update brand' },
+      { error: error?.message || 'Failed to update brand' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -38,20 +41,18 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await db.sync(['brands']);
     const { id } = await params;
-    const deleted = db.deleteBrand(id);
-    if (!deleted) {
-      return NextResponse.json(
-        { error: 'Brand not found' },
-        { status: 404, headers: NO_STORE_HEADERS }
-      );
-    }
-    await db.persist(['brands']);
-    return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('brands', [], [], () => {
+      const deleted = db.deleteBrand(id);
+      return { deleted, brands: db.getAllBrandsAdmin() };
+    });
     return NextResponse.json(
-      { error: 'Failed to delete brand' },
+      { success: true, deleted: result.deleted, brands: result.brands },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to delete brand' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }

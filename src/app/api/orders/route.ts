@@ -5,9 +5,12 @@ import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 const OrderItemSchema = z.object({
@@ -94,7 +97,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await db.sync(['products', 'orders', 'coupons', 'settings', 'logs']);
     const json = await request.json();
     const validated = CreateOrderSchema.safeParse(json);
 
@@ -105,10 +107,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const order = db.createOrder(validated.data);
-    await db.persist(['orders', 'products', 'logs']);
+    const order = await db.atomicMutate(
+      'orders',
+      ['products', 'coupons', 'settings', 'logs'],
+      ['products', 'logs'],
+      () => db.createOrder(validated.data)
+    );
 
-    // Auto-sync order to Google Sheet synchronously before returning
     try {
       const settings = db.getSettings();
       if (settings.google_sheets?.enabled && settings.google_sheets?.webhook_url) {
@@ -119,9 +124,9 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(order, { status: 201, headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to process order' },
+      { error: error?.message || 'Failed to process order' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -129,7 +134,6 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await db.sync(['orders', 'logs']);
     const body = await request.json();
     const { action, ids, updates } = body || {};
 
@@ -140,23 +144,28 @@ export async function PATCH(request: Request) {
       );
     }
 
-    let affected = 0;
-    if (action === 'delete') {
-      affected = db.bulkDeleteOrders(ids);
-    } else if (action === 'update' && updates && typeof updates === 'object') {
-      affected = db.bulkUpdateOrders(ids, updates);
-    } else {
+    if (action !== 'delete' && !(action === 'update' && updates && typeof updates === 'object')) {
       return NextResponse.json(
         { error: 'Invalid bulk action' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    await db.persist(['orders', 'logs']);
-    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('orders', ['logs'], ['logs'], () => {
+      const affected =
+        action === 'delete'
+          ? db.bulkDeleteOrders(ids)
+          : db.bulkUpdateOrders(ids, updates);
+      return { affected, orders: db.getOrders() };
+    });
+
     return NextResponse.json(
-      { error: 'Failed to process bulk order action' },
+      { success: true, affected: result.affected, orders: result.orders },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to process bulk order action' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }

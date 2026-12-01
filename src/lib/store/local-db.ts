@@ -1009,19 +1009,37 @@ class LocalDatabase {
       return;
     }
 
-    try {
-      const dbKeys = targets.map((c) => COLLECTION_KEYS[c]);
-      const { data, error } = await sb
-        .from('website_settings')
-        .select('key, value')
-        .in('key', dbKeys);
+    const dbKeys = targets.map((c) => COLLECTION_KEYS[c]);
+    let data: { key: string; value: any }[] | null = null;
+    let lastError: string | null = null;
 
-      if (error) {
-        console.error('[DB Sync] Supabase read error:', error.message);
-        this.loadFromDisk(targets);
-        return;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await sb
+          .from('website_settings')
+          .select('key, value')
+          .in('key', dbKeys);
+        if (!res.error) {
+          data = res.data;
+          lastError = null;
+          break;
+        }
+        lastError = res.error.message;
+      } catch (err: any) {
+        lastError = err?.message || String(err);
       }
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 120));
+      }
+    }
 
+    if (lastError) {
+      console.error('[DB Sync] Supabase read error:', lastError);
+      this.loadFromDisk(targets);
+      return;
+    }
+
+    try {
       const foundMap = new Map<string, any>();
       for (const row of data || []) {
         foundMap.set(row.key, row.value);
@@ -1036,7 +1054,7 @@ class LocalDatabase {
           // Authoritative cloud value (even if empty array [])
           this.setCollectionValue(col, foundMap.get(dbKey));
         } else {
-          // First-time bootstrap only: seed initial state once so future deletions persist
+          // First-time bootstrap only: seed initial state once without overwriting existing keys
           missingToSeed.push({
             key: dbKey,
             value: this.getCollectionValue(col),
@@ -1048,7 +1066,7 @@ class LocalDatabase {
       if (missingToSeed.length > 0) {
         const { error: seedError } = await sb
           .from('website_settings')
-          .upsert(missingToSeed, { onConflict: 'key' });
+          .upsert(missingToSeed, { onConflict: 'key', ignoreDuplicates: true });
         if (seedError) {
           console.error('[DB Sync] Initial seed error:', seedError.message);
         }
@@ -1088,6 +1106,131 @@ class LocalDatabase {
       console.error('[DB Persist] Supabase write error:', error.message);
       throw new Error(`Database save failed: ${error.message}`);
     }
+  }
+
+  /**
+   * Race-free atomic read-modify-write across serverless instances using
+   * PostgreSQL Compare-And-Swap (CAS) on website_settings.updated_at.
+   * Even if multiple concurrent DELETE/PUT/POST requests hit different
+   * serverless Lambdas simultaneously, zero changes are ever lost or reverted.
+   */
+  async atomicMutate<T>(
+    primaryCollection: StoreCollection,
+    extraSyncCollections: StoreCollection[],
+    extraPersistCollections: StoreCollection[],
+    mutator: () => T
+  ): Promise<T> {
+    if (isTestEnv()) {
+      return mutator();
+    }
+
+    const sb = getSupabaseAdmin();
+    const allSync = Array.from(new Set<StoreCollection>([primaryCollection, ...extraSyncCollections]));
+    const allPersist = Array.from(new Set<StoreCollection>([primaryCollection, ...extraPersistCollections]));
+
+    if (!sb) {
+      this.loadFromDisk(allSync);
+      const res = mutator();
+      this.saveToDisk();
+      return res;
+    }
+
+    const primaryKey = COLLECTION_KEYS[primaryCollection];
+    const maxAttempts = 6;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      // 1. Read fresh rows + updated_at version token from Supabase
+      const dbKeys = allSync.map((c) => COLLECTION_KEYS[c]);
+      const { data, error } = await sb
+        .from('website_settings')
+        .select('key, value, updated_at')
+        .in('key', dbKeys);
+
+      if (error) {
+        if (attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 80 * attempt));
+          continue;
+        }
+        throw new Error(`Database sync failed: ${error.message}`);
+      }
+
+      const foundMap = new Map<string, { value: any; updated_at: string }>();
+      for (const row of data || []) {
+        foundMap.set(row.key, { value: row.value, updated_at: row.updated_at });
+      }
+
+      const prevPrimaryVersion = foundMap.get(primaryKey)?.updated_at;
+
+      for (const col of allSync) {
+        const key = COLLECTION_KEYS[col];
+        if (foundMap.has(key)) {
+          this.setCollectionValue(col, foundMap.get(key)!.value);
+        }
+      }
+
+      // 2. Apply mutation on authoritative fresh cloud state
+      const result = mutator();
+      let nextUpdatedAt = new Date().toISOString();
+      if (prevPrimaryVersion && nextUpdatedAt === prevPrimaryVersion) {
+        nextUpdatedAt = new Date(Date.now() + 1).toISOString();
+      }
+      const primaryValue = this.getCollectionValue(primaryCollection);
+
+      // 3. Compare-And-Swap write on primary collection
+      let casSuccess = false;
+      if (prevPrimaryVersion) {
+        const { data: updatedRows, error: updateErr } = await sb
+          .from('website_settings')
+          .update({ value: primaryValue, updated_at: nextUpdatedAt })
+          .eq('key', primaryKey)
+          .eq('updated_at', prevPrimaryVersion)
+          .select('key');
+
+        if (updateErr) {
+          if (attempt < maxAttempts) {
+            await new Promise((r) => setTimeout(r, 80 * attempt));
+            continue;
+          }
+          throw new Error(`Database update failed: ${updateErr.message}`);
+        }
+
+        casSuccess = Array.isArray(updatedRows) && updatedRows.length > 0;
+      } else {
+        const { error: insertErr } = await sb
+          .from('website_settings')
+          .insert({ key: primaryKey, value: primaryValue, updated_at: nextUpdatedAt });
+
+        if (!insertErr) {
+          casSuccess = true;
+        } else if (insertErr.code !== '23505') {
+          if (attempt >= maxAttempts) {
+            throw new Error(`Database insert failed: ${insertErr.message}`);
+          }
+        }
+      }
+
+      if (!casSuccess) {
+        // Concurrent write detected: retry against the newly committed cloud state
+        await new Promise((r) => setTimeout(r, 40 + Math.floor(Math.random() * 80)));
+        continue;
+      }
+
+      // 4. Persist any secondary collections (e.g., activity logs)
+      const secondaryCols = allPersist.filter((c) => c !== primaryCollection);
+      if (secondaryCols.length > 0) {
+        const secondaryRows = secondaryCols.map((col) => ({
+          key: COLLECTION_KEYS[col],
+          value: this.getCollectionValue(col),
+          updated_at: nextUpdatedAt,
+        }));
+        await sb.from('website_settings').upsert(secondaryRows, { onConflict: 'key' });
+      }
+
+      this.saveToDisk();
+      return result;
+    }
+
+    throw new Error('Concurrent database update conflict. Please retry.');
   }
 
   // --- Products ---

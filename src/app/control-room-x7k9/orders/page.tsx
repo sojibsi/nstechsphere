@@ -32,7 +32,7 @@ export default function AdminOrdersPage() {
 
   const loadOrders = () => {
     setIsLoading(true);
-    fetch('/api/orders', { cache: 'no-store' })
+    fetch(`/api/orders?_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setOrders(Array.isArray(data) ? data : []))
       .finally(() => setIsLoading(false));

@@ -3,9 +3,12 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 export async function GET(request: Request) {
@@ -20,7 +23,7 @@ export async function GET(request: Request) {
     const maxPrice = searchParams.get('maxPrice');
     const sort = searchParams.get('sort');
     const featured = searchParams.get('featured');
-    const all = searchParams.get('all') === 'true'; // for admin
+    const all = searchParams.get('all') === 'true';
 
     let products = all ? db.getAllProductsAdmin() : db.getProducts();
 
@@ -78,7 +81,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await db.sync(['products', 'brands', 'logs']);
     const body = await request.json();
     if (!body.name || body.regular_price === undefined || body.regular_price === '') {
       return NextResponse.json(
@@ -86,12 +88,13 @@ export async function POST(request: Request) {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const created = db.createProduct(body);
-    await db.persist(['products', 'logs']);
+    const created = await db.atomicMutate('products', ['brands', 'logs'], ['logs'], () =>
+      db.createProduct(body)
+    );
     return NextResponse.json(created, { status: 201, headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to create product' },
+      { error: error?.message || 'Failed to create product' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -99,7 +102,6 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await db.sync(['products', 'logs']);
     const body = await request.json();
     const { action, ids, updates } = body || {};
 
@@ -110,23 +112,28 @@ export async function PATCH(request: Request) {
       );
     }
 
-    let affected = 0;
-    if (action === 'delete') {
-      affected = db.bulkDeleteProducts(ids);
-    } else if (action === 'update' && updates && typeof updates === 'object') {
-      affected = db.bulkUpdateProducts(ids, updates);
-    } else {
+    if (action !== 'delete' && !(action === 'update' && updates && typeof updates === 'object')) {
       return NextResponse.json(
         { error: 'Invalid bulk action' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    await db.persist(['products', 'logs']);
-    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('products', ['logs'], ['logs'], () => {
+      const affected =
+        action === 'delete'
+          ? db.bulkDeleteProducts(ids)
+          : db.bulkUpdateProducts(ids, updates);
+      return { affected, products: db.getAllProductsAdmin() };
+    });
+
     return NextResponse.json(
-      { error: 'Failed to process bulk product action' },
+      { success: true, affected: result.affected, products: result.products },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to process bulk product action' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }

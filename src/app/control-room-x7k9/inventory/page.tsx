@@ -24,7 +24,7 @@ export default function AdminInventoryPage() {
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
 
   const loadData = () => {
-    fetch('/api/products?all=true', { cache: 'no-store' })
+    fetch(`/api/products?all=true&_t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setProducts(Array.isArray(data) ? data : []));
   };

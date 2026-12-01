@@ -3,9 +3,12 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 export async function GET(request: Request) {
@@ -25,7 +28,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await db.sync(['categories', 'logs']);
     const body = await request.json();
     if (!body.name) {
       return NextResponse.json(
@@ -33,12 +35,13 @@ export async function POST(request: Request) {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const created = db.createCategory(body);
-    await db.persist(['categories', 'logs']);
+    const created = await db.atomicMutate('categories', ['logs'], ['logs'], () =>
+      db.createCategory(body)
+    );
     return NextResponse.json(created, { status: 201, headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to create category' },
+      { error: error?.message || 'Failed to create category' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -46,7 +49,6 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await db.sync(['categories']);
     const body = await request.json();
     const { action, ids, updates } = body || {};
 
@@ -57,23 +59,28 @@ export async function PATCH(request: Request) {
       );
     }
 
-    let affected = 0;
-    if (action === 'delete') {
-      affected = db.bulkDeleteCategories(ids);
-    } else if (action === 'update' && updates && typeof updates === 'object') {
-      affected = db.bulkUpdateCategories(ids, updates);
-    } else {
+    if (action !== 'delete' && !(action === 'update' && updates && typeof updates === 'object')) {
       return NextResponse.json(
         { error: 'Invalid bulk action' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    await db.persist(['categories']);
-    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('categories', [], [], () => {
+      const affected =
+        action === 'delete'
+          ? db.bulkDeleteCategories(ids)
+          : db.bulkUpdateCategories(ids, updates);
+      return { affected, categories: db.getAllCategoriesAdmin() };
+    });
+
     return NextResponse.json(
-      { error: 'Failed to process bulk category action' },
+      { success: true, affected: result.affected, categories: result.categories },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to process bulk category action' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }

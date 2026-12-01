@@ -3,9 +3,12 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 export async function PUT(
@@ -13,21 +16,21 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await db.sync(['categories']);
     const { id } = await params;
     const body = await request.json();
-    const updated = db.updateCategory(id, body);
+    const updated = await db.atomicMutate('categories', [], [], () =>
+      db.updateCategory(id, body)
+    );
     if (!updated) {
       return NextResponse.json(
         { error: 'Category not found' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }
-    await db.persist(['categories']);
     return NextResponse.json(updated, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to update category' },
+      { error: error?.message || 'Failed to update category' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -38,20 +41,18 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await db.sync(['categories']);
     const { id } = await params;
-    const deleted = db.deleteCategory(id);
-    if (!deleted) {
-      return NextResponse.json(
-        { error: 'Category not found' },
-        { status: 404, headers: NO_STORE_HEADERS }
-      );
-    }
-    await db.persist(['categories']);
-    return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('categories', [], [], () => {
+      const deleted = db.deleteCategory(id);
+      return { deleted, categories: db.getAllCategoriesAdmin() };
+    });
     return NextResponse.json(
-      { error: 'Failed to delete category' },
+      { success: true, deleted: result.deleted, categories: result.categories },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to delete category' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }

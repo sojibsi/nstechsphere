@@ -3,9 +3,12 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
 };
 
 export async function GET(request: Request) {
@@ -25,7 +28,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await db.sync(['brands']);
     const body = await request.json();
     if (!body.name) {
       return NextResponse.json(
@@ -33,12 +35,13 @@ export async function POST(request: Request) {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const created = db.createBrand(body);
-    await db.persist(['brands']);
+    const created = await db.atomicMutate('brands', [], [], () =>
+      db.createBrand(body)
+    );
     return NextResponse.json(created, { status: 201, headers: NO_STORE_HEADERS });
-  } catch (error) {
+  } catch (error: any) {
     return NextResponse.json(
-      { error: 'Failed to create brand' },
+      { error: error?.message || 'Failed to create brand' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
@@ -46,7 +49,6 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await db.sync(['brands']);
     const body = await request.json();
     const { action, ids, updates } = body || {};
 
@@ -57,23 +59,28 @@ export async function PATCH(request: Request) {
       );
     }
 
-    let affected = 0;
-    if (action === 'delete') {
-      affected = db.bulkDeleteBrands(ids);
-    } else if (action === 'update' && updates && typeof updates === 'object') {
-      affected = db.bulkUpdateBrands(ids, updates);
-    } else {
+    if (action !== 'delete' && !(action === 'update' && updates && typeof updates === 'object')) {
       return NextResponse.json(
         { error: 'Invalid bulk action' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    await db.persist(['brands']);
-    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    const result = await db.atomicMutate('brands', [], [], () => {
+      const affected =
+        action === 'delete'
+          ? db.bulkDeleteBrands(ids)
+          : db.bulkUpdateBrands(ids, updates);
+      return { affected, brands: db.getAllBrandsAdmin() };
+    });
+
     return NextResponse.json(
-      { error: 'Failed to process bulk brand action' },
+      { success: true, affected: result.affected, brands: result.brands },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to process bulk brand action' },
       { status: 500, headers: NO_STORE_HEADERS }
     );
   }
