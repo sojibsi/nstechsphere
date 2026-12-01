@@ -373,8 +373,10 @@ export function ProductDetailsClient({
               <span>{product.warranty || '1 Year Official Warranty'}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-foreground shrink-0" />
-              <span>24-48h Dhaka Delivery</span>
+              <Truck className={`w-4 h-4 shrink-0 ${product.free_delivery ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`} />
+              <span className={product.free_delivery ? 'font-bold text-emerald-600 dark:text-emerald-400' : ''}>
+                {product.free_delivery ? 'Free Delivery Nationwide (৳0)' : '24-48h Dhaka Delivery'}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <RotateCcw className="w-4 h-4 text-foreground shrink-0" />

@@ -68,6 +68,11 @@ export function ProductCard({ product }: ProductCardProps) {
             Featured
           </span>
         )}
+        {product.free_delivery && (
+          <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-xs">
+            Free Delivery
+          </span>
+        )}
       </div>
 
       {/* Wishlist Button */}

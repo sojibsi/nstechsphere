@@ -110,6 +110,7 @@ export interface Product {
   stock_status: 'in_stock' | 'low_stock' | 'out_of_stock';
   warranty?: string;
   is_featured: boolean;
+  free_delivery?: boolean;
   status: 'draft' | 'published' | 'archived';
   tags: string[];
   specifications: SpecificationItem[];

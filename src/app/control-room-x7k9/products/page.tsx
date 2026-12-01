@@ -26,6 +26,7 @@ import {
   CheckCircle2,
   AlertCircle,
   HelpCircle,
+  Truck,
 } from 'lucide-react';
 
 export default function AdminProductsPage() {
@@ -57,6 +58,7 @@ export default function AdminProductsPage() {
   const [primaryCategoryId, setPrimaryCategoryId] = useState('');
   const [warranty, setWarranty] = useState('1 Year Official Brand Warranty');
   const [isFeatured, setIsFeatured] = useState(false);
+  const [chargeDelivery, setChargeDelivery] = useState(true);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [videoUrl, setVideoUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -117,6 +119,8 @@ export default function AdminProductsPage() {
 
     setWarranty('1 Year Official Warranty');
     setIsFeatured(false);
+    setChargeDelivery(true);
+    setShowDescriptionPreview(false);
     setImageUrls([]);
     setVideoUrl('');
     setDescription('');
@@ -147,6 +151,8 @@ export default function AdminProductsPage() {
 
     setWarranty(p.warranty || '');
     setIsFeatured(p.is_featured);
+    setChargeDelivery(!p.free_delivery);
+    setShowDescriptionPreview(false);
     setImageUrls((p.images || []).map((img) => img.image_url).filter(Boolean));
     setVideoUrl(p.video_url || '');
     setDescription(p.full_description || '');
@@ -262,6 +268,7 @@ export default function AdminProductsPage() {
       brand_id: brandId || undefined,
       warranty,
       is_featured: isFeatured,
+      free_delivery: !chargeDelivery,
       full_description: description,
       full_description_bn: description,
       short_description: seoDescription || description.slice(0, 150),
@@ -746,10 +753,17 @@ export default function AdminProductsPage() {
 
                       <td className="py-3 px-4 font-mono font-medium text-[11px]">{product.sku}</td>
                       <td className="py-3 px-4 font-bold text-foreground">
-                        {formatPrice(product.sale_price ?? product.regular_price)}
-                        {product.sale_price && (
-                          <span className="text-[10px] text-neutral-400 line-through ml-1.5 font-normal">
-                            {formatPrice(product.regular_price)}
+                        <div>
+                          {formatPrice(product.sale_price ?? product.regular_price)}
+                          {product.sale_price && (
+                            <span className="text-[10px] text-neutral-400 line-through ml-1.5 font-normal">
+                              {formatPrice(product.regular_price)}
+                            </span>
+                          )}
+                        </div>
+                        {product.free_delivery && (
+                          <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[9px] font-bold uppercase tracking-wider">
+                            Free Delivery
                           </span>
                         )}
                       </td>
@@ -1111,18 +1125,86 @@ export default function AdminProductsPage() {
                       )}
                     </div>
 
-                    {/* Featured on Homepage */}
-                    <div className="flex items-center gap-2 pt-1">
-                      <input
-                        type="checkbox"
-                        id="featured"
-                        checked={isFeatured}
-                        onChange={(e) => setIsFeatured(e.target.checked)}
-                        className="accent-black dark:accent-white w-4 h-4 cursor-pointer"
-                      />
-                      <label htmlFor="featured" className="text-xs font-semibold text-foreground cursor-pointer">
-                        Mark as Featured Product on Homepage
-                      </label>
+                    {/* Delivery Charge Toggle & Featured */}
+                    <div className="space-y-3 pt-1">
+                      {/* Delivery Charge Manual Toggle Card */}
+                      <div
+                        onClick={() => setChargeDelivery((prev) => !prev)}
+                        className={`flex items-center justify-between gap-4 p-4 rounded-2xl border cursor-pointer transition-all select-none ${
+                          chargeDelivery
+                            ? 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40'
+                            : 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                              chargeDelivery
+                                ? 'bg-white dark:bg-neutral-950 border-neutral-200 dark:border-neutral-800 text-foreground'
+                                : 'bg-emerald-600 border-emerald-600 text-white'
+                            }`}
+                          >
+                            <Truck className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-bold text-foreground">
+                                Delivery Charge
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                  chargeDelivery
+                                    ? 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                                    : 'bg-emerald-600 text-white'
+                                }`}
+                              >
+                                {chargeDelivery ? 'Charge ON' : 'Free Delivery (৳0)'}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                              {chargeDelivery
+                                ? 'Standard delivery fee applies (৳70 Inside Dhaka / ৳130 Outside Dhaka).'
+                                : 'No delivery charge! Customers get FREE delivery nationwide at checkout.'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={chargeDelivery}
+                          aria-label="Toggle delivery charge"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setChargeDelivery((prev) => !prev);
+                          }}
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                            chargeDelivery
+                              ? 'bg-black dark:bg-white'
+                              : 'bg-emerald-500'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-black shadow-sm transition-transform ${
+                              chargeDelivery ? 'translate-x-6' : 'translate-x-1'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* Featured on Homepage */}
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id="featured"
+                          checked={isFeatured}
+                          onChange={(e) => setIsFeatured(e.target.checked)}
+                          className="accent-black dark:accent-white w-4 h-4 cursor-pointer"
+                        />
+                        <label htmlFor="featured" className="text-xs font-semibold text-foreground cursor-pointer">
+                          Mark as Featured Product on Homepage
+                        </label>
+                      </div>
                     </div>
                   </>
                 ) : (

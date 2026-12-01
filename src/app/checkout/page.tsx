@@ -196,9 +196,16 @@ export default function CheckoutPage() {
 
               {/* Delivery Zone Selector */}
               <div>
-                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
-                  Delivery Region *
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-neutral-500">
+                    Delivery Region *
+                  </label>
+                  {cart.shippingCharge === 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+                      Free Delivery (৳0)
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
@@ -403,9 +410,15 @@ export default function CheckoutPage() {
                 )}
                 <div className="flex justify-between">
                   <span>{t.deliveryFee}</span>
-                  <span className="font-semibold text-foreground">
-                    {formatPrice(cart.shippingCharge, settings.general.currency_symbol)}
-                  </span>
+                  {cart.shippingCharge === 0 ? (
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      FREE ({formatPrice(0, settings.general.currency_symbol)})
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-foreground">
+                      {formatPrice(cart.shippingCharge, settings.general.currency_symbol)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex justify-between text-base font-black text-foreground pt-3 border-t border-neutral-200 dark:border-neutral-800">
                   <span>{t.grandTotal}</span>

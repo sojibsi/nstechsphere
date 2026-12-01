@@ -1295,6 +1295,7 @@ class LocalDatabase {
       stock_status: stockQty > 0 ? 'in_stock' : 'out_of_stock',
       warranty: data.warranty || '1 Year Official Brand Warranty',
       is_featured: !!data.is_featured,
+      free_delivery: !!data.free_delivery,
       status: data.status || 'published',
       tags: data.tags || [],
       seo_title: data.seo_title || data.name || '',
@@ -1547,12 +1548,17 @@ class LocalDatabase {
     couponCode?: string;
   }): Order {
     let subtotal = 0;
+    let allFreeDelivery = true;
     const orderItems: Order['items'] = [];
 
     // Server-side price calculation and stock validation
     for (const item of orderData.items) {
       const product = this.getProductById(item.productId);
       if (!product) continue;
+
+      if (!product.free_delivery) {
+        allFreeDelivery = false;
+      }
 
       let unitPrice = product.sale_price ?? product.regular_price;
       let variantName: string | undefined;
@@ -1591,9 +1597,11 @@ class LocalDatabase {
       });
     }
 
-    // Shipping charge calculation (৳70 inside Dhaka, ৳130 outside Dhaka)
+    // Shipping charge calculation (৳0 if all ordered products have Free Delivery enabled)
     const shippingCharge =
-      orderData.delivery_zone === 'inside_dhaka'
+      orderItems.length > 0 && allFreeDelivery
+        ? 0
+        : orderData.delivery_zone === 'inside_dhaka'
         ? this.settings.shipping.inside_dhaka_fee
         : this.settings.shipping.outside_dhaka_fee;
 

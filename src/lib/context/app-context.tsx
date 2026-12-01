@@ -290,8 +290,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const cart: Cart = useMemo(() => {
     const subtotal = cartItems.reduce((acc, item) => acc + item.totalPrice, 0);
+    const allFreeDelivery =
+      cartItems.length > 0 && cartItems.every((item) => Boolean(item.product.free_delivery));
     const shippingCharge =
-      cartItems.length === 0
+      cartItems.length === 0 || allFreeDelivery
         ? 0
         : deliveryZone === 'inside_dhaka'
         ? settings.shipping.inside_dhaka_fee
