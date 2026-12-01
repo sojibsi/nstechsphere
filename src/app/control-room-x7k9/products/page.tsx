@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Product, Category, Brand } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { ProductMediaUploader } from '@/components/admin/ProductMediaUploader';
+import { FormattedProductDescription } from '@/components/storefront/FormattedProductDescription';
 import {
   Plus,
   Trash2,
@@ -59,6 +60,7 @@ export default function AdminProductsPage() {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [videoUrl, setVideoUrl] = useState('');
   const [description, setDescription] = useState('');
+  const [showDescriptionPreview, setShowDescriptionPreview] = useState(false);
 
   // Form State - Professional SEO Suite
   const [slug, setSlug] = useState('');
@@ -1080,22 +1082,33 @@ export default function AdminProductsPage() {
                     </div>
 
                     {/* Technical Description */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
                         <label className="text-xs font-semibold text-neutral-500">
                           Full Technical Description (Auto-Formatted on Storefront)
                         </label>
-                        <span className="text-[10px] text-neutral-400">
-                          Supports Bengali &amp; English headings, bullets &amp; specs
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowDescriptionPreview((prev) => !prev)}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-foreground transition-colors"
+                        >
+                          {showDescriptionPreview ? 'Edit Text' : 'Live Preview'}
+                        </button>
                       </div>
-                      <textarea
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        rows={6}
-                        placeholder="Write or paste product overview, features (প্রধান বৈশিষ্ট্যসমূহ:), specifications (প্রোডাক্ট স্পেসিফিকেশন:), and box contents (প্যাকেজে যা থাকছে:) — it will automatically format into clean cards & spec tables!"
-                        className="w-full text-xs px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-y leading-relaxed font-bengali focus:border-black dark:focus:border-white transition-colors"
-                      />
+
+                      {showDescriptionPreview ? (
+                        <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/40 dark:bg-neutral-900/30 max-h-80 overflow-y-auto">
+                          <FormattedProductDescription text={description} />
+                        </div>
+                      ) : (
+                        <textarea
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          rows={6}
+                          placeholder="Write or paste product overview, features (প্রধান বৈশিষ্ট্যসমূহ:), specifications (প্রোডাক্ট স্পেসিফিকেশন:), and box contents (প্যাকেজে যা থাকছে:) — it automatically formats into clean cards & spec tables!"
+                          className="w-full text-xs px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-y leading-relaxed font-bengali focus:border-black dark:focus:border-white transition-colors"
+                        />
+                      )}
                     </div>
 
                     {/* Featured on Homepage */}

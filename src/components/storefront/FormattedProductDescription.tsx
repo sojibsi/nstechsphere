@@ -17,23 +17,23 @@ interface ParsedSection {
 
 const SECTION_PATTERNS: { label: RegExp; kind: SectionKind }[] = [
   {
-    label: /(?:কার্যকারিতা\s*ও\s*ব্যবহার|ব্যবহার\s*ও\s*কার্যকারিতা|ব্যবহারবিধি|ব্যবহারের\s*নিয়ম|ব্যবহারের\s*নিয়ম|কেন\s*কিনবেন|ওভারভিউ|বিস্তারিত|How\s+to\s+Use|Usage\s*(?:&|and)?\s*Benefits|Overview|Product\s+Overview)\s*[:ঃ]/gi,
+    label: /(?:কার্যকারিতা\s*ও\s*ব্যবহার|ব্যবহার\s*ও\s*কার্যকারিতা|ব্যবহারবিধি|ব্যবহারের\s*নিয়ম|ব্যবহারের\s*নিয়ম|কেন\s*কিনবেন|কেন\s*এটি\s*কিনবেন|কেন\s*এটি\s*ব্যবহার\s*করবেন|কেন\s*আমাদের\s*থেকে\s*কিনবেন|পণ্যের\s*বিবরণ|বিস্তারিত\s*বিবরণ|প্রোডাক্ট\s*ডিটেইলস|ওভারভিউ|বিস্তারিত|How\s+to\s+Use|Usage\s*(?:&|and)?\s*Benefits|Why\s+(?:Buy|Choose)(?:\s+This)?|Product\s+Details|Product\s+Overview|Overview|Description)\s*[:ঃ]/gi,
     kind: 'general',
   },
   {
-    label: /(?:প্রধান\s*বৈশিষ্ট্যসমূহ|মূল\s*বৈশিষ্ট্যসমূহ|প্রধান\s*বৈশিষ্ট্য|মূল\s*বৈশিষ্ট্য|বৈশিষ্ট্যসমূহ|বৈশিষ্ট্য|সুবিধাসমূহ|Key\s+Features|Main\s+Features|Features|Highlights)\s*[:ঃ]/gi,
+    label: /(?:প্রধান\s*বৈশিষ্ট্যসমূহ|মূল\s*বৈশিষ্ট্যসমূহ|বিশেষ\s*বৈশিষ্ট্যসমূহ|প্রধান\s*বৈশিষ্ট্য|মূল\s*বৈশিষ্ট্য|বিশেষ\s*বৈশিষ্ট্য|বৈশিষ্ট্যসমূহ|বৈশিষ্ট্য|সুবিধাসমূহ|সুবিধা|Key\s+Features|Main\s+Features|Top\s+Features|Special\s+Features|Features|Highlights|Benefits)\s*[:ঃ]/gi,
     kind: 'features',
   },
   {
-    label: /(?:প্রোডাক্ট\s*স্পেসিফিকেশন|টেকনিক্যাল\s*স্পেসিফিকেশন|স্পেসিফিকেশনসমূহ|স্পেসিফিকেশন|বিবরণী|Product\s+Specifications|Technical\s+Specifications|Specifications|Specs)\s*[:ঃ]/gi,
+    label: /(?:প্রোডাক্ট\s*স্পেসিফিকেশন|টেকনিক্যাল\s*স্পেসিফিকেশন|স্পেসিফিকেশনসমূহ|স্পেসিফিকেশন|কারিগরি\s*তথ্য|বিবরণী|Product\s+Specifications|Technical\s+Specifications|Specifications|Specs)\s*[:ঃ]/gi,
     kind: 'specs',
   },
   {
-    label: /(?:প্যাকেজে\s*যা\s*থাকছে|বক্সে\s*যা\s*থাকছে|প্যাকেজের\s*ভেতর\s*যা\s*থাকছে|বক্সের\s*ভেতর\s*যা\s*থাকছে|প্যাকেজ\s*কন্টেন্ট|What['’]?s\s+in\s+the\s+Box|In\s+the\s+Box|Package\s+Includes|Package\s+Contents)\s*[:ঃ]/gi,
+    label: /(?:প্যাকেজে\s*যা\s*থাকছে|বক্সে\s*যা\s*থাকছে|প্যাকেজের\s*ভেতর\s*যা\s*থাকছে|বক্সের\s*ভেতর\s*যা\s*থাকছে|প্যাকেজ\s*কন্টেন্ট|প্যাকেজের\s*তথ্য|What['’]?s\s+in\s+the\s+Box|In\s+the\s+Box|Package\s+Includes|Package\s+Contents|Package\s+Content|Box\s+Contents)\s*[:ঃ]/gi,
     kind: 'package',
   },
   {
-    label: /(?:গ্যারান্টি\s*ও\s*ওয়ারেন্টি|গ্যারান্টি\s*ও\s*ওয়ারেন্টি|ওয়ারেন্টি\s*তথ্য|ওয়ারেন্টি\s*তথ্য|সতর্কতা|Warranty\s+Information|Warranty|Note)\s*[:ঃ]/gi,
+    label: /(?:গ্যারান্টি\s*ও\s*ওয়ারেন্টি|গ্যারান্টি\s*ও\s*ওয়ারেন্টি|ওয়ারেন্টি\s*তথ্য|ওয়ারেন্টি\s*তথ্য|ডেলিভারি\s*ও\s*পেমেন্ট|ডেলিভারি\s*তথ্য|অর্ডার\s*প্রক্রিয়া|অর্ডার\s*নিয়ম|সতর্কতা\s*ও\s*নির্দেশনা|সতর্কতা|Warranty\s+Information|Delivery\s*(?:&|and)?\s*Warranty|Warranty|Note)\s*[:ঃ]/gi,
     kind: 'general',
   },
 ];
@@ -56,19 +56,25 @@ const SPEC_KEYS = [
   'রঙ',
   'রং',
   'ব্যাটারি',
+  'ব্যাটারি ব্যাকআপ',
   'ক্যাপাসিটি',
   'ধারণক্ষমতা',
   'চার্জিং',
+  'চার্জিং টাইম',
   'গ্যারান্টি',
   'ওয়ারেন্টি',
   'ওয়ারেন্টি',
   'কানেক্টিভিটি',
+  'ব্লুটুথ',
   'ডিসপ্লে',
+  'রেজোলিউশন',
   'সেন্সর',
   'ফ্রিকোয়েন্সি',
   'ফ্রিকোয়েন্সি',
   'ইনপুট',
   'আউটপুট',
+  'পোর্ট',
+  'অরিজিন',
   'Brand',
   'Model',
   'Power',
@@ -84,17 +90,30 @@ const SPEC_KEYS = [
   'Charging',
   'Warranty',
   'Connectivity',
+  'Bluetooth',
   'Display',
+  'Resolution',
   'Input',
   'Output',
+  'Ports',
+  'Origin',
 ];
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function cleanRawInput(raw: string): string {
+  // Clean markdown bold markers (**text**) & normalize line endings while keeping real content intact
+  return raw
+    .replace(/\r\n/g, '\n')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/^#{1,4}\s+/gm, '')
+    .trim();
+}
+
 function parseSections(raw: string): ParsedSection[] {
-  const normalized = raw.replace(/\r\n/g, '\n').trim();
+  const normalized = cleanRawInput(raw);
   if (!normalized) return [];
 
   interface MatchPos {
@@ -124,7 +143,6 @@ function parseSections(raw: string): ParsedSection[] {
     return [{ title: '', kind: 'intro', body: normalized }];
   }
 
-  // Sort by position and remove overlapping matches
   matches.sort((a, b) => a.index - b.index || b.endIndex - a.endIndex);
   const filtered: MatchPos[] = [];
   for (const m of matches) {
@@ -165,14 +183,12 @@ function parseFeatureItems(body: string): string[] {
     .map((l) => l.trim())
     .filter(Boolean);
 
-  // If already multi-line, clean bullet prefixes
   if (lines.length > 1) {
     return lines
       .map((line) => line.replace(/^[-•*✓✔✅👉➤▶▪▸\d০-৯]+[\.)\s]*/u, '').trim())
       .filter(Boolean);
   }
 
-  // Single-line feature list: split cleanly by Bengali dari (।) or sentence period
   const sentences = body
     .split(/(?<=।)|(?<=\.)\s+/)
     .map((s) => s.replace(/^[-•*✓✔✅👉➤]+\s*/u, '').trim())
@@ -182,7 +198,6 @@ function parseFeatureItems(body: string): string[] {
 }
 
 function parseSpecPairs(body: string): { key: string; value: string }[] {
-  // 1. Try line-by-line key: value first if multi-line
   const lines = body
     .split('\n')
     .map((l) => l.trim())
@@ -204,7 +219,6 @@ function parseSpecPairs(body: string): { key: string; value: string }[] {
     if (linePairs.length >= 2) return linePairs;
   }
 
-  // 2. Parse inline Bengali & English specification pairs (e.g. "ব্র্যান্ড: Silver Crest পাওয়ার: 1500W ...")
   const keyRegex = new RegExp(
     `(${SPEC_KEYS.map(escapeRegex).join('|')})\\s*[:ঃ]\\s*`,
     'gi'
@@ -246,7 +260,6 @@ function parsePackageItems(body: string): string[] {
 
   if (lines.length > 1) return lines;
 
-  // Split nicely on commas and "এবং" / "and"
   const parts = body
     .replace(/[।.]+$/, '')
     .split(/\s*(?:,|এবং|ও\s+(?=\d|[১-৯])|\band\b)\s*/i)
@@ -254,6 +267,29 @@ function parsePackageItems(body: string): string[] {
     .filter((p) => p.length > 2);
 
   return parts.length > 1 ? parts : [body];
+}
+
+function splitWallOfTextIntoParagraphs(text: string): string[] {
+  const explicitLines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (explicitLines.length > 1) return explicitLines;
+
+  // If a single uninterrupted block has 4+ sentences, chunk into clean 2-sentence paragraphs
+  const sentences = text
+    .split(/(?<=।)\s+|(?<=\.)\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length < 4) return [text];
+
+  const chunks: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) {
+    chunks.push(sentences.slice(i, i + 2).join(' '));
+  }
+  return chunks;
 }
 
 function renderParagraphsOrBullets(body: string) {
@@ -272,8 +308,11 @@ function renderParagraphsOrBullets(body: string) {
           const clean = line.replace(/^[-•*✓✔✅👉➤]+\s*/u, '').trim();
           if (isBullet) {
             return (
-              <li key={idx} className="flex items-start gap-2.5 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                <span className="w-4 h-4 rounded-full bg-black/5 dark:bg-white/10 text-foreground flex items-center justify-center shrink-0 mt-1">
+              <li
+                key={idx}
+                className="flex items-start gap-2.5 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
+              >
+                <span className="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-1">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </span>
                 <span>{clean}</span>
@@ -290,9 +329,11 @@ function renderParagraphsOrBullets(body: string) {
     );
   }
 
+  const paragraphs = splitWallOfTextIntoParagraphs(body);
+
   return (
     <div className="space-y-3">
-      {lines.map((para, idx) => (
+      {paragraphs.map((para, idx) => (
         <p key={idx} className="text-sm text-neutral-700 dark:text-neutral-300 leading-7">
           {para}
         </p>
@@ -316,6 +357,39 @@ export function FormattedProductDescription({ text }: FormattedProductDescriptio
     <div className="space-y-5 font-bengali">
       {sections.map((section, idx) => {
         if (section.kind === 'intro') {
+          // Even without headings, if the pasted text is purely key:value specs (3+ pairs), render a spec table!
+          const autoSpecs = sections.length === 1 ? parseSpecPairs(section.body) : [];
+          if (autoSpecs.length >= 3 && section.body.length < autoSpecs.reduce((a, b) => a + b.key.length + b.value.length + 12, 0)) {
+            return (
+              <div
+                key={idx}
+                className="rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden bg-white dark:bg-neutral-950 shadow-xs"
+              >
+                <table className="w-full text-xs sm:text-sm">
+                  <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
+                    {autoSpecs.map((pair, pIdx) => (
+                      <tr
+                        key={pIdx}
+                        className={
+                          pIdx % 2 === 0
+                            ? 'bg-neutral-50/70 dark:bg-neutral-900/40'
+                            : 'bg-transparent'
+                        }
+                      >
+                        <td className="py-2.5 px-4 font-bold text-neutral-600 dark:text-neutral-400 w-1/3 sm:w-2/5">
+                          {pair.key}
+                        </td>
+                        <td className="py-2.5 px-4 font-semibold text-foreground">
+                          {pair.value}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          }
+
           return (
             <div
               key={idx}
@@ -421,7 +495,6 @@ export function FormattedProductDescription({ text }: FormattedProductDescriptio
           );
         }
 
-        // General named section
         return (
           <div
             key={idx}
