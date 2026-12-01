@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
 import { useApp } from '@/lib/context/app-context';
 import { formatPrice } from '@/lib/utils';
-import { ShoppingBag, Heart, Star, Check } from 'lucide-react';
+import { ShoppingBag, Heart, Star, Check, ArrowRight } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -13,6 +14,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { language, settings, addToCart, wishlist, toggleWishlist, t } = useApp();
+  const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
 
@@ -38,6 +40,14 @@ export function ProductCard({ product }: ProductCardProps) {
     addToCart(product, 1);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1200);
+  };
+
+  const handleOrderNow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    addToCart(product, 1);
+    router.push('/checkout');
   };
 
   return (
@@ -138,23 +148,54 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         {/* Price & Action */}
-        <div className="pt-2 sm:pt-2.5 border-t border-neutral-100 dark:border-neutral-900 flex items-center justify-between mt-auto gap-2">
-          <div className="flex flex-col">
-            <span className="text-xs sm:text-sm md:text-base font-black text-foreground tracking-tight">
-              {formatPrice(currentPrice, settings.general.currency_symbol)}
-            </span>
-            {hasDiscount && (
-              <span className="text-[10px] sm:text-[11px] text-neutral-400 line-through -mt-0.5 font-normal">
-                {formatPrice(product.regular_price, settings.general.currency_symbol)}
+        <div className="pt-2 sm:pt-2.5 border-t border-neutral-100 dark:border-neutral-900 mt-auto space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-2">
+          <div className="flex items-center justify-between sm:block">
+            <div className="flex flex-col">
+              <span className="text-sm sm:text-sm md:text-base font-black text-foreground tracking-tight">
+                {formatPrice(currentPrice, settings.general.currency_symbol)}
               </span>
-            )}
+              {hasDiscount && (
+                <span className="text-[10px] sm:text-[11px] text-neutral-400 line-through -mt-0.5 font-normal">
+                  {formatPrice(product.regular_price, settings.general.currency_symbol)}
+                </span>
+              )}
+            </div>
+
+            {/* Mobile Quick Add-to-Cart Icon */}
+            <button
+              onClick={handleAddToCart}
+              disabled={isOutOfStock}
+              aria-label="Add to cart"
+              className={`sm:hidden inline-flex items-center justify-center w-8 h-8 rounded-full border transition-all active:scale-95 disabled:opacity-40 ${
+                isAdded
+                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800'
+                  : 'border-neutral-300 dark:border-neutral-700 text-foreground bg-neutral-50 dark:bg-neutral-900 hover:bg-neutral-100'
+              }`}
+            >
+              {isAdded ? (
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+              ) : (
+                <ShoppingBag className="w-3.5 h-3.5" />
+              )}
+            </button>
           </div>
 
+          {/* Mobile Full-Width Order Now Button */}
+          <button
+            onClick={handleOrderNow}
+            disabled={isOutOfStock}
+            className="sm:hidden w-full py-2 px-3 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <span>{language === 'bn' ? 'অর্ডার করুন' : 'Order Now'}</span>
+            <ArrowRight className="w-3 h-3 shrink-0" />
+          </button>
+
+          {/* Desktop Action Button */}
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock}
             aria-label="Add to cart"
-            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-200 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 border ${
+            className={`hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 border ${
               isAdded
                 ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800 shadow-xs'
                 : 'bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 border-transparent shadow-xs'
@@ -162,13 +203,13 @@ export function ProductCard({ product }: ProductCardProps) {
           >
             {isAdded ? (
               <>
-                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500 animate-in zoom-in-50 duration-150 shrink-0" />
+                <Check className="w-3.5 h-3.5 text-emerald-500 animate-in zoom-in-50 duration-150 shrink-0" />
                 <span className="font-bold text-[11px]">Added</span>
               </>
             ) : (
               <>
-                <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span className="hidden xs:inline sm:inline">{t.addToCart}</span>
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.addToCart}</span>
               </>
             )}
           </button>

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ProductCard } from '@/components/storefront/ProductCard';
+import { FormattedProductDescription } from '@/components/storefront/FormattedProductDescription';
 import { getYouTubeEmbedUrl } from '@/lib/utils/media';
 
 interface Props {
@@ -425,9 +426,7 @@ export function ProductDetailsClient({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 pt-8 border-t border-neutral-200 dark:border-neutral-800">
         <div className="lg:col-span-2 space-y-6">
           <h2 className="text-xl font-bold text-foreground">Device Overview & Details</h2>
-          <div className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed space-y-4">
-            <p>{displayDescription}</p>
-          </div>
+          <FormattedProductDescription text={displayDescription} />
 
           {/* Technical Specifications */}
           {product.specifications.length > 0 && (

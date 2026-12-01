@@ -1081,15 +1081,20 @@ export default function AdminProductsPage() {
 
                     {/* Technical Description */}
                     <div>
-                      <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                        Full Technical Description
-                      </label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-semibold text-neutral-500">
+                          Full Technical Description (Auto-Formatted on Storefront)
+                        </label>
+                        <span className="text-[10px] text-neutral-400">
+                          Supports Bengali &amp; English headings, bullets &amp; specs
+                        </span>
+                      </div>
                       <textarea
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        rows={3}
-                        placeholder="Detailed specifications, key features, and inside-the-box contents..."
-                        className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-none focus:border-black dark:focus:border-white transition-colors"
+                        rows={6}
+                        placeholder="Write or paste product overview, features (প্রধান বৈশিষ্ট্যসমূহ:), specifications (প্রোডাক্ট স্পেসিফিকেশন:), and box contents (প্যাকেজে যা থাকছে:) — it will automatically format into clean cards & spec tables!"
+                        className="w-full text-xs px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-y leading-relaxed font-bengali focus:border-black dark:focus:border-white transition-colors"
                       />
                     </div>
 
