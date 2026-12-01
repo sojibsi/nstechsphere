@@ -8,8 +8,6 @@ import { OrganizationJsonLd, WebSiteJsonLd } from '@/components/seo/JsonLd';
 import { MetaPixelTracker } from '@/components/analytics/MetaPixelTracker';
 import { db } from '@/lib/store/local-db';
 
-export const preferredRegion = 'sin1';
-
 const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800', '900'],

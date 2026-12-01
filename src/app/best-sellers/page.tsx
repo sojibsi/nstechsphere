@@ -3,7 +3,6 @@ import { BestSellersClient } from './BestSellersClient';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
-export const preferredRegion = 'sin1';
 
 export default async function BestSellersPage() {
   await db.sync(['products', 'categories', 'brands']);
