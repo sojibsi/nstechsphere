@@ -32,7 +32,8 @@ export type StoreCollection =
   | 'menus'
   | 'pages'
   | 'settings'
-  | 'logs';
+  | 'logs'
+  | 'messages';
 
 const ALL_COLLECTIONS: StoreCollection[] = [
   'products',
@@ -45,6 +46,7 @@ const ALL_COLLECTIONS: StoreCollection[] = [
   'pages',
   'settings',
   'logs',
+  'messages',
 ];
 
 const COLLECTION_KEYS: Record<StoreCollection, string> = {
@@ -58,6 +60,7 @@ const COLLECTION_KEYS: Record<StoreCollection, string> = {
   pages: 'store_pages',
   settings: 'store_settings',
   logs: 'store_logs',
+  messages: 'store_messages',
 };
 
 let cachedSupabaseClient: SupabaseClient | null | undefined = undefined;
@@ -101,6 +104,7 @@ import {
   ActivityLog,
   OrderStatus,
   PaymentStatus,
+  SupportMessage,
 } from '@/types';
 import { generateOrderNumber } from '@/lib/utils';
 
@@ -895,6 +899,7 @@ class LocalDatabase {
   private reviews: Review[] = [...initialReviews];
   private pages: StaticPage[] = [...initialPages];
   private logs: ActivityLog[] = [...initialLogs];
+  private messages: SupportMessage[] = [];
   private settings: WebsiteSettings = { ...initialSettings };
 
   constructor() {
@@ -913,6 +918,7 @@ class LocalDatabase {
       case 'pages': return this.pages;
       case 'settings': return this.settings;
       case 'logs': return this.logs;
+      case 'messages': return this.messages;
     }
   }
 
@@ -964,6 +970,9 @@ class LocalDatabase {
         break;
       case 'logs':
         if (Array.isArray(value)) this.logs = value;
+        break;
+      case 'messages':
+        if (Array.isArray(value)) this.messages = value;
         break;
     }
   }
@@ -1899,6 +1908,80 @@ class LocalDatabase {
     if (!page) return null;
     Object.assign(page, updates, { updated_at: new Date().toISOString() });
     return page;
+  }
+
+  // --- Support Messages ---
+  getMessages(): SupportMessage[] {
+    return this.messages;
+  }
+
+  createMessage(data: {
+    customer_name: string;
+    customer_phone: string;
+    customer_email?: string;
+    subject?: string;
+    order_number?: string;
+    message: string;
+  }): SupportMessage {
+    const now = new Date();
+    const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    const randPart = String(Math.floor(1000 + Math.random() * 9000));
+
+    const newMsg: SupportMessage = {
+      id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ticket_number: `TKT-${datePart}-${randPart}`,
+      customer_name: data.customer_name.trim(),
+      customer_phone: data.customer_phone.trim(),
+      customer_email: data.customer_email?.trim() || undefined,
+      subject: data.subject?.trim() || 'General Inquiry',
+      order_number: data.order_number?.trim() || undefined,
+      message: data.message.trim(),
+      status: 'unread',
+      created_at: now.toISOString(),
+    };
+
+    this.messages.unshift(newMsg);
+    this.logActivity(
+      data.customer_email || data.customer_phone,
+      'SUBMIT_SUPPORT_TICKET',
+      'MESSAGE',
+      newMsg.ticket_number,
+      { subject: newMsg.subject }
+    );
+    return newMsg;
+  }
+
+  updateMessage(id: string, updates: Partial<SupportMessage>): SupportMessage | null {
+    const idx = this.messages.findIndex((m) => m.id === id || m.ticket_number === id);
+    if (idx === -1) return null;
+    this.messages[idx] = { ...this.messages[idx], ...updates };
+    return this.messages[idx];
+  }
+
+  deleteMessage(id: string): boolean {
+    const before = this.messages.length;
+    this.messages = this.messages.filter((m) => m.id !== id && m.ticket_number !== id);
+    return this.messages.length < before;
+  }
+
+  bulkUpdateMessages(ids: string[], updates: Partial<SupportMessage>): number {
+    const idSet = new Set(ids);
+    let count = 0;
+    this.messages = this.messages.map((m) => {
+      if (!idSet.has(m.id)) return m;
+      count++;
+      return { ...m, ...updates };
+    });
+    return count;
+  }
+
+  bulkDeleteMessages(ids: string[]): number {
+    const idSet = new Set(ids);
+    const before = this.messages.length;
+    this.messages = this.messages.filter((m) => !idSet.has(m.id));
+    return before - this.messages.length;
   }
 
   // --- Activity Logs ---

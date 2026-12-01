@@ -264,3 +264,19 @@ export interface ActivityLog {
   details?: Record<string, any>;
   created_at: string;
 }
+
+export type SupportMessageStatus = 'unread' | 'in_progress' | 'resolved';
+
+export interface SupportMessage {
+  id: string;
+  ticket_number: string;
+  customer_name: string;
+  customer_phone: string;
+  customer_email?: string;
+  subject: string;
+  order_number?: string;
+  message: string;
+  status: SupportMessageStatus;
+  admin_notes?: string;
+  created_at: string;
+}

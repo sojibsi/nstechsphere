@@ -20,23 +20,98 @@ import {
 import Link from 'next/link';
 
 export default function ContactPage() {
-  const { settings, showToast, language } = useApp();
+  const { settings, showToast } = useApp();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('Order Inquiry');
   const [orderNumber, setOrderNumber] = useState('');
   const [message, setMessage] = useState('');
+  const [sendViaWhatsapp, setSendViaWhatsapp] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [ticketNumber, setTicketNumber] = useState('');
+  const [submittedWhatsappUrl, setSubmittedWhatsappUrl] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !message) return;
-    setSubmitted(true);
-    showToast('Your inquiry has been registered. Our support engineers will contact you shortly.', 'success');
+  const formatWhatsappNumber = (raw: string) => {
+    let digits = (raw || '01642603236').replace(/[^0-9]/g, '');
+    if (digits.startsWith('01')) digits = `88${digits}`;
+    if (!digits.startsWith('880') && digits.length === 10) digits = `880${digits}`;
+    return digits || '8801642603236';
   };
 
-  const whatsappDirectUrl = `https://wa.me/8801642603236?text=${encodeURIComponent(
+  const storeWhatsapp = formatWhatsappNumber(settings?.general?.whatsapp || '01642603236');
+  const storePhoneDisplay = settings?.general?.phone || '01642603236';
+  const storeEmailDisplay = settings?.general?.email || 'support@nstechsphere.store';
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim() || !message.trim() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: name.trim(),
+          customer_phone: phone.trim(),
+          customer_email: email.trim() || undefined,
+          subject,
+          order_number: orderNumber.trim() || undefined,
+          message: message.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data?.error || 'Could not submit your message. Please try again.', 'error');
+        return;
+      }
+
+      const tkt = data.ticket_number || '';
+      setTicketNumber(tkt);
+
+      const waLines = [
+        `*New Support Inquiry (${tkt})*`,
+        `Name: ${name.trim()}`,
+        `Phone: ${phone.trim()}`,
+        email.trim() ? `Email: ${email.trim()}` : null,
+        `Topic: ${subject}`,
+        orderNumber.trim() ? `Order Ref: ${orderNumber.trim()}` : null,
+        `Message: ${message.trim()}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const waUrl = `https://wa.me/${storeWhatsapp}?text=${encodeURIComponent(waLines)}`;
+      setSubmittedWhatsappUrl(waUrl);
+      setSubmitted(true);
+      showToast('Your message has been saved to our support desk!', 'success');
+
+      if (sendViaWhatsapp) {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch {
+      showToast('Network error while sending message. Please try again.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setName('');
+    setPhone('');
+    setEmail('');
+    setSubject('Order Inquiry');
+    setOrderNumber('');
+    setMessage('');
+    setTicketNumber('');
+    setSubmittedWhatsappUrl('');
+    setSubmitted(false);
+  };
+
+  const whatsappDirectUrl = `https://wa.me/${storeWhatsapp}?text=${encodeURIComponent(
     'Hello NS TechSphere Support, I would like to make an inquiry.'
   )}`;
 
@@ -73,7 +148,7 @@ export default function ContactPage() {
             <Phone className="w-5 h-5" />
           </div>
           <h3 className="text-sm font-black text-foreground">Phone Helpline</h3>
-          <p className="text-base font-bold text-foreground">01642603236</p>
+          <p className="text-base font-bold text-foreground">{storePhoneDisplay}</p>
           <p className="text-xs text-neutral-400">10:00 AM – 10:00 PM (Everyday)</p>
         </div>
 
@@ -89,7 +164,7 @@ export default function ContactPage() {
             rel="noreferrer"
             className="text-base font-bold text-emerald-600 dark:text-emerald-400 hover:underline block"
           >
-            01642603236 ↗
+            {settings?.general?.whatsapp || '01642603236'} ↗
           </a>
           <p className="text-xs text-neutral-400">Instant response & photo sharing</p>
         </div>
@@ -100,7 +175,7 @@ export default function ContactPage() {
             <Mail className="w-5 h-5" />
           </div>
           <h3 className="text-sm font-black text-foreground">Email Support</h3>
-          <p className="text-xs font-bold text-foreground truncate">support@nstechsphere.store</p>
+          <p className="text-xs font-bold text-foreground truncate">{storeEmailDisplay}</p>
           <p className="text-xs text-neutral-400">Response within 4–6 business hours</p>
         </div>
 
@@ -200,20 +275,40 @@ export default function ContactPage() {
         {/* Comprehensive Interactive Contact Form (Right 2 Cols) */}
         <div className="lg:col-span-2 p-6 sm:p-8 rounded-3xl border border-neutral-200 dark:border-neutral-800 liquid-glass-elevated shadow-xl">
           {submitted ? (
-            <div className="py-16 text-center space-y-3">
+            <div className="py-12 text-center space-y-4">
               <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h3 className="text-base font-black text-foreground">Inquiry Successfully Dispatched</h3>
-              <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                Thank you, {name}. A member of our support team will review your message and contact you via phone or email shortly.
+              <div className="space-y-1">
+                <h3 className="text-base font-black text-foreground">Inquiry Successfully Dispatched</h3>
+                {ticketNumber && (
+                  <div className="inline-block px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 font-mono text-xs font-bold text-foreground">
+                    Ticket Ref: <span className="text-emerald-600 dark:text-emerald-400">{ticketNumber}</span>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-neutral-400 max-w-sm mx-auto leading-relaxed">
+                Thank you, {name}. Your message has been registered in our official admin support desk. Our team will contact you shortly via phone or WhatsApp.
               </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="mt-4 px-6 py-2.5 rounded-xl liquid-glass-btn text-xs font-bold text-foreground"
-              >
-                Send Another Inquiry
-              </button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                {submittedWhatsappUrl && (
+                  <a
+                    href={submittedWhatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-6 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-md hover:opacity-90 transition-all"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Send Copy on WhatsApp</span>
+                  </a>
+                )}
+                <button
+                  onClick={handleReset}
+                  className="px-6 py-2.5 rounded-xl liquid-glass-btn text-xs font-bold text-foreground border border-neutral-200 dark:border-neutral-800"
+                >
+                  Send Another Inquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -313,12 +408,23 @@ export default function ContactPage() {
                 />
               </div>
 
+              <label className="flex items-center gap-2.5 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer select-none pt-1">
+                <input
+                  type="checkbox"
+                  checked={sendViaWhatsapp}
+                  onChange={(e) => setSendViaWhatsapp(e.target.checked)}
+                  className="w-4 h-4 rounded accent-[#25D366] cursor-pointer"
+                />
+                <span>Also open WhatsApp to send this message directly for instant reply</span>
+              </label>
+
               <button
                 type="submit"
-                className="w-full py-3.5 px-6 rounded-2xl bg-black text-white dark:bg-white dark:text-black text-xs font-black uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg"
+                disabled={isSubmitting}
+                className="w-full py-3.5 px-6 rounded-2xl bg-black text-white dark:bg-white dark:text-black text-xs font-black uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Submit Support Ticket</span>
+                <span>{isSubmitting ? 'Submitting Ticket...' : 'Submit Support Ticket'}</span>
               </button>
             </form>
           )}
