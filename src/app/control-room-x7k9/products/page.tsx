@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Product, Category, Brand } from '@/types';
 import { formatPrice } from '@/lib/utils';
+import { ProductMediaUploader } from '@/components/admin/ProductMediaUploader';
 import {
   Plus,
   Trash2,
@@ -55,7 +56,8 @@ export default function AdminProductsPage() {
   const [primaryCategoryId, setPrimaryCategoryId] = useState('');
   const [warranty, setWarranty] = useState('1 Year Official Brand Warranty');
   const [isFeatured, setIsFeatured] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState('');
   const [description, setDescription] = useState('');
 
   // Form State - Professional SEO Suite
@@ -113,7 +115,8 @@ export default function AdminProductsPage() {
 
     setWarranty('1 Year Official Warranty');
     setIsFeatured(false);
-    setImageUrl('https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=800&auto=format&fit=crop');
+    setImageUrls([]);
+    setVideoUrl('');
     setDescription('');
 
     // SEO defaults
@@ -142,7 +145,8 @@ export default function AdminProductsPage() {
 
     setWarranty(p.warranty || '');
     setIsFeatured(p.is_featured);
-    setImageUrl(p.images[0]?.image_url || '');
+    setImageUrls((p.images || []).map((img) => img.image_url).filter(Boolean));
+    setVideoUrl(p.video_url || '');
     setDescription(p.full_description || '');
 
     // SEO
@@ -262,15 +266,28 @@ export default function AdminProductsPage() {
       seo_title: seoTitle || `${name} | NS TechSphere`,
       seo_description: seoDescription || description.slice(0, 160),
       tags: tags.length > 0 ? tags : ['electronics', 'nstechsphere'],
-      images: [
-        {
-          id: `img-${Date.now()}`,
-          product_id: '',
-          image_url: imageUrl || 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=800&auto=format&fit=crop',
-          is_primary: true,
-          sort_order: 1,
-        },
-      ],
+      video_url: videoUrl.trim() || '',
+      images:
+        imageUrls.length > 0
+          ? imageUrls.map((url, idx) => ({
+              id: `img-${Date.now()}-${idx}`,
+              product_id: editingProduct?.id || '',
+              image_url: url,
+              alt_text: name,
+              is_primary: idx === 0,
+              sort_order: idx + 1,
+            }))
+          : [
+              {
+                id: `img-${Date.now()}`,
+                product_id: editingProduct?.id || '',
+                image_url:
+                  'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=800&auto=format&fit=crop',
+                alt_text: name,
+                is_primary: true,
+                sort_order: 1,
+              },
+            ],
       categories: assignedCategories,
     };
 
@@ -1040,32 +1057,26 @@ export default function AdminProductsPage() {
                       )}
                     </div>
 
-                    {/* Image URL & Warranty */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                          Product Image URL
-                        </label>
-                        <input
-                          type="url"
-                          value={imageUrl}
-                          onChange={(e) => setImageUrl(e.target.value)}
-                          placeholder="https://images.unsplash.com/..."
-                          className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                          Warranty Information
-                        </label>
-                        <input
-                          type="text"
-                          value={warranty}
-                          onChange={(e) => setWarranty(e.target.value)}
-                          placeholder="1 Year Official Brand Warranty"
-                          className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
-                        />
-                      </div>
+                    {/* Product Images & Video Media Uploader */}
+                    <ProductMediaUploader
+                      images={imageUrls}
+                      onChangeImages={setImageUrls}
+                      videoUrl={videoUrl}
+                      onChangeVideoUrl={setVideoUrl}
+                    />
+
+                    {/* Warranty Information */}
+                    <div>
+                      <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                        Warranty Information
+                      </label>
+                      <input
+                        type="text"
+                        value={warranty}
+                        onChange={(e) => setWarranty(e.target.value)}
+                        placeholder="1 Year Official Brand Warranty"
+                        className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
+                      />
                     </div>
 
                     {/* Technical Description */}

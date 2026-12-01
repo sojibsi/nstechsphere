@@ -1300,6 +1300,7 @@ class LocalDatabase {
       seo_title: data.seo_title || data.name || '',
       seo_description: data.seo_description || data.short_description || '',
       specifications: data.specifications || [],
+      video_url: data.video_url || '',
       images:
         data.images && data.images.length > 0
           ? data.images.map((img) => ({ ...img, product_id: id }))

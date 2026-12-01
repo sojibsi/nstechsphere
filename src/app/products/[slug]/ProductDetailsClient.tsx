@@ -17,9 +17,11 @@ import {
   Lock,
   Box,
   BadgeCheck,
+  Play,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ProductCard } from '@/components/storefront/ProductCard';
+import { getYouTubeEmbedUrl } from '@/lib/utils/media';
 
 interface Props {
   product: Product;
@@ -38,6 +40,8 @@ export function ProductDetailsClient({
   const [selectedImage, setSelectedImage] = useState<string>(
     product.images[0]?.image_url || '/placeholder.png'
   );
+  const [showVideo, setShowVideo] = useState<boolean>(false);
+  const youtubeEmbed = getYouTubeEmbedUrl(product.video_url || '');
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
     product.variants[0]
   );
@@ -85,7 +89,7 @@ export function ProductDetailsClient({
       try {
         await navigator.share({
           title: product.name,
-          text: `Check out ${product.name} at Gadget & Gear Bangladesh`,
+          text: `Check out ${product.name} at NS TechSphere`,
           url: window.location.href,
         });
       } catch {}
@@ -139,34 +143,59 @@ export function ProductDetailsClient({
         {/* Gallery */}
         <div className="space-y-3 sm:space-y-4">
           <div className="relative aspect-square w-full rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 overflow-hidden shadow-subtle group">
-            <img
-              src={selectedImage}
-              alt={product.name}
-              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            />
-            {hasDiscount && (
+            {showVideo && product.video_url ? (
+              youtubeEmbed ? (
+                <iframe
+                  src={youtubeEmbed}
+                  title={`${product.name} Video`}
+                  className="w-full h-full bg-black"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  src={product.video_url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-contain bg-black"
+                />
+              )
+            ) : (
+              <img
+                src={selectedImage}
+                alt={product.name}
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
+            {!showVideo && hasDiscount && (
               <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-md">
                 Save {discountPercent}%
               </span>
             )}
-            <button
-              onClick={handleShare}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full liquid-glass border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:text-foreground transition-all shadow-sm"
-              title="Share Device"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
+            {!showVideo && (
+              <button
+                onClick={handleShare}
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full liquid-glass border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:text-foreground transition-all shadow-sm"
+                title="Share Device"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {/* Thumbnails */}
-          {product.images.length > 1 && (
+          {/* Thumbnails (Multi-Image + Video Switcher) */}
+          {(product.images.length > 1 || Boolean(product.video_url)) && (
             <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 no-scrollbar">
               {product.images.map((img) => (
                 <button
                   key={img.id}
-                  onClick={() => setSelectedImage(img.image_url)}
+                  onClick={() => {
+                    setShowVideo(false);
+                    setSelectedImage(img.image_url);
+                  }}
                   className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all shrink-0 ${
-                    selectedImage === img.image_url
+                    !showVideo && selectedImage === img.image_url
                       ? 'border-black dark:border-white shadow-md'
                       : 'border-neutral-200 dark:border-neutral-800 opacity-60 hover:opacity-100'
                   }`}
@@ -174,6 +203,23 @@ export function ProductDetailsClient({
                   <img src={img.image_url} alt="" className="w-full h-full object-cover" />
                 </button>
               ))}
+
+              {product.video_url && (
+                <button
+                  onClick={() => setShowVideo(true)}
+                  className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all shrink-0 bg-neutral-900 text-white flex flex-col items-center justify-center gap-1 ${
+                    showVideo
+                      ? 'border-black dark:border-white shadow-md'
+                      : 'border-neutral-200 dark:border-neutral-800 opacity-80 hover:opacity-100'
+                  }`}
+                  title="Watch Product Video"
+                >
+                  <div className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                    <Play className="w-3.5 h-3.5 fill-white text-white ml-0.5" />
+                  </div>
+                  <span className="text-[9px] font-bold uppercase tracking-wider">Video</span>
+                </button>
+              )}
             </div>
           )}
         </div>

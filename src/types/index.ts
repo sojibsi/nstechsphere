@@ -116,6 +116,7 @@ export interface Product {
   seo_title?: string;
   seo_description?: string;
   images: ProductImage[];
+  video_url?: string;
   variants: ProductVariant[];
   categories: Category[];
   rating?: number;
