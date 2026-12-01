@@ -84,6 +84,9 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  other: {
+    'facebook-domain-verification': 'qh33fnv08s70jdc4iax9zuo6dgdugm',
+  },
 };
 
 export default async function RootLayout({
