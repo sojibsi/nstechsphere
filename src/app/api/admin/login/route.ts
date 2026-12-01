@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function POST(req: Request) {
   try {
+    await db.sync(['settings']);
     const { email, password } = await req.json();
 
     if (!email || !password) {
@@ -21,7 +25,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Return success with authenticated session token
     const token = Buffer.from(`${email}:${Date.now()}`).toString('base64');
     return NextResponse.json({
       success: true,

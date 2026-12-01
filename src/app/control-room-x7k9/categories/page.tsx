@@ -29,9 +29,9 @@ export default function AdminCategoriesPage() {
   const [imageUrl, setImageUrl] = useState('');
 
   const loadCategories = () => {
-    fetch('/api/categories')
+    fetch('/api/categories?all=true', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setCategories(data));
+      .then((data) => setCategories(Array.isArray(data) ? data : []));
   };
 
   useEffect(() => {
@@ -123,15 +123,15 @@ export default function AdminCategoriesPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/categories/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ is_active: isActive }),
-          })
-        )
-      );
+      await fetch('/api/categories', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { is_active: isActive },
+        }),
+      });
       setSelectedIds([]);
       loadCategories();
     } finally {
@@ -150,11 +150,14 @@ export default function AdminCategoriesPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/categories/${id}`, { method: 'DELETE' })
-        )
-      );
+      await fetch('/api/categories', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          ids: selectedIds,
+        }),
+      });
       setSelectedIds([]);
       loadCategories();
     } finally {

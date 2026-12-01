@@ -24,9 +24,9 @@ export default function AdminInventoryPage() {
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
 
   const loadData = () => {
-    fetch('/api/products?all=true')
+    fetch('/api/products?all=true', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setProducts(data));
+      .then((data) => setProducts(Array.isArray(data) ? data : []));
   };
 
   useEffect(() => {
@@ -80,15 +80,15 @@ export default function AdminInventoryPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/products/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status }),
-          })
-        )
-      );
+      await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { status },
+        }),
+      });
       setSelectedIds([]);
       loadData();
     } finally {
@@ -100,15 +100,15 @@ export default function AdminInventoryPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/products/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ stock_quantity: newStock }),
-          })
-        )
-      );
+      await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { stock_quantity: newStock },
+        }),
+      });
       setSelectedIds([]);
       loadData();
     } finally {
@@ -127,11 +127,14 @@ export default function AdminInventoryPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/products/${id}`, { method: 'DELETE' })
-        )
-      );
+      await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          ids: selectedIds,
+        }),
+      });
       setSelectedIds([]);
       loadData();
     } finally {

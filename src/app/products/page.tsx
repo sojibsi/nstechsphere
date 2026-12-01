@@ -47,14 +47,14 @@ function ProductsContent() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/products').then((r) => r.json()),
-      fetch('/api/categories').then((r) => r.json()),
-      fetch('/api/brands').then((r) => r.json()),
+      fetch('/api/products', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/categories', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/brands', { cache: 'no-store' }).then((r) => r.json()),
     ])
       .then(([prods, cats, brs]) => {
-        setProducts(prods);
-        setCategories(cats);
-        setBrands(brs);
+        setProducts(Array.isArray(prods) ? prods : []);
+        setCategories(Array.isArray(cats) ? cats : []);
+        setBrands(Array.isArray(brs) ? brs : []);
       })
       .finally(() => setIsLoading(false));
   }, []);

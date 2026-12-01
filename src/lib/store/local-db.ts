@@ -1,13 +1,91 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
 let fsModule: any = null;
-let ORDERS_FILE = '';
+let pathModule: any = null;
+let STORE_FILE = '';
 
 if (typeof window === 'undefined') {
   try {
     fsModule = require('fs');
-    const pathModule = require('path');
+    pathModule = require('path');
     const osModule = require('os');
-    ORDERS_FILE = pathModule.join(osModule.tmpdir(), 'ns_orders.json');
+    // Prefer workspace .data directory locally; fall back to tmpdir on read-only serverless FS
+    const localDataDir = pathModule.join(process.cwd(), '.data');
+    try {
+      if (!fsModule.existsSync(localDataDir)) {
+        fsModule.mkdirSync(localDataDir, { recursive: true });
+      }
+      STORE_FILE = pathModule.join(localDataDir, 'ns_store.json');
+    } catch {
+      STORE_FILE = pathModule.join(osModule.tmpdir(), 'ns_store.json');
+    }
   } catch {}
+}
+
+export type StoreCollection =
+  | 'products'
+  | 'categories'
+  | 'brands'
+  | 'orders'
+  | 'reviews'
+  | 'coupons'
+  | 'menus'
+  | 'pages'
+  | 'settings'
+  | 'logs';
+
+const ALL_COLLECTIONS: StoreCollection[] = [
+  'products',
+  'categories',
+  'brands',
+  'orders',
+  'reviews',
+  'coupons',
+  'menus',
+  'pages',
+  'settings',
+  'logs',
+];
+
+const COLLECTION_KEYS: Record<StoreCollection, string> = {
+  products: 'store_products',
+  categories: 'store_categories',
+  brands: 'store_brands',
+  orders: 'store_orders',
+  reviews: 'store_reviews',
+  coupons: 'store_coupons',
+  menus: 'store_menus',
+  pages: 'store_pages',
+  settings: 'store_settings',
+  logs: 'store_logs',
+};
+
+let cachedSupabaseClient: SupabaseClient | null | undefined = undefined;
+
+function isTestEnv(): boolean {
+  return Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+}
+
+function getSupabaseAdmin(): SupabaseClient | null {
+  if (typeof window !== 'undefined' || isTestEnv()) return null;
+  if (cachedSupabaseClient !== undefined) return cachedSupabaseClient;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !serviceKey || url.includes('mock-') || serviceKey.includes('mock-')) {
+    cachedSupabaseClient = null;
+    return null;
+  }
+
+  cachedSupabaseClient = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      // Critical for Next.js 15 App Router: never serve cached Supabase REST responses
+      fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+    },
+  });
+  return cachedSupabaseClient;
 }
 
 import {
@@ -806,7 +884,7 @@ const initialLogs: ActivityLog[] = [
   },
 ];
 
-// Unified In-Memory and State Provider (Singleton)
+// Unified Persistent Cloud (Supabase) + Local Disk State Provider (Singleton)
 class LocalDatabase {
   private products: Product[] = [...initialProducts];
   private categories: Category[] = [...initialCategories];
@@ -818,6 +896,199 @@ class LocalDatabase {
   private pages: StaticPage[] = [...initialPages];
   private logs: ActivityLog[] = [...initialLogs];
   private settings: WebsiteSettings = { ...initialSettings };
+
+  constructor() {
+    this.loadFromDisk();
+  }
+
+  private getCollectionValue(col: StoreCollection): any {
+    switch (col) {
+      case 'products': return this.products;
+      case 'categories': return this.categories;
+      case 'brands': return this.brands;
+      case 'orders': return this.orders;
+      case 'reviews': return this.reviews;
+      case 'coupons': return this.coupons;
+      case 'menus': return this.menus;
+      case 'pages': return this.pages;
+      case 'settings': return this.settings;
+      case 'logs': return this.logs;
+    }
+  }
+
+  private setCollectionValue(col: StoreCollection, value: any): void {
+    switch (col) {
+      case 'products':
+        if (Array.isArray(value)) this.products = value;
+        break;
+      case 'categories':
+        if (Array.isArray(value)) this.categories = value;
+        break;
+      case 'brands':
+        if (Array.isArray(value)) this.brands = value;
+        break;
+      case 'orders':
+        if (Array.isArray(value)) this.orders = value;
+        break;
+      case 'reviews':
+        if (Array.isArray(value)) this.reviews = value;
+        break;
+      case 'coupons':
+        if (Array.isArray(value)) this.coupons = value;
+        break;
+      case 'menus':
+        if (Array.isArray(value)) this.menus = value;
+        break;
+      case 'pages':
+        if (Array.isArray(value)) this.pages = value;
+        break;
+      case 'settings':
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          this.settings = {
+            ...initialSettings,
+            ...value,
+            general: { ...initialSettings.general, ...(value.general || {}) },
+            security: {
+              admin_email: value.security?.admin_email || initialSettings.security?.admin_email || 'admin@nstechsphere.store',
+              admin_password: value.security?.admin_password || initialSettings.security?.admin_password || 'admin',
+            },
+            shipping: { ...initialSettings.shipping, ...(value.shipping || {}) },
+            payment: { ...initialSettings.payment, ...(value.payment || {}) },
+            social: { ...initialSettings.social, ...(value.social || {}) },
+            google_sheets: {
+              ...initialSettings.google_sheets!,
+              ...(value.google_sheets || {}),
+            },
+          };
+        }
+        break;
+      case 'logs':
+        if (Array.isArray(value)) this.logs = value;
+        break;
+    }
+  }
+
+  private loadFromDisk(collections?: StoreCollection[]): void {
+    if (isTestEnv() || !fsModule || !STORE_FILE) return;
+    try {
+      if (!fsModule.existsSync(STORE_FILE)) return;
+      const raw = fsModule.readFileSync(STORE_FILE, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      const targets = collections || ALL_COLLECTIONS;
+      for (const col of targets) {
+        if (Object.prototype.hasOwnProperty.call(parsed, col)) {
+          this.setCollectionValue(col, parsed[col]);
+        }
+      }
+    } catch {}
+  }
+
+  private saveToDisk(): void {
+    if (isTestEnv() || !fsModule || !STORE_FILE) return;
+    try {
+      const snapshot: Record<string, any> = {};
+      for (const col of ALL_COLLECTIONS) {
+        snapshot[col] = this.getCollectionValue(col);
+      }
+      fsModule.writeFileSync(STORE_FILE, JSON.stringify(snapshot), 'utf8');
+    } catch {}
+  }
+
+  /**
+   * Synchronize requested collections from Supabase Cloud Database (or disk fallback).
+   * Guarantees fresh state across Vercel serverless Lambdas and never re-seeds deleted items.
+   */
+  async sync(collections?: StoreCollection[]): Promise<void> {
+    if (isTestEnv()) return;
+    const targets = collections && collections.length > 0 ? collections : ALL_COLLECTIONS;
+    const sb = getSupabaseAdmin();
+
+    if (!sb) {
+      this.loadFromDisk(targets);
+      return;
+    }
+
+    try {
+      const dbKeys = targets.map((c) => COLLECTION_KEYS[c]);
+      const { data, error } = await sb
+        .from('website_settings')
+        .select('key, value')
+        .in('key', dbKeys);
+
+      if (error) {
+        console.error('[DB Sync] Supabase read error:', error.message);
+        this.loadFromDisk(targets);
+        return;
+      }
+
+      const foundMap = new Map<string, any>();
+      for (const row of data || []) {
+        foundMap.set(row.key, row.value);
+      }
+
+      const missingToSeed: { key: string; value: any; updated_at: string }[] = [];
+      const now = new Date().toISOString();
+
+      for (const col of targets) {
+        const dbKey = COLLECTION_KEYS[col];
+        if (foundMap.has(dbKey)) {
+          // Authoritative cloud value (even if empty array [])
+          this.setCollectionValue(col, foundMap.get(dbKey));
+        } else {
+          // First-time bootstrap only: seed initial state once so future deletions persist
+          missingToSeed.push({
+            key: dbKey,
+            value: this.getCollectionValue(col),
+            updated_at: now,
+          });
+        }
+      }
+
+      if (missingToSeed.length > 0) {
+        const { error: seedError } = await sb
+          .from('website_settings')
+          .upsert(missingToSeed, { onConflict: 'key' });
+        if (seedError) {
+          console.error('[DB Sync] Initial seed error:', seedError.message);
+        }
+      }
+
+      this.saveToDisk();
+    } catch (err: any) {
+      console.error('[DB Sync] Unexpected error:', err?.message || err);
+      this.loadFromDisk(targets);
+    }
+  }
+
+  /**
+   * Persist modified collections durably to Supabase Cloud Database and local disk.
+   * Always awaited before returning HTTP responses on serverless platforms.
+   */
+  async persist(collections: StoreCollection | StoreCollection[]): Promise<void> {
+    if (isTestEnv()) return;
+    const targets = Array.isArray(collections) ? collections : [collections];
+    this.saveToDisk();
+
+    const sb = getSupabaseAdmin();
+    if (!sb) return;
+
+    const now = new Date().toISOString();
+    const rows = targets.map((col) => ({
+      key: COLLECTION_KEYS[col],
+      value: this.getCollectionValue(col),
+      updated_at: now,
+    }));
+
+    const { error } = await sb
+      .from('website_settings')
+      .upsert(rows, { onConflict: 'key' });
+
+    if (error) {
+      console.error('[DB Persist] Supabase write error:', error.message);
+      throw new Error(`Database save failed: ${error.message}`);
+    }
+  }
 
   // --- Products ---
   getProducts(): Product[] {
@@ -853,21 +1124,23 @@ class LocalDatabase {
   }
 
   createProduct(data: Partial<Product>): Product {
+    const id = `prod-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const stockQty = Number(data.stock_quantity) || 0;
     const newProduct: Product = {
-      id: `prod-${Date.now()}`,
+      id,
       name: data.name || 'New Tech Device',
       name_bn: data.name_bn || data.name || 'নতুন টেক ডিভাইস',
       slug: data.slug || `product-${Date.now()}`,
       sku: data.sku || `SKU-${Date.now()}`,
-      brand_id: data.brand_id,
-      brand: this.brands.find((b) => b.id === data.brand_id),
+      brand_id: data.brand_id || undefined,
+      brand: data.brand_id ? this.brands.find((b) => b.id === data.brand_id) : undefined,
       short_description: data.short_description || '',
       full_description: data.full_description || '',
       full_description_bn: data.full_description_bn || '',
       regular_price: Number(data.regular_price) || 0,
       sale_price: data.sale_price ? Number(data.sale_price) : null,
-      stock_quantity: Number(data.stock_quantity) || 0,
-      stock_status: (Number(data.stock_quantity) || 0) > 0 ? 'in_stock' : 'out_of_stock',
+      stock_quantity: stockQty,
+      stock_status: stockQty > 0 ? 'in_stock' : 'out_of_stock',
       warranty: data.warranty || '1 Year Official Brand Warranty',
       is_featured: !!data.is_featured,
       status: data.status || 'published',
@@ -875,15 +1148,18 @@ class LocalDatabase {
       seo_title: data.seo_title || data.name || '',
       seo_description: data.seo_description || data.short_description || '',
       specifications: data.specifications || [],
-      images: data.images || [
-        {
-          id: `img-${Date.now()}`,
-          product_id: `prod-${Date.now()}`,
-          image_url: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=800&auto=format&fit=crop',
-          is_primary: true,
-          sort_order: 1,
-        },
-      ],
+      images:
+        data.images && data.images.length > 0
+          ? data.images.map((img) => ({ ...img, product_id: id }))
+          : [
+              {
+                id: `img-${Date.now()}`,
+                product_id: id,
+                image_url: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=800&auto=format&fit=crop',
+                is_primary: true,
+                sort_order: 1,
+              },
+            ],
       variants: data.variants || [],
       categories: data.categories || [],
       created_at: new Date().toISOString(),
@@ -899,10 +1175,26 @@ class LocalDatabase {
     if (idx === -1) return null;
 
     const existing = this.products[idx];
+    const nextStock =
+      updates.stock_quantity !== undefined ? Number(updates.stock_quantity) : existing.stock_quantity;
+    const nextBrand =
+      updates.brand_id !== undefined
+        ? updates.brand_id
+          ? this.brands.find((b) => b.id === updates.brand_id)
+          : undefined
+        : existing.brand;
+
     const updated: Product = {
       ...existing,
       ...updates,
-      brand: updates.brand_id ? this.brands.find((b) => b.id === updates.brand_id) : existing.brand,
+      stock_quantity: nextStock,
+      stock_status:
+        updates.stock_status !== undefined
+          ? updates.stock_status
+          : nextStock > 0
+          ? 'in_stock'
+          : 'out_of_stock',
+      brand: nextBrand,
     };
 
     this.products[idx] = updated;
@@ -912,7 +1204,7 @@ class LocalDatabase {
 
   deleteProduct(id: string): boolean {
     const before = this.products.length;
-    this.products = this.products.filter((p) => p.id !== id);
+    this.products = this.products.filter((p) => p.id !== id && p.slug !== id);
     if (this.products.length < before) {
       this.logActivity('admin@nstechsphere.store', 'DELETE', 'PRODUCT', id);
       return true;
@@ -920,25 +1212,66 @@ class LocalDatabase {
     return false;
   }
 
+  bulkUpdateProducts(ids: string[], updates: Partial<Product>): number {
+    const idSet = new Set(ids);
+    let count = 0;
+    this.products = this.products.map((p) => {
+      if (!idSet.has(p.id)) return p;
+      count++;
+      const nextStock =
+        updates.stock_quantity !== undefined ? Number(updates.stock_quantity) : p.stock_quantity;
+      return {
+        ...p,
+        ...updates,
+        stock_quantity: nextStock,
+        stock_status:
+          updates.stock_status !== undefined
+            ? updates.stock_status
+            : nextStock > 0
+            ? 'in_stock'
+            : 'out_of_stock',
+      };
+    });
+    if (count > 0) {
+      this.logActivity('admin@nstechsphere.store', 'BULK_UPDATE', 'PRODUCT', `${count}_items`, updates);
+    }
+    return count;
+  }
+
+  bulkDeleteProducts(ids: string[]): number {
+    const idSet = new Set(ids);
+    const before = this.products.length;
+    this.products = this.products.filter((p) => !idSet.has(p.id));
+    const removed = before - this.products.length;
+    if (removed > 0) {
+      this.logActivity('admin@nstechsphere.store', 'BULK_DELETE', 'PRODUCT', `${removed}_items`);
+    }
+    return removed;
+  }
+
   // --- Categories ---
   getCategories(): Category[] {
+    return this.categories.filter((c) => c.is_active !== false);
+  }
+
+  getAllCategoriesAdmin(): Category[] {
     return this.categories;
   }
 
   getCategoryBySlug(slug: string): Category | undefined {
-    return this.categories.find((c) => c.slug === slug);
+    return this.categories.find((c) => c.slug === slug && c.is_active !== false);
   }
 
   createCategory(cat: Partial<Category>): Category {
     const newCat: Category = {
-      id: `cat-${Date.now()}`,
+      id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       parent_id: cat.parent_id || null,
       name: cat.name || 'New Category',
       name_bn: cat.name_bn || cat.name || 'নতুন ক্যাটাগরি',
       slug: cat.slug || `category-${Date.now()}`,
       description: cat.description || '',
       image_url: cat.image_url || 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?q=80&w=800&auto=format&fit=crop',
-      is_active: true,
+      is_active: cat.is_active !== undefined ? cat.is_active : true,
       sort_order: this.categories.length + 1,
       subcategories: cat.subcategories || [],
     };
@@ -960,19 +1293,41 @@ class LocalDatabase {
     return this.categories.length < before;
   }
 
+  bulkUpdateCategories(ids: string[], updates: Partial<Category>): number {
+    const idSet = new Set(ids);
+    let count = 0;
+    this.categories = this.categories.map((c) => {
+      if (!idSet.has(c.id)) return c;
+      count++;
+      return { ...c, ...updates };
+    });
+    return count;
+  }
+
+  bulkDeleteCategories(ids: string[]): number {
+    const idSet = new Set(ids);
+    const before = this.categories.length;
+    this.categories = this.categories.filter((c) => !idSet.has(c.id));
+    return before - this.categories.length;
+  }
+
   // --- Brands ---
   getBrands(): Brand[] {
+    return this.brands.filter((b) => b.is_active !== false);
+  }
+
+  getAllBrandsAdmin(): Brand[] {
     return this.brands;
   }
 
   createBrand(brand: Partial<Brand>): Brand {
     const newBrand: Brand = {
-      id: `b-${Date.now()}`,
+      id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: brand.name || 'New Brand',
       slug: brand.slug || `brand-${Date.now()}`,
       logo_url: brand.logo_url || 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg',
       description: brand.description || '',
-      is_active: true,
+      is_active: brand.is_active !== undefined ? brand.is_active : true,
       sort_order: this.brands.length + 1,
     };
     this.brands.push(newBrand);
@@ -993,27 +1348,31 @@ class LocalDatabase {
     return true;
   }
 
+  bulkUpdateBrands(ids: string[], updates: Partial<Brand>): number {
+    const idSet = new Set(ids);
+    let count = 0;
+    this.brands = this.brands.map((b) => {
+      if (!idSet.has(b.id)) return b;
+      count++;
+      return { ...b, ...updates };
+    });
+    return count;
+  }
+
+  bulkDeleteBrands(ids: string[]): number {
+    const idSet = new Set(ids);
+    const before = this.brands.length;
+    this.brands = this.brands.filter((b) => !idSet.has(b.id));
+    return before - this.brands.length;
+  }
+
   // --- Orders ---
   getOrders(): Order[] {
-    try {
-      if (fsModule && ORDERS_FILE && fsModule.existsSync(ORDERS_FILE)) {
-        const fileContent = fsModule.readFileSync(ORDERS_FILE, 'utf8');
-        const saved = JSON.parse(fileContent);
-        if (Array.isArray(saved)) {
-          this.orders = saved;
-        }
-      }
-    } catch {}
     return this.orders;
   }
 
   getOrderByNumber(orderNumber: string): Order | undefined {
-    let order = this.orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
-    if (!order) {
-      this.getOrders();
-      order = this.orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
-    }
-    return order;
+    return this.orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
   }
 
   createOrder(orderData: {
@@ -1095,7 +1454,7 @@ class LocalDatabase {
     }
 
     const grandTotal = Math.max(0, subtotal - discount + shippingCharge);
-    const orderId = `ord-${Date.now()}`;
+    const orderId = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const orderNumber = generateOrderNumber();
 
     orderItems.forEach((oi) => (oi.order_id = orderId));
@@ -1123,11 +1482,6 @@ class LocalDatabase {
     };
 
     this.orders.unshift(newOrder);
-    try {
-      if (fsModule && ORDERS_FILE) {
-        fsModule.writeFileSync(ORDERS_FILE, JSON.stringify(this.orders), 'utf8');
-      }
-    } catch {}
     this.logActivity(orderData.customer_email || 'guest', 'PLACE_ORDER', 'ORDER', newOrder.order_number, {
       grand_total: grandTotal,
       items_count: orderItems.length,
@@ -1163,13 +1517,26 @@ class LocalDatabase {
     const idx = this.orders.findIndex((o) => o.id === id || o.order_number === id);
     if (idx === -1) return false;
     const removed = this.orders.splice(idx, 1)[0];
-    try {
-      if (fsModule && ORDERS_FILE) {
-        fsModule.writeFileSync(ORDERS_FILE, JSON.stringify(this.orders), 'utf8');
-      }
-    } catch {}
     this.logActivity('admin@nstechsphere.store', 'DELETE_ORDER', 'ORDER', removed.order_number);
     return true;
+  }
+
+  bulkUpdateOrders(ids: string[], updates: Partial<Order>): number {
+    const idSet = new Set(ids);
+    let count = 0;
+    this.orders = this.orders.map((o) => {
+      if (!idSet.has(o.id) && !idSet.has(o.order_number)) return o;
+      count++;
+      return { ...o, ...updates };
+    });
+    return count;
+  }
+
+  bulkDeleteOrders(ids: string[]): number {
+    const idSet = new Set(ids);
+    const before = this.orders.length;
+    this.orders = this.orders.filter((o) => !idSet.has(o.id) && !idSet.has(o.order_number));
+    return before - this.orders.length;
   }
 
   // --- Coupons ---
@@ -1324,7 +1691,7 @@ class LocalDatabase {
 
   addReview(productId: string, customerName: string, rating: number, comment: string): Review {
     const newReview: Review = {
-      id: `rev-${Date.now()}`,
+      id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       product_id: productId,
       customer_name: customerName,
       rating: Math.min(5, Math.max(1, rating)),
@@ -1357,6 +1724,24 @@ class LocalDatabase {
     return true;
   }
 
+  bulkUpdateReviews(ids: string[], updates: Partial<Review>): number {
+    const idSet = new Set(ids);
+    let count = 0;
+    this.reviews = this.reviews.map((r) => {
+      if (!idSet.has(r.id)) return r;
+      count++;
+      return { ...r, ...updates };
+    });
+    return count;
+  }
+
+  bulkDeleteReviews(ids: string[]): number {
+    const idSet = new Set(ids);
+    const before = this.reviews.length;
+    this.reviews = this.reviews.filter((r) => !idSet.has(r.id));
+    return before - this.reviews.length;
+  }
+
   // --- CMS Static Pages ---
   getPages(): StaticPage[] {
     return this.pages;
@@ -1386,7 +1771,7 @@ class LocalDatabase {
     details?: Record<string, any>
   ) {
     this.logs.unshift({
-      id: `log-${Date.now()}`,
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       user_email,
       action,
       entity_type,
@@ -1394,10 +1779,14 @@ class LocalDatabase {
       details,
       created_at: new Date().toISOString(),
     });
+    // Keep audit log bounded to latest 200 entries
+    if (this.logs.length > 200) {
+      this.logs = this.logs.slice(0, 200);
+    }
   }
 }
 
-// Global persistent instance in Node runtime
+// Global persistent instance in Node runtime (both dev & production)
 const globalForDb = globalThis as unknown as { localDb: LocalDatabase };
 export const db = globalForDb.localDb || new LocalDatabase();
-if (process.env.NODE_ENV !== 'production') globalForDb.localDb = db;
+globalForDb.localDb = db;

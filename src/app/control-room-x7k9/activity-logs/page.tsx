@@ -1,7 +1,11 @@
 import { db } from '@/lib/store/local-db';
 import { Activity } from 'lucide-react';
 
-export default function AdminActivityLogsPage() {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function AdminActivityLogsPage() {
+  await db.sync(['logs']);
   const logs = db.getActivityLogs();
 
   return (

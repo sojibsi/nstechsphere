@@ -1,11 +1,19 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+};
+
 export async function GET() {
   try {
+    await db.sync(['orders', 'products', 'categories', 'coupons']);
     const orders = db.getOrders();
     const products = db.getAllProductsAdmin();
-    const categories = db.getCategories();
+    const categories = db.getAllCategoriesAdmin();
     const coupons = db.getCoupons();
 
     const totalSales = orders.reduce((sum, o) => sum + (o.grand_total || 0), 0);
@@ -14,19 +22,25 @@ export async function GET() {
     const completedOrders = orders.filter((o) => o.order_status === 'delivered').length;
     const lowStockProducts = products.filter((p) => p.stock_quantity < 10);
 
-    return NextResponse.json({
-      totalSales,
-      totalOrders,
-      pendingOrders,
-      completedOrders,
-      totalProducts: products.length,
-      totalCategories: categories.length,
-      totalCoupons: coupons.length,
-      lowStockCount: lowStockProducts.length,
-      lowStockProducts,
-      recentOrders: orders.slice(0, 5),
-    });
+    return NextResponse.json(
+      {
+        totalSales,
+        totalOrders,
+        pendingOrders,
+        completedOrders,
+        totalProducts: products.length,
+        totalCategories: categories.length,
+        totalCoupons: coupons.length,
+        lowStockCount: lowStockProducts.length,
+        lowStockProducts,
+        recentOrders: orders.slice(0, 5),
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to compute admin statistics' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to compute admin statistics' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }

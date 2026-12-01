@@ -3,6 +3,13 @@ import { db } from '@/lib/store/local-db';
 import { syncOrderToGoogleSheet } from '@/lib/services/google-sheets';
 import { z } from 'zod';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+};
+
 const OrderItemSchema = z.object({
   productId: z.string().min(1),
   variantId: z.string().optional(),
@@ -26,6 +33,7 @@ const CreateOrderSchema = z.object({
 
 export async function GET(request: Request) {
   try {
+    await db.sync(['orders']);
     const { searchParams } = new URL(request.url);
     const orderNumber = searchParams.get('number')?.trim();
     const phone = searchParams.get('phone')?.trim();
@@ -49,7 +57,6 @@ export async function GET(request: Request) {
             o.order_number.toUpperCase() === orderNumber.toUpperCase() &&
             cleanPhone(o.customer_phone) === targetCleanPhone
         );
-        // Also allow matching if user made a typo with prefix
         if (!matchedOrder) {
           matchedOrder = orders.find(
             (o) => o.order_number.toUpperCase() === orderNumber.toUpperCase()
@@ -69,32 +76,37 @@ export async function GET(request: Request) {
       if (!matchedOrder) {
         return NextResponse.json(
           { error: 'Order not found with provided details' },
-          { status: 404 }
+          { status: 404, headers: NO_STORE_HEADERS }
         );
       }
-      return NextResponse.json(matchedOrder);
+      return NextResponse.json(matchedOrder, { headers: NO_STORE_HEADERS });
     }
 
     const orders = db.getOrders();
-    return NextResponse.json(orders);
+    return NextResponse.json(orders, { headers: NO_STORE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch orders' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
 export async function POST(request: Request) {
   try {
+    await db.sync(['products', 'orders', 'coupons', 'settings', 'logs']);
     const json = await request.json();
     const validated = CreateOrderSchema.safeParse(json);
 
     if (!validated.success) {
       return NextResponse.json(
         { error: 'Validation failed', details: validated.error.format() },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
     const order = db.createOrder(validated.data);
+    await db.persist(['orders', 'products', 'logs']);
 
     // Auto-sync order to Google Sheet synchronously before returning
     try {
@@ -106,8 +118,46 @@ export async function POST(request: Request) {
       console.warn('[Google Sheets Pre-sync Error]', e);
     }
 
-    return NextResponse.json(order, { status: 201 });
+    return NextResponse.json(order, { status: 201, headers: NO_STORE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to process order' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to process order' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    await db.sync(['orders', 'logs']);
+    const body = await request.json();
+    const { action, ids, updates } = body || {};
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return NextResponse.json(
+        { error: 'Order IDs array is required' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    let affected = 0;
+    if (action === 'delete') {
+      affected = db.bulkDeleteOrders(ids);
+    } else if (action === 'update' && updates && typeof updates === 'object') {
+      affected = db.bulkUpdateOrders(ids, updates);
+    } else {
+      return NextResponse.json(
+        { error: 'Invalid bulk action' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    await db.persist(['orders', 'logs']);
+    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to process bulk order action' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }

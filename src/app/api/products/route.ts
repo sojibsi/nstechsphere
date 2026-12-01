@@ -1,8 +1,17 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+};
+
 export async function GET(request: Request) {
   try {
+    await db.sync(['products', 'categories', 'brands']);
+
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
     const categorySlug = searchParams.get('category');
@@ -58,21 +67,67 @@ export async function GET(request: Request) {
       products = [...products].sort((a, b) => (b.review_count || 0) - (a.review_count || 0));
     }
 
-    return NextResponse.json(products);
+    return NextResponse.json(products, { headers: NO_STORE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to retrieve products' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to retrieve products' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
 export async function POST(request: Request) {
   try {
+    await db.sync(['products', 'brands', 'logs']);
     const body = await request.json();
-    if (!body.name || !body.regular_price) {
-      return NextResponse.json({ error: 'Product name and regular price are required' }, { status: 400 });
+    if (!body.name || body.regular_price === undefined || body.regular_price === '') {
+      return NextResponse.json(
+        { error: 'Product name and regular price are required' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
     const created = db.createProduct(body);
-    return NextResponse.json(created, { status: 201 });
+    await db.persist(['products', 'logs']);
+    return NextResponse.json(created, { status: 201, headers: NO_STORE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to create product' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    await db.sync(['products', 'logs']);
+    const body = await request.json();
+    const { action, ids, updates } = body || {};
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return NextResponse.json(
+        { error: 'Product IDs array is required' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    let affected = 0;
+    if (action === 'delete') {
+      affected = db.bulkDeleteProducts(ids);
+    } else if (action === 'update' && updates && typeof updates === 'object') {
+      affected = db.bulkUpdateProducts(ids, updates);
+    } else {
+      return NextResponse.json(
+        { error: 'Invalid bulk action' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    await db.persist(['products', 'logs']);
+    return NextResponse.json({ success: true, affected }, { headers: NO_STORE_HEADERS });
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to process bulk product action' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }

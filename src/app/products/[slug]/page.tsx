@@ -4,6 +4,9 @@ import { ProductDetailsClient } from './ProductDetailsClient';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import type { Metadata } from 'next';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nstechsphere.store';
 
 export async function generateMetadata({
@@ -11,10 +14,11 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  await db.sync(['products']);
   const { slug } = await params;
   const product = db.getProductBySlug(slug);
 
-  if (!product) {
+  if (!product || product.status !== 'published') {
     return { title: 'Product Not Found | NS TechSphere' };
   }
 
@@ -71,10 +75,11 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await db.sync(['products', 'reviews']);
   const { slug } = await params;
   const product = db.getProductBySlug(slug);
 
-  if (!product) {
+  if (!product || product.status !== 'published') {
     notFound();
   }
 

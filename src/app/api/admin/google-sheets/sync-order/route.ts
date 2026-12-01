@@ -2,8 +2,12 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 import { syncOrderToGoogleSheet } from '@/lib/services/google-sheets';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function POST(request: Request) {
   try {
+    await db.sync(['orders', 'settings']);
     const json = await request.json();
     const { orderId, orderNumber } = json;
 

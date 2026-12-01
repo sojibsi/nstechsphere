@@ -34,9 +34,9 @@ export default function AdminReviewsPage() {
   const [isApproved, setIsApproved] = useState(true);
 
   const loadReviews = () => {
-    fetch('/api/reviews?all=true')
+    fetch('/api/reviews?all=true', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setReviews(data));
+      .then((data) => setReviews(Array.isArray(data) ? data : []));
   };
 
   useEffect(() => {
@@ -131,15 +131,15 @@ export default function AdminReviewsPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/reviews/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ is_approved: approved }),
-          })
-        )
-      );
+      await fetch('/api/reviews', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { is_approved: approved },
+        }),
+      });
       setSelectedIds([]);
       loadReviews();
     } finally {
@@ -158,11 +158,14 @@ export default function AdminReviewsPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/reviews/${id}`, { method: 'DELETE' })
-        )
-      );
+      await fetch('/api/reviews', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          ids: selectedIds,
+        }),
+      });
       setSelectedIds([]);
       loadReviews();
     } finally {

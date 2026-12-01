@@ -27,9 +27,9 @@ export default function AdminBrandsPage() {
   const [logoUrl, setLogoUrl] = useState('');
 
   const loadBrands = () => {
-    fetch('/api/brands')
+    fetch('/api/brands?all=true', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setBrands(data));
+      .then((data) => setBrands(Array.isArray(data) ? data : []));
   };
 
   useEffect(() => {
@@ -118,15 +118,15 @@ export default function AdminBrandsPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/brands/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ is_active: isActive }),
-          })
-        )
-      );
+      await fetch('/api/brands', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { is_active: isActive },
+        }),
+      });
       setSelectedIds([]);
       loadBrands();
     } finally {
@@ -145,11 +145,14 @@ export default function AdminBrandsPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/brands/${id}`, { method: 'DELETE' })
-        )
-      );
+      await fetch('/api/brands', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          ids: selectedIds,
+        }),
+      });
       setSelectedIds([]);
       loadBrands();
     } finally {

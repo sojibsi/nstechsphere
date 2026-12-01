@@ -6,7 +6,11 @@ import { BrandShowcase } from '@/components/storefront/BrandShowcase';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function HomePage() {
+  await db.sync(['products', 'categories', 'brands']);
   const products = db.getProducts();
   const categories = db.getCategories();
   const brands = db.getBrands();

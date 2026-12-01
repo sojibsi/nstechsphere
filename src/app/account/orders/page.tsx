@@ -3,7 +3,11 @@ import Link from 'next/link';
 import { formatPrice } from '@/lib/utils';
 import { Package, ArrowRight, ChevronRight } from 'lucide-react';
 
-export default function CustomerOrdersPage() {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function CustomerOrdersPage() {
+  await db.sync(['orders', 'settings']);
   const orders = db.getOrders();
   const settings = db.getSettings();
 

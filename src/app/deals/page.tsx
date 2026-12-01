@@ -2,7 +2,11 @@ import { db } from '@/lib/store/local-db';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { Tag } from 'lucide-react';
 
-export default function DealsPage() {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function DealsPage() {
+  await db.sync(['products']);
   // Products that have sale_price < regular_price
   const discountedProducts = db
     .getProducts()

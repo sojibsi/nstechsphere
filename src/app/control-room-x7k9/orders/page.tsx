@@ -32,9 +32,9 @@ export default function AdminOrdersPage() {
 
   const loadOrders = () => {
     setIsLoading(true);
-    fetch('/api/orders')
+    fetch('/api/orders', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setOrders(data))
+      .then((data) => setOrders(Array.isArray(data) ? data : []))
       .finally(() => setIsLoading(false));
   };
 
@@ -124,15 +124,15 @@ export default function AdminOrdersPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/orders/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ order_status: status }),
-          })
-        )
-      );
+      await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { order_status: status },
+        }),
+      });
       setSelectedIds([]);
       loadOrders();
     } finally {
@@ -151,9 +151,14 @@ export default function AdminOrdersPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) => fetch(`/api/orders/${id}`, { method: 'DELETE' }))
-      );
+      await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          ids: selectedIds,
+        }),
+      });
       setSelectedIds([]);
       loadOrders();
     } finally {

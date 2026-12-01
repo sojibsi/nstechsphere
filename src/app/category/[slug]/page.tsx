@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nstechsphere.store';
 
 export async function generateMetadata({
@@ -12,6 +15,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  await db.sync(['categories']);
   const { slug } = await params;
   const category = db.getCategoryBySlug(slug);
 
@@ -67,6 +71,7 @@ export default async function CategoryPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await db.sync(['categories', 'products']);
   const { slug } = await params;
   const category = db.getCategoryBySlug(slug);
 

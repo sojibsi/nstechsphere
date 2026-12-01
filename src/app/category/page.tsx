@@ -2,7 +2,11 @@ import { db } from '@/lib/store/local-db';
 import Link from 'next/link';
 import { ChevronRight, ArrowRight } from 'lucide-react';
 
-export default function CategoriesIndexPage() {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function CategoriesIndexPage() {
+  await db.sync(['categories']);
   const categories = db.getCategories();
 
   return (

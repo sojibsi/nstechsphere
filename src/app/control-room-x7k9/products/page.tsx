@@ -76,14 +76,14 @@ export default function AdminProductsPage() {
   const loadData = () => {
     setIsLoading(true);
     Promise.all([
-      fetch('/api/products?all=true').then((r) => r.json()),
-      fetch('/api/categories').then((r) => r.json()),
-      fetch('/api/brands').then((r) => r.json()),
+      fetch('/api/products?all=true', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/categories?all=true', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/brands?all=true', { cache: 'no-store' }).then((r) => r.json()),
     ])
       .then(([prods, cats, brs]) => {
-        setProducts(prods);
-        setCategories(cats);
-        setBrands(brs);
+        setProducts(Array.isArray(prods) ? prods : []);
+        setCategories(Array.isArray(cats) ? cats : []);
+        setBrands(Array.isArray(brs) ? brs : []);
       })
       .finally(() => setIsLoading(false));
   };
@@ -323,15 +323,15 @@ export default function AdminProductsPage() {
     if (selectedIds.length === 0) return;
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/products/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status }),
-          })
-        )
-      );
+      await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { status },
+        }),
+      });
       setSelectedIds([]);
       loadData();
     } finally {
@@ -350,11 +350,14 @@ export default function AdminProductsPage() {
     }
     setIsBulkProcessing(true);
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/products/${id}`, { method: 'DELETE' })
-        )
-      );
+      await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          ids: selectedIds,
+        }),
+      });
       setSelectedIds([]);
       loadData();
     } finally {
