@@ -228,8 +228,10 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                         {displayName}
                       </div>
                       <div className="text-[10px] text-neutral-400 font-medium">
-                        {product.brand?.name || 'Gadgets'} •{' '}
-                        {product.categories?.[0]?.name || 'Tech'}
+                        {product.brand?.name || (language === 'bn' ? 'গ্যাজেট' : 'Gadgets')} •{' '}
+                        {(language === 'bn' && product.categories?.[0]?.name_bn
+                          ? product.categories[0].name_bn
+                          : product.categories?.[0]?.name) || (language === 'bn' ? 'টেক' : 'Tech')}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
@@ -506,7 +508,11 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                                   </div>
                                   <div className="text-[10px] text-neutral-400 truncate">
                                     {cat.subcategories?.length
-                                      ? `${cat.subcategories.length} sub-items`
+                                      ? language === 'bn'
+                                        ? `${cat.subcategories.length}টি সাব-ক্যাটাগরি`
+                                        : `${cat.subcategories.length} sub-items`
+                                      : language === 'bn'
+                                      ? 'এক্সপ্লোর করুন'
                                       : 'Explore'}
                                   </div>
                                 </div>
@@ -618,6 +624,18 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                 </div>
               )}
             </div>
+
+            {/* Quick 1-Click Language Switcher Pill */}
+            <button
+              type="button"
+              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+              title={language === 'en' ? 'বাংলায় দেখুন' : 'Switch to English'}
+              aria-label="Toggle Language"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full liquid-glass-btn text-neutral-700 dark:text-neutral-300 text-xs font-bold hover:text-foreground transition-all"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>{language === 'en' ? 'বাংলা' : 'EN'}</span>
+            </button>
 
             {/* Wishlist Link */}
             <Link
@@ -785,7 +803,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                   className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl liquid-glass-btn text-xs font-bold text-foreground"
                 >
                   {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                  <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+                  <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
                 </button>
                 <button
                   onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}

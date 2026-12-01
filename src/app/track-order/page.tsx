@@ -24,7 +24,8 @@ import Link from 'next/link';
 
 function TrackOrderContent() {
   const searchParams = useSearchParams();
-  const { settings, language } = useApp();
+  const { settings, language, t } = useApp();
+  const isBn = language === 'bn';
 
   const [orderNumber, setOrderNumber] = useState(searchParams.get('number') || '');
   const [phoneNumber, setPhoneNumber] = useState(searchParams.get('phone') || '');
@@ -95,6 +96,7 @@ function TrackOrderContent() {
       title: 'Order Placed',
       title_bn: 'অর্ডার গৃহীত হয়েছে',
       desc: 'We have received your order details.',
+      desc_bn: 'আমরা আপনার অর্ডারের তথ্য পেয়েছি।',
       icon: Clock,
     },
     {
@@ -102,6 +104,7 @@ function TrackOrderContent() {
       title: 'Order Confirmed',
       title_bn: 'অর্ডার নিশ্চিত হয়েছে',
       desc: 'Order verified and assigned to fulfillment.',
+      desc_bn: 'অর্ডার যাচাই করে ডেলিভারি টিমে পাঠানো হয়েছে।',
       icon: CheckCircle2,
     },
     {
@@ -109,6 +112,7 @@ function TrackOrderContent() {
       title: 'Packaging & QC',
       title_bn: 'প্যাকিং ও কোয়ালিটি চেক',
       desc: 'Passed rigorous inspection and bubble-wrapped.',
+      desc_bn: 'কোয়ালিটি চেক শেষে সুরক্ষিতভাবে প্যাকিং করা হয়েছে।',
       icon: Package,
     },
     {
@@ -116,6 +120,7 @@ function TrackOrderContent() {
       title: 'In Transit',
       title_bn: 'কুরিয়ারে হস্তান্তর',
       desc: 'Handed over to courier service for delivery.',
+      desc_bn: 'ডেলিভারির জন্য কুরিয়ার সার্ভিসে হস্তান্তর করা হয়েছে।',
       icon: Truck,
     },
     {
@@ -123,9 +128,15 @@ function TrackOrderContent() {
       title: 'Delivered',
       title_bn: 'সফলভাবে ডেলিভারি',
       desc: 'Safely delivered to customer address.',
+      desc_bn: 'নিরাপদে গ্রাহকের ঠিকানায় পৌঁছে দেওয়া হয়েছে।',
       icon: ShieldCheck,
     },
   ];
+
+  const getStatusLabel = (status: string) => {
+    const key = `status_${status}` as keyof typeof t;
+    return (t[key] as string) || status;
+  };
 
   const getStepIndex = (status: string) => {
     switch (status) {
@@ -155,10 +166,12 @@ function TrackOrderContent() {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
         <Link href="/" className="hover:text-foreground">
-          Home
+          {isBn ? 'হোম' : 'Home'}
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">Track Your Order</span>
+        <span className="text-foreground font-medium">
+          {isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'}
+        </span>
       </nav>
 
       {/* Hero Header */}
@@ -222,7 +235,7 @@ function TrackOrderContent() {
               {isLoading ? (
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-white/40 dark:border-black/40 border-t-white dark:border-t-black rounded-full animate-spin" />
-                  <span>Checking...</span>
+                  <span>{isBn ? 'খোঁজা হচ্ছে...' : 'Checking...'}</span>
                 </>
               ) : (
                 <>
@@ -242,7 +255,7 @@ function TrackOrderContent() {
           <div className="text-xs font-medium space-y-1">
             <p className="font-bold">{errorMessage}</p>
             <p className="text-[11px] text-rose-600/80 dark:text-rose-400/80">
-              Need assistance? WhatsApp helpline:{' '}
+              {isBn ? 'সহায়তার প্রয়োজন? হোয়াটসঅ্যাপ হেল্পলাইন:' : 'Need assistance? WhatsApp helpline:'}{' '}
               <a
                 href="https://wa.me/8801642603236"
                 target="_blank"
@@ -278,11 +291,12 @@ function TrackOrderContent() {
                         : 'bg-amber-500 text-white'
                     }`}
                   >
-                    {order.order_status}
+                    {getStatusLabel(order.order_status)}
                   </span>
                 </div>
                 <p className="text-xs text-neutral-400">
-                  Placed on {new Date(order.created_at).toLocaleDateString('en-US', {
+                  {isBn ? 'অর্ডারের তারিখ:' : 'Placed on'}{' '}
+                  {new Date(order.created_at).toLocaleDateString(isBn ? 'bn-BD' : 'en-US', {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
@@ -300,7 +314,7 @@ function TrackOrderContent() {
                   className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-md hover:opacity-90 active:scale-95 transition-all"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Support on WhatsApp</span>
+                  <span>{isBn ? 'হোয়াটসঅ্যাপ সাপোর্ট' : 'Support on WhatsApp'}</span>
                 </a>
               </div>
             </div>
@@ -338,9 +352,11 @@ function TrackOrderContent() {
                               isPassed ? 'text-foreground' : 'text-neutral-400'
                             }`}
                           >
-                            {language === 'bn' ? st.title_bn : st.title}
+                            {isBn ? st.title_bn : st.title}
                           </p>
-                          <p className="text-[10px] text-neutral-400 mt-0.5 line-clamp-1">{st.desc}</p>
+                          <p className="text-[10px] text-neutral-400 mt-0.5 line-clamp-1">
+                            {isBn ? st.desc_bn : st.desc}
+                          </p>
                         </div>
                       </div>
                     );
@@ -355,7 +371,7 @@ function TrackOrderContent() {
               <div className="space-y-4">
                 <h4 className="text-xs font-black uppercase tracking-wider text-neutral-400 flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>Delivery Address</span>
+                  <span>{isBn ? 'ডেলিভারি ঠিকানা' : 'Delivery Address'}</span>
                 </h4>
                 <div className="p-4 rounded-2xl bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2 text-xs">
                   <div className="flex justify-between font-bold text-foreground">
@@ -367,10 +383,14 @@ function TrackOrderContent() {
                     {order.area}, {order.district}, {order.division}
                   </p>
                   <div className="pt-2 mt-2 border-t border-neutral-200/60 dark:border-neutral-800 flex items-center justify-between text-[11px]">
-                    <span className="text-neutral-400">Payment:</span>
+                    <span className="text-neutral-400">{isBn ? 'পেমেন্ট:' : 'Payment:'}</span>
                     <span className="font-bold uppercase text-foreground">
-                      {order.payment_method === 'cod' ? 'Cash on Delivery' : order.payment_method} (
-                      {order.payment_status})
+                      {order.payment_method === 'cod'
+                        ? isBn
+                          ? 'ক্যাশ অন ডেলিভারি'
+                          : 'Cash on Delivery'
+                        : order.payment_method}{' '}
+                      ({order.payment_status})
                     </span>
                   </div>
                 </div>
@@ -380,7 +400,11 @@ function TrackOrderContent() {
               <div className="space-y-4">
                 <h4 className="text-xs font-black uppercase tracking-wider text-neutral-400 flex items-center gap-2">
                   <Package className="w-3.5 h-3.5" />
-                  <span>Items Ordered ({order.items?.length || 0})</span>
+                  <span>
+                    {isBn
+                      ? `অর্ডারকৃত পণ্য (${order.items?.length || 0})`
+                      : `Items Ordered (${order.items?.length || 0})`}
+                  </span>
                 </h4>
                 <div className="space-y-2 max-h-56 overflow-y-auto no-scrollbar pr-1">
                   {order.items?.map((item) => (
@@ -405,7 +429,7 @@ function TrackOrderContent() {
                           </p>
                         )}
                         <p className="text-[10px] text-neutral-400">
-                          Qty: {item.quantity} × {formatPrice(item.unit_price, settings.general.currency_symbol)}
+                          {isBn ? 'পরিমাণ' : 'Qty'}: {item.quantity} × {formatPrice(item.unit_price, settings.general.currency_symbol)}
                         </p>
                       </div>
                       <div className="text-xs font-black text-foreground">
@@ -418,21 +442,21 @@ function TrackOrderContent() {
                 {/* Total breakdown */}
                 <div className="p-3.5 rounded-2xl bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200/60 dark:border-neutral-800 text-xs space-y-1.5">
                   <div className="flex justify-between text-neutral-500">
-                    <span>Subtotal:</span>
+                    <span>{t.subtotal}:</span>
                     <span>{formatPrice(order.subtotal, settings.general.currency_symbol)}</span>
                   </div>
                   <div className="flex justify-between text-neutral-500">
-                    <span>Delivery Fee:</span>
+                    <span>{t.deliveryFee}:</span>
                     <span>{formatPrice(order.shipping_charge, settings.general.currency_symbol)}</span>
                   </div>
                   {order.discount > 0 && (
                     <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
-                      <span>Discount:</span>
+                      <span>{t.discount}:</span>
                       <span>-{formatPrice(order.discount, settings.general.currency_symbol)}</span>
                     </div>
                   )}
                   <div className="flex justify-between font-black text-sm text-foreground pt-1.5 border-t border-neutral-200/60 dark:border-neutral-800">
-                    <span>Total Payable:</span>
+                    <span>{isBn ? 'সর্বমোট প্রদেয়:' : 'Total Payable:'}</span>
                     <span>{formatPrice(order.grand_total, settings.general.currency_symbol)}</span>
                   </div>
                 </div>
@@ -447,25 +471,29 @@ function TrackOrderContent() {
         <div className="flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-neutral-400" />
           <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
-            {language === 'bn' ? 'ডেলিভারি সম্পর্কিত সচরাচর জিজ্ঞাসা' : 'Delivery Tracking FAQs'}
+            {isBn ? 'ডেলিভারি সম্পর্কিত সচরাচর জিজ্ঞাসা' : 'Delivery Tracking FAQs'}
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 liquid-glass space-y-1">
             <h4 className="text-xs font-bold text-foreground">
-              {language === 'bn' ? 'অর্ডার পৌঁছাতে কত সময় লাগে?' : 'How long does delivery take?'}
+              {isBn ? 'অর্ডার পৌঁছাতে কত সময় লাগে?' : 'How long does delivery take?'}
             </h4>
             <p className="text-xs text-neutral-400 leading-relaxed">
-              Inside Dhaka: 24–48 hours via express courier. Outside Dhaka: 2–4 working days nationwide across all 64 districts.
+              {isBn
+                ? 'ঢাকার ভেতরে: এক্সপ্রেস কুরিয়ারে ২৪–৪৮ ঘণ্টা। ঢাকার বাইরে: দেশের ৬৪টি জেলায় ২–৪ কর্মদিবস।'
+                : 'Inside Dhaka: 24–48 hours via express courier. Outside Dhaka: 2–4 working days nationwide across all 64 districts.'}
             </p>
           </div>
           <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 liquid-glass space-y-1">
             <h4 className="text-xs font-bold text-foreground">
-              {language === 'bn' ? 'আমি কি ডেলিভারি ঠিকানা পরিবর্তন করতে পারি?' : 'Can I modify my delivery address?'}
+              {isBn ? 'আমি কি ডেলিভারি ঠিকানা পরিবর্তন করতে পারি?' : 'Can I modify my delivery address?'}
             </h4>
             <p className="text-xs text-neutral-400 leading-relaxed">
-              Yes, before your parcel is handed over to the courier (status "In Transit"), contact our WhatsApp helpline at 01642603236 to update details.
+              {isBn
+                ? 'হ্যাঁ, পার্সেল কুরিয়ারে হস্তান্তরের আগে আমাদের হোয়াটসঅ্যাপ হেল্পলাইন 01642603236-এ যোগাযোগ করে ঠিকানা পরিবর্তন করতে পারবেন।'
+                : 'Yes, before your parcel is handed over to the courier (status "In Transit"), contact our WhatsApp helpline at 01642603236 to update details.'}
             </p>
           </div>
         </div>

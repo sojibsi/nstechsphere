@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Plus, Trash2, ChevronRight, Check } from 'lucide-react';
+import { Plus, Trash2, ChevronRight, Check } from 'lucide-react';
+import { useApp } from '@/lib/context/app-context';
 
 interface SavedAddress {
   id: string;
@@ -17,6 +18,9 @@ interface SavedAddress {
 }
 
 export default function AddressesPage() {
+  const { language, t } = useApp();
+  const isBn = language === 'bn';
+
   const [addresses, setAddresses] = useState<SavedAddress[]>([
     {
       id: 'addr-1',
@@ -70,32 +74,34 @@ export default function AddressesPage() {
     <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 space-y-8">
       <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
         <Link href="/" className="hover:text-foreground">
-          Home
+          {isBn ? 'হোম' : 'Home'}
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <Link href="/account" className="hover:text-foreground">
-          Account
+          {t.myAccount}
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">Saved Addresses</span>
+        <span className="text-foreground font-medium">{t.savedAddresses}</span>
       </nav>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            Saved Delivery Addresses
+            {isBn ? 'সংরক্ষিত ডেলিভারি ঠিকানা' : 'Saved Delivery Addresses'}
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
-            Maintain quick delivery destinations for one-click checkout.
+            {isBn
+              ? 'দ্রুত চেকআউটের জন্য আপনার ডেলিভারি ঠিকানাগুলো সংরক্ষণ করে রাখুন।'
+              : 'Maintain quick delivery destinations for one-click checkout.'}
           </p>
         </div>
 
         <button
           onClick={() => setIsAdding(!isAdding)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-smooth"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-smooth shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>{isAdding ? 'Cancel' : 'Add New Address'}</span>
+          <span>{isAdding ? (isBn ? 'বাতিল' : 'Cancel') : t.addAddress}</span>
         </button>
       </div>
 
@@ -104,11 +110,13 @@ export default function AddressesPage() {
           onSubmit={handleAdd}
           className="p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950/60 space-y-4 shadow-sm"
         >
-          <h2 className="text-sm font-bold uppercase tracking-wider">New Shipping Destination</h2>
+          <h2 className="text-sm font-bold uppercase tracking-wider">
+            {isBn ? 'নতুন ডেলিভারি ঠিকানা' : 'New Shipping Destination'}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                Label (e.g. Home, Office)
+                {isBn ? 'লেবেল (যেমন: বাসা, অফিস)' : 'Label (e.g. Home, Office)'}
               </label>
               <input
                 type="text"
@@ -120,7 +128,7 @@ export default function AddressesPage() {
             </div>
             <div>
               <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                Recipient Full Name
+                {isBn ? 'প্রাপকের পূর্ণ নাম' : 'Recipient Full Name'}
               </label>
               <input
                 type="text"
@@ -135,7 +143,7 @@ export default function AddressesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                Contact Phone
+                {t.mobileNumber}
               </label>
               <input
                 type="tel"
@@ -147,7 +155,7 @@ export default function AddressesPage() {
             </div>
             <div>
               <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                Thana / Area
+                {t.area}
               </label>
               <input
                 type="text"
@@ -161,7 +169,7 @@ export default function AddressesPage() {
 
           <div>
             <label className="text-xs font-semibold text-neutral-500 block mb-1">
-              Full Street & House Address
+              {t.fullAddress}
             </label>
             <textarea
               value={fullAddress}
@@ -176,7 +184,7 @@ export default function AddressesPage() {
             type="submit"
             className="py-2.5 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90"
           >
-            Save Address
+            {isBn ? 'ঠিকানা সংরক্ষণ করুন' : 'Save Address'}
           </button>
         </form>
       )}
@@ -208,7 +216,7 @@ export default function AddressesPage() {
             {addr.isDefault && (
               <div className="flex items-center gap-1 text-[10px] text-neutral-500 font-semibold pt-2 border-t border-neutral-100 dark:border-neutral-900">
                 <Check className="w-3 h-3 text-foreground" />
-                <span>Default Delivery Location</span>
+                <span>{isBn ? 'প্রধান ডেলিভারি ঠিকানা' : 'Default Delivery Location'}</span>
               </div>
             )}
           </div>

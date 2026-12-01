@@ -130,6 +130,14 @@ export default async function RootLayout({
                 } else {
                   document.documentElement.classList.remove('dark');
                 }
+                var savedLang = localStorage.getItem('gng_lang');
+                if (savedLang === 'bn') {
+                  document.documentElement.lang = 'bn';
+                  document.documentElement.classList.add('font-bengali');
+                } else {
+                  document.documentElement.lang = 'en';
+                  document.documentElement.classList.remove('font-bengali');
+                }
               } catch (e) {
                 document.documentElement.classList.remove('dark');
               }

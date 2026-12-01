@@ -22,9 +22,14 @@ export function BrandLogo({
   isLightText = false,
   textColor,
 }: BrandLogoProps) {
-  const { settings } = useApp();
+  const { settings, language } = useApp();
   const brandName = settings?.general?.brand_name || 'NS TechSphere';
-  const tagline = settings?.general?.tagline || 'Explore the World of Technology.';
+  const rawTagline = settings?.general?.tagline || 'Explore the World of Technology.';
+  const tagline =
+    language === 'bn' &&
+    rawTagline.trim().toLowerCase().startsWith('explore the world of technology')
+      ? 'প্রযুক্তির বিশ্ব এক্সপ্লোর করুন।'
+      : rawTagline;
   const logoUrl = settings?.general?.logo_url || '/images/ns-logo.jpg';
 
   const iconSizes = {

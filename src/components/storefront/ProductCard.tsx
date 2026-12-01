@@ -60,17 +60,17 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 pointer-events-none">
         {hasDiscount && (
           <span className="px-2 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] sm:text-xs font-black uppercase tracking-wider border border-neutral-700/40">
-            Save {discountPercent}%
+            {language === 'bn' ? `${discountPercent}% ছাড়` : `Save ${discountPercent}%`}
           </span>
         )}
         {product.is_featured && (
           <span className="px-2 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black border border-neutral-700/40 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-            Featured
+            {language === 'bn' ? 'ফিচার্ড' : 'Featured'}
           </span>
         )}
         {product.free_delivery && (
           <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-xs">
-            Free Delivery
+            {language === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery'}
           </span>
         )}
       </div>
@@ -110,7 +110,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {isOutOfStock && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center">
             <span className="px-3 py-1 rounded-full bg-white text-black text-[11px] font-black uppercase tracking-widest">
-              Sold Out
+              {language === 'bn' ? 'স্টক শেষ' : 'Sold Out'}
             </span>
           </div>
         )}
@@ -121,7 +121,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Brand & Rating Bar */}
         <div className="flex items-center justify-between text-[10px] sm:text-xs mb-1.5 sm:mb-2">
           <span className="text-neutral-400 font-bold uppercase tracking-wider truncate mr-1">
-            {product.brand?.name || 'Authentic'}
+            {product.brand?.name || (language === 'bn' ? 'অরিজিনাল' : 'Authentic')}
           </span>
           <div className="flex items-center gap-1 font-bold text-neutral-700 dark:text-neutral-300 shrink-0">
             <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current text-foreground" />
@@ -141,7 +141,11 @@ export function ProductCard({ product }: ProductCardProps) {
         {isLowStock && (
           <div className="mb-2 sm:mb-3 space-y-1">
             <div className="flex justify-between text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-              <span>Only {product.stock_quantity} left</span>
+              <span>
+                {language === 'bn'
+                  ? `মাত্র ${product.stock_quantity}টি বাকি`
+                  : `Only ${product.stock_quantity} left`}
+              </span>
             </div>
             <div className="w-full h-1 sm:h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
               <div
@@ -209,7 +213,7 @@ export function ProductCard({ product }: ProductCardProps) {
             {isAdded ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-500 animate-in zoom-in-50 duration-150 shrink-0" />
-                <span className="font-bold text-[11px]">Added</span>
+                <span className="font-bold text-[11px]">{language === 'bn' ? 'যুক্ত হয়েছে' : 'Added'}</span>
               </>
             ) : (
               <>

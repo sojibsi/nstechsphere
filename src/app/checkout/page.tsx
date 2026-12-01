@@ -8,14 +8,14 @@ import { ShieldCheck, Truck, ArrowRight, Lock, AlertCircle } from 'lucide-react'
 import Link from 'next/link';
 
 const BANGLADESH_DIVISIONS = [
-  'Dhaka',
-  'Chittagong',
-  'Rajshahi',
-  'Khulna',
-  'Sylhet',
-  'Barisal',
-  'Rangpur',
-  'Mymensingh',
+  { value: 'Dhaka', bn: 'ঢাকা' },
+  { value: 'Chittagong', bn: 'চট্টগ্রাম' },
+  { value: 'Rajshahi', bn: 'রাজশাহী' },
+  { value: 'Khulna', bn: 'খুলনা' },
+  { value: 'Sylhet', bn: 'সিলেট' },
+  { value: 'Barisal', bn: 'বরিশাল' },
+  { value: 'Rangpur', bn: 'রংপুর' },
+  { value: 'Mymensingh', bn: 'ময়মনসিংহ' },
 ];
 
 export default function CheckoutPage() {
@@ -26,8 +26,10 @@ export default function CheckoutPage() {
     setDeliveryZone,
     settings,
     t,
+    language,
     showToast,
   } = useApp();
+  const isBn = language === 'bn';
   const router = useRouter();
 
   // Form Fields
@@ -48,7 +50,9 @@ export default function CheckoutPage() {
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
         <h2 className="text-xl font-bold">{t.cartEmpty}</h2>
         <p className="text-xs text-neutral-400">
-          Please add items to your cart before proceeding to checkout.
+          {isBn
+            ? 'চেকআউট করার আগে অনুগ্রহ করে আপনার কার্টে পণ্য যোগ করুন।'
+            : 'Please add items to your cart before proceeding to checkout.'}
         </p>
         <Link
           href="/products"
@@ -66,13 +70,19 @@ export default function CheckoutPage() {
 
     if (paymentMethod !== 'cod') {
       setErrorMessage(
-        'Online Gateway Integration Note: bKash/Nagad/SSLCommerz require live merchant API credentials in production. Cash on Delivery is currently fully operational.'
+        isBn
+          ? 'অনলাইন পেমেন্ট গেটওয়ে (বিকাশ/নগদ) এখনো সক্রিয় হয়নি। বর্তমানে ক্যাশ অন ডেলিভারি সম্পূর্ণ চালু আছে।'
+          : 'Online Gateway Integration Note: bKash/Nagad/SSLCommerz require live merchant API credentials in production. Cash on Delivery is currently fully operational.'
       );
       return;
     }
 
     if (!fullName.trim() || !phone.trim() || !area.trim() || !fullAddress.trim()) {
-      setErrorMessage('Please fill in all required delivery details.');
+      setErrorMessage(
+        isBn
+          ? 'অনুগ্রহ করে ডেলিভারির সকল প্রয়োজনীয় তথ্য পূরণ করুন।'
+          : 'Please fill in all required delivery details.'
+      );
       return;
     }
 
@@ -114,10 +124,19 @@ export default function CheckoutPage() {
         showToast(t.orderSuccessTitle, 'success');
         router.push(`/order-confirmation/${data.order_number}`);
       } else {
-        setErrorMessage(data.error || 'Failed to submit order. Please try again.');
+        setErrorMessage(
+          data.error ||
+            (isBn
+              ? 'অর্ডার জমা দিতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+              : 'Failed to submit order. Please try again.')
+        );
       }
     } catch {
-      setErrorMessage('A network error occurred. Please try again.');
+      setErrorMessage(
+        isBn
+          ? 'নেটওয়ার্ক সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+          : 'A network error occurred. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -127,10 +146,12 @@ export default function CheckoutPage() {
     <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-6 sm:space-y-8">
       <div className="pb-4 sm:pb-6 border-b border-neutral-200 dark:border-neutral-800">
         <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-          Checkout & Order Confirmation
+          {isBn ? 'চেকআউট ও অর্ডার নিশ্চিতকরণ' : 'Checkout & Order Confirmation'}
         </h1>
         <p className="text-xs text-neutral-400 mt-1">
-          Fast guest checkout or registered order processing for Bangladesh
+          {isBn
+            ? 'বাংলাদেশের যেকোনো প্রান্তে দ্রুত ক্যাশ অন ডেলিভারি অর্ডার করুন'
+            : 'Fast guest checkout or registered order processing for Bangladesh'}
         </p>
       </div>
 
@@ -160,7 +181,7 @@ export default function CheckoutPage() {
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Asif Mahmud"
+                    placeholder={isBn ? 'যেমন: আসিফ মাহমুদ' : 'e.g. Asif Mahmud'}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                     required
                   />
@@ -189,7 +210,11 @@ export default function CheckoutPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="asif@gmail.com (for order tracking notifications)"
+                  placeholder={
+                    isBn
+                      ? 'name@gmail.com (অর্ডার আপডেট পাওয়ার জন্য)'
+                      : 'asif@gmail.com (for order tracking notifications)'
+                  }
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                 />
               </div>
@@ -198,11 +223,11 @@ export default function CheckoutPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-neutral-500">
-                    Delivery Region *
+                    {isBn ? 'ডেলিভারি এলাকা *' : 'Delivery Region *'}
                   </label>
                   {cart.shippingCharge === 0 && (
                     <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold uppercase tracking-wider">
-                      Free Delivery (৳0)
+                      {isBn ? 'ফ্রি ডেলিভারি (৳০)' : 'Free Delivery (৳0)'}
                     </span>
                   )}
                 </div>
@@ -220,8 +245,14 @@ export default function CheckoutPage() {
                         : 'border-neutral-200 dark:border-neutral-800 text-neutral-500'
                     }`}
                   >
-                    <div>{t.insideDhaka}</div>
-                    <div className="text-[10px] opacity-70">24-48 Hours Express</div>
+                    <div>
+                      {isBn
+                        ? `ঢাকার ভেতরে (৳${settings.shipping.inside_dhaka_fee})`
+                        : `Inside Dhaka (৳${settings.shipping.inside_dhaka_fee})`}
+                    </div>
+                    <div className="text-[10px] opacity-70">
+                      {isBn ? '২৪-৪৮ ঘণ্টায় এক্সপ্রেস' : '24-48 Hours Express'}
+                    </div>
                   </button>
 
                   <button
@@ -233,8 +264,14 @@ export default function CheckoutPage() {
                         : 'border-neutral-200 dark:border-neutral-800 text-neutral-500'
                     }`}
                   >
-                    <div>{t.outsideDhaka}</div>
-                    <div className="text-[10px] opacity-70">Nationwide Courier</div>
+                    <div>
+                      {isBn
+                        ? `ঢাকার বাইরে (৳${settings.shipping.outside_dhaka_fee})`
+                        : `Outside Dhaka (৳${settings.shipping.outside_dhaka_fee})`}
+                    </div>
+                    <div className="text-[10px] opacity-70">
+                      {isBn ? 'সারাদেশে কুরিয়ার' : 'Nationwide Courier'}
+                    </div>
                   </button>
                 </div>
               </div>
@@ -251,8 +288,8 @@ export default function CheckoutPage() {
                     className="w-full text-xs px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                   >
                     {BANGLADESH_DIVISIONS.map((div) => (
-                      <option key={div} value={div}>
-                        {div}
+                      <option key={div.value} value={div.value}>
+                        {isBn ? div.bn : div.value}
                       </option>
                     ))}
                   </select>
@@ -266,7 +303,7 @@ export default function CheckoutPage() {
                     type="text"
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    placeholder="e.g. Dhaka / Chittagong"
+                    placeholder={isBn ? 'যেমন: ঢাকা / চট্টগ্রাম' : 'e.g. Dhaka / Chittagong'}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                     required
                   />
@@ -280,7 +317,7 @@ export default function CheckoutPage() {
                     type="text"
                     value={area}
                     onChange={(e) => setArea(e.target.value)}
-                    placeholder="e.g. Banani / Mirpur 10"
+                    placeholder={isBn ? 'যেমন: বনানী / মিরপুর ১০' : 'e.g. Banani / Mirpur 10'}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                     required
                   />
@@ -295,7 +332,11 @@ export default function CheckoutPage() {
                   value={fullAddress}
                   onChange={(e) => setFullAddress(e.target.value)}
                   rows={2}
-                  placeholder="House number, Road number, Flat/Apartment, Landmark"
+                  placeholder={
+                    isBn
+                      ? 'বাসা নম্বর, রোড নম্বর, ফ্ল্যাট/অ্যাপার্টমেন্ট, নিকটবর্তী পরিচিত স্থান'
+                      : 'House number, Road number, Flat/Apartment, Landmark'
+                  }
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-none"
                   required
                 />
@@ -309,7 +350,11 @@ export default function CheckoutPage() {
                   type="text"
                   value={orderNotes}
                   onChange={(e) => setOrderNotes(e.target.value)}
-                  placeholder="e.g. Please deliver after 3:00 PM"
+                  placeholder={
+                    isBn
+                      ? 'যেমন: অনুগ্রহ করে বিকাল ৩টার পর ডেলিভারি দিন'
+                      : 'e.g. Please deliver after 3:00 PM'
+                  }
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                 />
               </div>
@@ -337,7 +382,9 @@ export default function CheckoutPage() {
                       {t.cashOnDelivery}
                     </div>
                     <div className="text-[11px] text-neutral-400">
-                      Pay with cash when the courier hands over the package at your doorstep.
+                      {isBn
+                        ? 'পণ্য হাতে পেয়ে ডেলিভারি ম্যানের কাছে নগদ টাকা পরিশোধ করুন।'
+                        : 'Pay with cash when the courier hands over the package at your doorstep.'}
                     </div>
                   </div>
                 </label>
@@ -353,10 +400,12 @@ export default function CheckoutPage() {
                   />
                   <div>
                     <div className="text-xs font-bold text-foreground">
-                      {t.bkashPayment} (Digital Gateway)
+                      {t.bkashPayment} {isBn ? '(ডিজিটাল গেটওয়ে)' : '(Digital Gateway)'}
                     </div>
                     <div className="text-[11px] text-neutral-400">
-                      Merchant credentials required in production.
+                      {isBn
+                        ? 'শীঘ্রই চালু হবে — বর্তমানে ক্যাশ অন ডেলিভারি সচল রয়েছে।'
+                        : 'Merchant credentials required in production.'}
                     </div>
                   </div>
                 </label>
@@ -368,7 +417,7 @@ export default function CheckoutPage() {
           <div>
             <div className="sticky top-24 p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 space-y-5">
               <h3 className="text-sm font-bold uppercase tracking-wider text-foreground pb-2 border-b border-neutral-200 dark:border-neutral-800">
-                Order Review ({cart.items.length})
+                {isBn ? `অর্ডার রিভিউ (${cart.items.length})` : `Order Review (${cart.items.length})`}
               </h3>
 
               <div className="max-h-60 overflow-y-auto space-y-3 pr-1">
@@ -381,10 +430,10 @@ export default function CheckoutPage() {
                     />
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-foreground truncate">
-                        {item.product.name}
+                        {isBn ? item.product.name_bn || item.product.name : item.product.name}
                       </div>
                       <div className="text-neutral-400 text-[11px]">
-                        Qty: {item.quantity} {item.variant && `• ${item.variant.name}`}
+                        {isBn ? 'পরিমাণ' : 'Qty'}: {item.quantity} {item.variant && `• ${item.variant.name}`}
                       </div>
                     </div>
                     <div className="font-bold text-foreground">
@@ -412,7 +461,7 @@ export default function CheckoutPage() {
                   <span>{t.deliveryFee}</span>
                   {cart.shippingCharge === 0 ? (
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      FREE ({formatPrice(0, settings.general.currency_symbol)})
+                      {isBn ? 'ফ্রি' : 'FREE'} ({formatPrice(0, settings.general.currency_symbol)})
                     </span>
                   ) : (
                     <span className="font-semibold text-foreground">
@@ -431,13 +480,23 @@ export default function CheckoutPage() {
                 disabled={isSubmitting}
                 className="w-full py-3.5 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
               >
-                <span>{isSubmitting ? 'Placing Order...' : t.orderNow}</span>
+                <span>
+                  {isSubmitting
+                    ? isBn
+                      ? 'অর্ডার জমা হচ্ছে...'
+                      : 'Placing Order...'
+                    : t.orderNow}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <div className="text-[11px] text-neutral-400 text-center flex items-center justify-center gap-1.5 pt-2">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Zero fraud guarantee with official brand warranty</span>
+                <span>
+                  {isBn
+                    ? 'অফিশিয়াল ব্র্যান্ড ওয়ারেন্টিসহ ১০০% নিরাপদ অর্ডার'
+                    : 'Zero fraud guarantee with official brand warranty'}
+                </span>
               </div>
             </div>
           </div>

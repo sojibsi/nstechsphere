@@ -241,7 +241,7 @@ function ProductsContent({
                         : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
                     }`}
                   >
-                    All Categories
+                    {t.allCategories}
                   </button>
                   {categories.map((c) => (
                     <button
@@ -274,7 +274,7 @@ function ProductsContent({
                         : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
                     }`}
                   >
-                    All Brands
+                    {t.allBrands}
                   </button>
                   {brands.map((b) => (
                     <button
@@ -296,7 +296,7 @@ function ProductsContent({
               {/* Featured Gadgets Toggle */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-neutral-400 mb-3">
-                  Special
+                  {language === 'bn' ? 'বিশেষ' : 'Special'}
                 </h4>
                 <button
                   onClick={() => setIsFeaturedOnly(!isFeaturedOnly)}
@@ -306,7 +306,7 @@ function ProductsContent({
                       : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
                   }`}
                 >
-                  <span>Featured Gadgets Only</span>
+                  <span>{language === 'bn' ? 'শুধুমাত্র ফিচার্ড গ্যাজেট' : 'Featured Gadgets Only'}</span>
                   {isFeaturedOnly && <span className="text-[10px]">✓</span>}
                 </button>
               </div>
@@ -318,7 +318,9 @@ function ProductsContent({
                 onClick={() => setIsFilterDrawerOpen(false)}
                 className="w-full py-3 rounded-2xl bg-black text-white dark:bg-white dark:text-black text-xs font-black uppercase tracking-wider shadow-lg hover:opacity-90 transition-opacity"
               >
-                Show {sortedProducts.length} Products
+                {language === 'bn'
+                  ? `${sortedProducts.length}টি পণ্য দেখুন`
+                  : `Show ${sortedProducts.length} Products`}
               </button>
             </div>
           </aside>
@@ -329,17 +331,25 @@ function ProductsContent({
       {isLoading ? (
         <div className="py-24 text-center">
           <div className="w-8 h-8 rounded-full border-2 border-neutral-300 border-t-black dark:border-t-white animate-spin mx-auto mb-3" />
-          <p className="text-xs text-neutral-400 font-medium">Loading authentic gadgets...</p>
+          <p className="text-xs text-neutral-400 font-medium">
+            {language === 'bn' ? 'পণ্য লোড হচ্ছে...' : 'Loading authentic gadgets...'}
+          </p>
         </div>
       ) : sortedProducts.length === 0 ? (
         <div className="py-24 text-center max-w-sm mx-auto space-y-3">
-          <p className="text-sm font-bold text-foreground">No gadgets match your filters</p>
-          <p className="text-xs text-neutral-400">Try selecting a different category or clearing your search.</p>
+          <p className="text-sm font-bold text-foreground">
+            {language === 'bn' ? 'ফিল্টারের সাথে কোনো পণ্য মেলেনি' : 'No gadgets match your filters'}
+          </p>
+          <p className="text-xs text-neutral-400">
+            {language === 'bn'
+              ? 'অন্য ক্যাটাগরি নির্বাচন করুন বা সার্চ মুছে আবার চেষ্টা করুন।'
+              : 'Try selecting a different category or clearing your search.'}
+          </p>
           <button
             onClick={resetFilters}
             className="px-4 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold"
           >
-            Reset Filters
+            {language === 'bn' ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
           </button>
         </div>
       ) : (

@@ -135,9 +135,15 @@ export function CartDrawer() {
             )}
             <div className="flex justify-between text-xs text-neutral-500">
               <span>{t.deliveryFee}</span>
-              <span className="font-semibold text-foreground">
-                {formatPrice(cart.shippingCharge, settings.general.currency_symbol)}
-              </span>
+              {cart.shippingCharge === 0 ? (
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  {language === 'bn' ? 'ফ্রি' : 'FREE'} ({formatPrice(0, settings.general.currency_symbol)})
+                </span>
+              ) : (
+                <span className="font-semibold text-foreground">
+                  {formatPrice(cart.shippingCharge, settings.general.currency_symbol)}
+                </span>
+              )}
             </div>
             <div className="flex justify-between text-sm font-bold text-foreground pt-2 border-t border-neutral-200 dark:border-neutral-800">
               <span>{t.grandTotal}</span>

@@ -22,6 +22,7 @@ export default function CartPage() {
 
   const [couponInput, setCouponInput] = useState('');
   const [isApplying, setIsApplying] = useState(false);
+  const isBn = language === 'bn';
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +39,9 @@ export default function CartPage() {
           {t.shoppingCart}
         </h1>
         <p className="text-xs text-neutral-400 mt-1">
-          {cart.items.length} devices ready for order confirmation
+          {isBn
+            ? `${cart.items.length}টি পণ্য অর্ডার নিশ্চিতকরণের জন্য প্রস্তুত`
+            : `${cart.items.length} devices ready for order confirmation`}
         </p>
       </div>
 
@@ -47,7 +50,9 @@ export default function CartPage() {
           <ShoppingBag className="w-12 h-12 sm:w-16 sm:h-16 text-neutral-300 dark:text-neutral-700 mx-auto stroke-1" />
           <h2 className="text-base sm:text-lg font-bold text-foreground">{t.cartEmpty}</h2>
           <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-            Explore our curated flagship smartphones, noise-cancelling headphones, and smart devices.
+            {isBn
+              ? 'আমাদের প্রিমিয়াম স্মার্ট গ্যাজেট, হেডফোন এবং অরিজিনাল ইলেকট্রনিক্স কালেকশন ঘুরে দেখুন।'
+              : 'Explore our curated flagship smartphones, noise-cancelling headphones, and smart devices.'}
           </p>
           <Link
             href="/products"
@@ -99,7 +104,9 @@ export default function CartPage() {
                       <div className="text-xs font-bold text-foreground">
                         {formatPrice(item.unitPrice, settings.general.currency_symbol)}
                       </div>
-                      <div className="text-[10px] text-neutral-400">Unit Price</div>
+                      <div className="text-[10px] text-neutral-400">
+                        {isBn ? 'একক মূল্য' : 'Unit Price'}
+                      </div>
                     </div>
 
                     {/* Quantity Selector */}
@@ -143,13 +150,13 @@ export default function CartPage() {
           <div className="space-y-6">
             <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 space-y-4">
               <h3 className="text-sm font-bold uppercase tracking-wider text-foreground pb-2 border-b border-neutral-200 dark:border-neutral-800">
-                Order Summary
+                {isBn ? 'অর্ডার সারসংক্ষেপ' : 'Order Summary'}
               </h3>
 
               {/* Delivery Zone Selector */}
               <div>
                 <label className="text-xs font-semibold text-neutral-500 block mb-2">
-                  Delivery Destination:
+                  {isBn ? 'ডেলিভারি এলাকা:' : 'Delivery Destination:'}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -160,7 +167,9 @@ export default function CartPage() {
                         : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
                     }`}
                   >
-                    Inside Dhaka (৳{settings.shipping.inside_dhaka_fee})
+                    {isBn
+                      ? `ঢাকার ভেতরে (৳${settings.shipping.inside_dhaka_fee})`
+                      : `Inside Dhaka (৳${settings.shipping.inside_dhaka_fee})`}
                   </button>
                   <button
                     onClick={() => setDeliveryZone('outside_dhaka')}
@@ -170,7 +179,9 @@ export default function CartPage() {
                         : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
                     }`}
                   >
-                    Outside Dhaka (৳{settings.shipping.outside_dhaka_fee})
+                    {isBn
+                      ? `ঢাকার বাইরে (৳${settings.shipping.outside_dhaka_fee})`
+                      : `Outside Dhaka (৳${settings.shipping.outside_dhaka_fee})`}
                   </button>
                 </div>
               </div>
@@ -178,20 +189,20 @@ export default function CartPage() {
               {/* Coupon Form */}
               <form onSubmit={handleApplyCoupon} className="pt-2">
                 <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
-                  Have a Promo Code?
+                  {isBn ? 'প্রোমো কোড আছে কি?' : 'Have a Promo Code?'}
                 </label>
                 {cart.couponCode ? (
                   <div className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-black text-xs font-semibold">
                     <span className="flex items-center gap-1.5 text-foreground">
                       <Tag className="w-3.5 h-3.5" />
-                      {cart.couponCode} applied
+                      {cart.couponCode} {isBn ? 'প্রয়োগ হয়েছে' : 'applied'}
                     </span>
                     <button
                       type="button"
                       onClick={removeCoupon}
                       className="text-red-500 hover:underline text-[11px]"
                     >
-                      Remove
+                      {isBn ? 'সরান' : 'Remove'}
                     </button>
                   </div>
                 ) : (
@@ -200,7 +211,7 @@ export default function CartPage() {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                      placeholder="e.g. WELCOME10"
+                      placeholder={isBn ? 'যেমন: WELCOME10' : 'e.g. WELCOME10'}
                       className="flex-1 text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
                     />
                     <button
@@ -208,7 +219,13 @@ export default function CartPage() {
                       disabled={isApplying}
                       className="px-4 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth disabled:opacity-50"
                     >
-                      {isApplying ? 'Checking...' : 'Apply'}
+                      {isApplying
+                        ? isBn
+                          ? 'যাচাই হচ্ছে...'
+                          : 'Checking...'
+                        : isBn
+                        ? 'প্রয়োগ'
+                        : 'Apply'}
                     </button>
                   </div>
                 )}
@@ -230,9 +247,15 @@ export default function CartPage() {
                 )}
                 <div className="flex justify-between">
                   <span>{t.deliveryFee}</span>
-                  <span className="font-semibold text-foreground">
-                    {formatPrice(cart.shippingCharge, settings.general.currency_symbol)}
-                  </span>
+                  {cart.shippingCharge === 0 ? (
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      {isBn ? 'ফ্রি' : 'FREE'} ({formatPrice(0, settings.general.currency_symbol)})
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-foreground">
+                      {formatPrice(cart.shippingCharge, settings.general.currency_symbol)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex justify-between text-base font-black text-foreground pt-3 border-t border-neutral-200 dark:border-neutral-800">
                   <span>{t.grandTotal}</span>

@@ -8,6 +8,7 @@ import { ShieldCheck, Truck, Headphones, RotateCcw } from 'lucide-react';
 
 export function Footer() {
   const { settings, t, language } = useApp();
+  const isBn = language === 'bn';
 
   return (
     <footer className="w-full border-t border-neutral-800 bg-[#121316] text-neutral-200 pt-7 pb-8">
@@ -18,21 +19,29 @@ export function Footer() {
             <ShieldCheck className="w-6 h-6 text-white shrink-0 stroke-2" />
             <div>
               <div className="text-xs sm:text-sm font-bold text-white">{t.authenticGear}</div>
-              <div className="text-xs text-neutral-400">100% Genuine Imported Tech</div>
+              <div className="text-xs text-neutral-400">
+                {isBn ? '১০০% জেনুইন ও অথেনটিক পণ্য' : '100% Genuine Imported Tech'}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 p-3.5 rounded-2xl border border-neutral-800/80 bg-neutral-900/70 backdrop-blur-md">
             <Truck className="w-6 h-6 text-white shrink-0 stroke-2" />
             <div>
               <div className="text-xs sm:text-sm font-bold text-white">{t.expressDelivery}</div>
-              <div className="text-xs text-neutral-400">Dhaka & Nationwide Courier</div>
+              <div className="text-xs text-neutral-400">
+                {isBn ? 'ঢাকা ও সারাদেশে দ্রুত কুরিয়ার' : 'Dhaka & Nationwide Courier'}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 p-3.5 rounded-2xl border border-neutral-800/80 bg-neutral-900/70 backdrop-blur-md">
             <RotateCcw className="w-6 h-6 text-white shrink-0 stroke-2" />
             <div>
-              <div className="text-xs sm:text-sm font-bold text-white">7-Day Replacement</div>
-              <div className="text-xs text-neutral-400">Hassle-free return policy</div>
+              <div className="text-xs sm:text-sm font-bold text-white">
+                {isBn ? '৭ দিনের রিপ্লেসমেন্ট গ্যারান্টি' : '7-Day Replacement'}
+              </div>
+              <div className="text-xs text-neutral-400">
+                {isBn ? 'সহজ ও ঝামেলামুক্ত রিটার্ন পলিসি' : 'Hassle-free return policy'}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 p-3.5 rounded-2xl border border-neutral-800/80 bg-neutral-900/70 backdrop-blur-md">
@@ -49,10 +58,14 @@ export function Footer() {
           <div className="space-y-3">
             <BrandLogo size="md" isLightText={true} />
             <p className="text-xs text-neutral-400 leading-relaxed pt-1">
-              {settings.general.tagline || 'Explore the World of Technology.'}
+              {isBn
+                ? 'প্রযুক্তির বিশ্ব এক্সপ্লোর করুন — অফিসিয়াল ওয়ারেন্টিসহ ১০০% অরিজিনাল গ্যাজেট।'
+                : settings.general.tagline || 'Explore the World of Technology.'}
             </p>
             <p className="text-[11px] text-neutral-400 leading-normal">
-              {settings.general.address || 'Motijheel Commercial Area, Dhaka 1000, Bangladesh'}
+              {isBn
+                ? 'মতিঝিল বাণিজ্যিক এলাকা, ঢাকা ১০০০, বাংলাদেশ'
+                : settings.general.address || 'Motijheel Commercial Area, Dhaka 1000, Bangladesh'}
             </p>
             <div className="text-[11px] text-white font-semibold">
               https://nstechsphere.store
@@ -60,56 +73,64 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3">Customer Care</h4>
+            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3">
+              {isBn ? 'কাস্টমার কেয়ার' : 'Customer Care'}
+            </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-neutral-400">
               <li>
                 <Link href="/shipping-policy" className="hover:text-white transition-colors">
-                  Shipping & Delivery
+                  {isBn ? 'শিপিং ও ডেলিভারি নীতিমালা' : 'Shipping & Delivery'}
                 </Link>
               </li>
               <li>
                 <Link href="/return-policy" className="hover:text-white transition-colors">
-                  Return & Refund
+                  {isBn ? 'রিটার্ন ও রিফান্ড পলিসি' : 'Return & Refund'}
                 </Link>
               </li>
               <li>
                 <Link href="/track-order" className="hover:text-white transition-colors">
-                  Track Your Order
+                  {isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
-                  Support & Help Center
+                  {isBn ? 'সাপোর্ট ও হেল্প সেন্টার' : 'Support & Help Center'}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3">Corporate & Policies</h4>
+            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3">
+              {isBn ? 'প্রতিষ্ঠান ও নীতিমালা' : 'Corporate & Policies'}
+            </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-neutral-400">
               <li>
                 <Link href="/about-us" className="hover:text-white transition-colors">
-                  About Us
+                  {isBn ? 'আমাদের সম্পর্কে' : 'About Us'}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy-policy" className="hover:text-white transition-colors">
-                  Privacy Policy
+                  {isBn ? 'প্রাইভেসি পলিসি' : 'Privacy Policy'}
                 </Link>
               </li>
               <li>
                 <Link href="/terms-and-conditions" className="hover:text-white transition-colors">
-                  Terms & Conditions
+                  {isBn ? 'শর্তাবলী' : 'Terms & Conditions'}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3">Official Channels</h4>
+            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3">
+              {isBn ? 'অফিশিয়াল চ্যানেল' : 'Official Channels'}
+            </h4>
             <p className="text-xs text-neutral-400 mb-3">
-              Follow official announcements and product launches:
+              {isBn
+                ? 'অফিশিয়াল আপডেট ও নতুন পণ্যের খবর পেতে যুক্ত থাকুন:'
+                : 'Follow official announcements and product launches:'}
             </p>
             <div className="flex flex-wrap gap-2">
               <a

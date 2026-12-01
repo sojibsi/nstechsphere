@@ -3,21 +3,24 @@
 import React from 'react';
 import Link from 'next/link';
 import { Brand } from '@/types';
+import { useApp } from '@/lib/context/app-context';
 
 interface BrandShowcaseProps {
   brands: Brand[];
 }
 
 export function BrandShowcase({ brands }: BrandShowcaseProps) {
+  const { language } = useApp();
+
   return (
     <section className="py-3 sm:py-4 border-t border-neutral-200/60 dark:border-neutral-800/60">
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
         <div className="text-center max-w-xl mx-auto mb-3">
           <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-            Partners
+            {language === 'bn' ? 'অফিশিয়াল পার্টনার' : 'Partners'}
           </span>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-            Official Brand Showcase
+            {language === 'bn' ? 'অফিশিয়াল ব্র্যান্ড কালেকশন' : 'Official Brand Showcase'}
           </h2>
         </div>
 

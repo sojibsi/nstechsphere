@@ -4,7 +4,7 @@ import React from 'react';
 import { useApp } from '@/lib/context/app-context';
 
 export function WhatsAppButton() {
-  const { settings } = useApp();
+  const { settings, language } = useApp();
   const rawNumber = settings?.general?.whatsapp || '01642603236';
   let cleanNumber = rawNumber.replace(/[^0-9]/g, '');
 
@@ -17,16 +17,23 @@ export function WhatsAppButton() {
 
   const brand = settings?.general?.brand_name || 'NS TechSphere';
   const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(
-    `Hello ${brand}, I would like to inquire about a product.`
+    language === 'bn'
+      ? `আসসালামু আলাইকুম ${brand}, আমি একটি প্রোডাক্ট সম্পর্কে জানতে চাচ্ছি।`
+      : `Hello ${brand}, I would like to inquire about a product.`
   )}`;
+
+  const labelText =
+    language === 'bn'
+      ? `হোয়াটসঅ্যাপে চ্যাট করুন (${rawNumber})`
+      : `Chat on WhatsApp (${rawNumber})`;
 
   return (
     <a
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp (01642603236)"
-      title="Chat on WhatsApp (01642603236)"
+      aria-label={labelText}
+      title={labelText}
       className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 hidden md:flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:scale-110 active:scale-95 transition-transform duration-200 whatsapp-glow group focus:outline-none"
     >
       {/* Official WhatsApp SVG Logo Icon */}

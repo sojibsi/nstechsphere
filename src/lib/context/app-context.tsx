@@ -98,6 +98,11 @@ export function AppProvider({
     const savedLang = localStorage.getItem('gng_lang') as Language;
     if (savedLang === 'en' || savedLang === 'bn') {
       setLanguageState(savedLang);
+      document.documentElement.lang = savedLang;
+      document.documentElement.classList.toggle('font-bengali', savedLang === 'bn');
+    } else {
+      document.documentElement.lang = 'en';
+      document.documentElement.classList.remove('font-bengali');
     }
 
     // 2. Theme - Default is ALWAYS 'light' for first-time visitors
@@ -145,6 +150,8 @@ export function AppProvider({
     setLanguageState(lang);
     localStorage.setItem('gng_lang', lang);
     document.cookie = `gng_lang=${lang}; path=/; max-age=31536000`;
+    document.documentElement.lang = lang;
+    document.documentElement.classList.toggle('font-bengali', lang === 'bn');
   };
 
   const setTheme = (newTheme: Theme) => {
@@ -261,12 +268,16 @@ export function AppProvider({
         );
         return { success: true, message: data.message };
       } else {
-        showToast(data.message || 'Invalid coupon', 'error');
-        return { success: false, message: data.message || 'Invalid coupon' };
+        const errMsg =
+          data.message || (language === 'bn' ? 'অবৈধ কুপন কোড' : 'Invalid coupon');
+        showToast(errMsg, 'error');
+        return { success: false, message: errMsg };
       }
     } catch {
-      showToast('Failed to validate coupon', 'error');
-      return { success: false, message: 'Server validation error' };
+      const errMsg =
+        language === 'bn' ? 'কুপন যাচাই করা যায়নি' : 'Failed to validate coupon';
+      showToast(errMsg, 'error');
+      return { success: false, message: errMsg };
     }
   };
 

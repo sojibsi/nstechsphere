@@ -19,7 +19,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
         <div className="flex items-end justify-between mb-3">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-              Department
+              {language === 'bn' ? 'বিভাগসমূহ' : 'Department'}
             </span>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
               {t.allCategories}
@@ -29,7 +29,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
             href="/products"
             className="text-xs sm:text-sm font-bold text-neutral-500 hover:text-foreground transition-colors flex items-center gap-1"
           >
-            <span>View All</span>
+            <span>{language === 'bn' ? 'সব দেখুন' : 'View All'}</span>
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>

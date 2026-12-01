@@ -20,7 +20,8 @@ import {
 import Link from 'next/link';
 
 export default function ContactPage() {
-  const { settings, showToast } = useApp();
+  const { settings, showToast, language } = useApp();
+  const isBn = language === 'bn';
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -65,7 +66,13 @@ export default function ContactPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        showToast(data?.error || 'Could not submit your message. Please try again.', 'error');
+        showToast(
+          data?.error ||
+            (isBn
+              ? 'আপনার বার্তা পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+              : 'Could not submit your message. Please try again.'),
+          'error'
+        );
         return;
       }
 
@@ -87,13 +94,23 @@ export default function ContactPage() {
       const waUrl = `https://wa.me/${storeWhatsapp}?text=${encodeURIComponent(waLines)}`;
       setSubmittedWhatsappUrl(waUrl);
       setSubmitted(true);
-      showToast('Your message has been saved to our support desk!', 'success');
+      showToast(
+        isBn
+          ? 'আপনার বার্তাটি সফলভাবে আমাদের সাপোর্ট ডেস্কে সংরক্ষিত হয়েছে!'
+          : 'Your message has been saved to our support desk!',
+        'success'
+      );
 
       if (sendViaWhatsapp) {
         window.open(waUrl, '_blank', 'noopener,noreferrer');
       }
     } catch {
-      showToast('Network error while sending message. Please try again.', 'error');
+      showToast(
+        isBn
+          ? 'বার্তা পাঠানোর সময় নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।'
+          : 'Network error while sending message. Please try again.',
+        'error'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -120,23 +137,27 @@ export default function ContactPage() {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
         <Link href="/" className="hover:text-foreground">
-          Home
+          {isBn ? 'হোম' : 'Home'}
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">Support & Help Center</span>
+        <span className="text-foreground font-medium">
+          {isBn ? 'সাপোর্ট ও হেল্প সেন্টার' : 'Support & Help Center'}
+        </span>
       </nav>
 
       {/* Hero Header */}
       <div className="rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 liquid-glass-elevated p-6 sm:p-10 relative overflow-hidden space-y-3">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Customer First Support</span>
+          <span>{isBn ? 'গ্রাহক সেবা অগ্রাধিকার' : 'Customer First Support'}</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
-          Support & Help Center
+          {isBn ? 'সাপোর্ট ও হেল্প সেন্টার' : 'Support & Help Center'}
         </h1>
         <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed">
-          Need assistance with genuine device selection, warranty claims, or delivery tracking? Our expert tech support team is here to assist you 7 days a week.
+          {isBn
+            ? 'অরিজিনাল পণ্য নির্বাচন, ওয়ারেন্টি ক্লেইম বা ডেলিভারি ট্র্যাকিং সংক্রান্ত যেকোনো সহায়তার জন্য আমাদের টেক সাপোর্ট টিম সপ্তাহে ৭ দিন আপনার পাশে আছে।'
+            : 'Need assistance with genuine device selection, warranty claims, or delivery tracking? Our expert tech support team is here to assist you 7 days a week.'}
         </p>
       </div>
 
@@ -147,9 +168,13 @@ export default function ContactPage() {
           <div className="w-10 h-10 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold">
             <Phone className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-black text-foreground">Phone Helpline</h3>
+          <h3 className="text-sm font-black text-foreground">
+            {isBn ? 'ফোন হেল্পলাইন' : 'Phone Helpline'}
+          </h3>
           <p className="text-base font-bold text-foreground">{storePhoneDisplay}</p>
-          <p className="text-xs text-neutral-400">10:00 AM – 10:00 PM (Everyday)</p>
+          <p className="text-xs text-neutral-400">
+            {isBn ? 'সকাল ১০:০০ – রাত ১০:০০ (প্রতিদিন)' : '10:00 AM – 10:00 PM (Everyday)'}
+          </p>
         </div>
 
         {/* WhatsApp */}
@@ -157,7 +182,9 @@ export default function ContactPage() {
           <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center font-bold">
             <MessageCircle className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-black text-foreground">WhatsApp Chat</h3>
+          <h3 className="text-sm font-black text-foreground">
+            {isBn ? 'হোয়াটসঅ্যাপ চ্যাট' : 'WhatsApp Chat'}
+          </h3>
           <a
             href={whatsappDirectUrl}
             target="_blank"
@@ -166,7 +193,9 @@ export default function ContactPage() {
           >
             {settings?.general?.whatsapp || '01642603236'} ↗
           </a>
-          <p className="text-xs text-neutral-400">Instant response & photo sharing</p>
+          <p className="text-xs text-neutral-400">
+            {isBn ? 'তাৎক্ষণিক উত্তর ও ছবি শেয়ার সুবিধা' : 'Instant response & photo sharing'}
+          </p>
         </div>
 
         {/* Email */}
@@ -174,9 +203,13 @@ export default function ContactPage() {
           <div className="w-10 h-10 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold">
             <Mail className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-black text-foreground">Email Support</h3>
+          <h3 className="text-sm font-black text-foreground">
+            {isBn ? 'ইমেইল সাপোর্ট' : 'Email Support'}
+          </h3>
           <p className="text-xs font-bold text-foreground truncate">{storeEmailDisplay}</p>
-          <p className="text-xs text-neutral-400">Response within 4–6 business hours</p>
+          <p className="text-xs text-neutral-400">
+            {isBn ? '৪–৬ কর্মঘণ্টার মধ্যে উত্তর' : 'Response within 4–6 business hours'}
+          </p>
         </div>
 
         {/* Office */}
@@ -184,16 +217,22 @@ export default function ContactPage() {
           <div className="w-10 h-10 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold">
             <MapPin className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-black text-foreground">Headquarters</h3>
-          <p className="text-xs font-bold text-foreground">Motijheel C/A, Dhaka</p>
-          <p className="text-xs text-neutral-400">Dhaka 1000, Bangladesh</p>
+          <h3 className="text-sm font-black text-foreground">
+            {isBn ? 'প্রধান কার্যালয়' : 'Headquarters'}
+          </h3>
+          <p className="text-xs font-bold text-foreground">
+            {isBn ? 'মতিঝিল সি/এ, ঢাকা' : 'Motijheel C/A, Dhaka'}
+          </p>
+          <p className="text-xs text-neutral-400">
+            {isBn ? 'ঢাকা ১০০০, বাংলাদেশ' : 'Dhaka 1000, Bangladesh'}
+          </p>
         </div>
       </div>
 
       {/* Quick Self-Service Links */}
       <div className="p-5 sm:p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 liquid-glass space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-neutral-400">
-          Fast Self-Service Actions
+          {isBn ? 'দ্রুত সেলফ-সার্ভিস লিংক' : 'Fast Self-Service Actions'}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Link
@@ -202,7 +241,9 @@ export default function ContactPage() {
           >
             <div className="flex items-center gap-2.5">
               <Truck className="w-4 h-4 text-foreground" />
-              <span className="text-xs font-bold text-foreground">Track Your Order</span>
+              <span className="text-xs font-bold text-foreground">
+                {isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'}
+              </span>
             </div>
             <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -213,7 +254,9 @@ export default function ContactPage() {
           >
             <div className="flex items-center gap-2.5">
               <RotateCcw className="w-4 h-4 text-foreground" />
-              <span className="text-xs font-bold text-foreground">7-Day Return & Replacement</span>
+              <span className="text-xs font-bold text-foreground">
+                {isBn ? '৭ দিনের রিটার্ন ও রিপ্লেসমেন্ট' : '7-Day Return & Replacement'}
+              </span>
             </div>
             <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -224,7 +267,9 @@ export default function ContactPage() {
           >
             <div className="flex items-center gap-2.5">
               <Clock className="w-4 h-4 text-foreground" />
-              <span className="text-xs font-bold text-foreground">Delivery Rates & Policy</span>
+              <span className="text-xs font-bold text-foreground">
+                {isBn ? 'ডেলিভারি চার্জ ও নীতিমালা' : 'Delivery Rates & Policy'}
+              </span>
             </div>
             <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -236,9 +281,13 @@ export default function ContactPage() {
         {/* Support Information (Left 1 Col) */}
         <div className="p-6 sm:p-8 rounded-3xl border border-neutral-200 dark:border-neutral-800 liquid-glass space-y-6">
           <div>
-            <h3 className="text-base font-black text-foreground">Direct Assistance</h3>
+            <h3 className="text-base font-black text-foreground">
+              {isBn ? 'সরাসরি সহায়তা' : 'Direct Assistance'}
+            </h3>
             <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-              Prefer instant live conversation? Connect with our dedicated representatives via WhatsApp for priority service.
+              {isBn
+                ? 'তাৎক্ষণিক কথা বলতে চান? অগ্রাধিকার ভিত্তিতে সেবার জন্য আমাদের হোয়াটসঅ্যাপ প্রতিনিধির সাথে সরাসরি যুক্ত হন।'
+                : 'Prefer instant live conversation? Connect with our dedicated representatives via WhatsApp for priority service.'}
             </p>
           </div>
 
@@ -249,24 +298,38 @@ export default function ContactPage() {
             className="w-full py-3.5 rounded-2xl bg-[#25D366] text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Chat on WhatsApp</span>
+            <span>{isBn ? 'হোয়াটসঅ্যাপে চ্যাট করুন' : 'Chat on WhatsApp'}</span>
           </a>
 
           <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 space-y-3 text-xs">
             <div className="flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <p className="font-bold text-foreground">Operating Schedule</p>
-                <p className="text-neutral-400">Saturday – Thursday: 10:00 AM – 10:00 PM</p>
-                <p className="text-neutral-400">Friday: 2:00 PM – 10:00 PM</p>
+                <p className="font-bold text-foreground">
+                  {isBn ? 'সাপোর্ট সময়সূচী' : 'Operating Schedule'}
+                </p>
+                <p className="text-neutral-400">
+                  {isBn
+                    ? 'শনিবার – বৃহস্পতিবার: সকাল ১০:০০ – রাত ১০:০০'
+                    : 'Saturday – Thursday: 10:00 AM – 10:00 PM'}
+                </p>
+                <p className="text-neutral-400">
+                  {isBn ? 'শুক্রবার: দুপুর ২:০০ – রাত ১০:০০' : 'Friday: 2:00 PM – 10:00 PM'}
+                </p>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <p className="font-bold text-foreground">Authorized Warranty Support</p>
-                <p className="text-neutral-400">Full manufacturer replacement support across Bangladesh.</p>
+                <p className="font-bold text-foreground">
+                  {isBn ? 'অফিশিয়াল ওয়ারেন্টি সাপোর্ট' : 'Authorized Warranty Support'}
+                </p>
+                <p className="text-neutral-400">
+                  {isBn
+                    ? 'সারা বাংলাদেশে অফিশিয়াল ওয়ারেন্টি ও রিপ্লেসমেন্ট সুবিধা।'
+                    : 'Full manufacturer replacement support across Bangladesh.'}
+                </p>
               </div>
             </div>
           </div>
@@ -280,15 +343,20 @@ export default function ContactPage() {
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-black text-foreground">Inquiry Successfully Dispatched</h3>
+                <h3 className="text-base font-black text-foreground">
+                  {isBn ? 'আপনার বার্তা সফলভাবে পাঠানো হয়েছে' : 'Inquiry Successfully Dispatched'}
+                </h3>
                 {ticketNumber && (
                   <div className="inline-block px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 font-mono text-xs font-bold text-foreground">
-                    Ticket Ref: <span className="text-emerald-600 dark:text-emerald-400">{ticketNumber}</span>
+                    {isBn ? 'টিকিট নম্বর:' : 'Ticket Ref:'}{' '}
+                    <span className="text-emerald-600 dark:text-emerald-400">{ticketNumber}</span>
                   </div>
                 )}
               </div>
               <p className="text-xs text-neutral-400 max-w-sm mx-auto leading-relaxed">
-                Thank you, {name}. Your message has been registered in our official admin support desk. Our team will contact you shortly via phone or WhatsApp.
+                {isBn
+                  ? `ধন্যবাদ, ${name}। আপনার বার্তাটি আমাদের অফিশিয়াল সাপোর্ট ডেস্কে সংরক্ষিত হয়েছে। আমাদের টিম শীঘ্রই ফোন বা হোয়াটসঅ্যাপে যোগাযোগ করবে।`
+                  : `Thank you, ${name}. Your message has been registered in our official admin support desk. Our team will contact you shortly via phone or WhatsApp.`}
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 {submittedWhatsappUrl && (
@@ -299,36 +367,40 @@ export default function ContactPage() {
                     className="px-6 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-md hover:opacity-90 transition-all"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Send Copy on WhatsApp</span>
+                    <span>{isBn ? 'হোয়াটসঅ্যাপে কপি পাঠান' : 'Send Copy on WhatsApp'}</span>
                   </a>
                 )}
                 <button
                   onClick={handleReset}
                   className="px-6 py-2.5 rounded-xl liquid-glass-btn text-xs font-bold text-foreground border border-neutral-200 dark:border-neutral-800"
                 >
-                  Send Another Inquiry
+                  {isBn ? 'আরেকটি বার্তা পাঠান' : 'Send Another Inquiry'}
                 </button>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1">
-                <h3 className="text-base font-black text-foreground">Send an Official Message</h3>
+                <h3 className="text-base font-black text-foreground">
+                  {isBn ? 'অফিশিয়াল বার্তা পাঠান' : 'Send an Official Message'}
+                </h3>
                 <p className="text-xs text-neutral-400">
-                  Fill in your details and message below; we typically reply within a few hours.
+                  {isBn
+                    ? 'নিচের তথ্য ও বার্তা লিখে পাঠান; আমরা সাধারণত কয়েক ঘণ্টার মধ্যেই উত্তর দিই।'
+                    : 'Fill in your details and message below; we typically reply within a few hours.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1">
-                    Your Full Name *
+                    {isBn ? 'আপনার পূর্ণ নাম *' : 'Your Full Name *'}
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Tanvir Ahmed"
+                    placeholder={isBn ? 'যেমন: তানভীর আহমেদ' : 'e.g. Tanvir Ahmed'}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/70 text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
                     required
                   />
@@ -336,13 +408,13 @@ export default function ContactPage() {
 
                 <div>
                   <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1">
-                    Contact Phone Number *
+                    {isBn ? 'যোগাযোগের মোবাইল নম্বর *' : 'Contact Phone Number *'}
                   </label>
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g. 017XXXXXXXX"
+                    placeholder={isBn ? 'যেমন: 017XXXXXXXX' : 'e.g. 017XXXXXXXX'}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/70 text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
                     required
                   />
@@ -352,7 +424,7 @@ export default function ContactPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1">
-                    Email Address (Optional)
+                    {isBn ? 'ইমেইল ঠিকানা (ঐচ্ছিক)' : 'Email Address (Optional)'}
                   </label>
                   <input
                     type="email"
@@ -365,25 +437,37 @@ export default function ContactPage() {
 
                 <div>
                   <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1">
-                    Topic of Inquiry
+                    {isBn ? 'জিজ্ঞাসার বিষয়' : 'Topic of Inquiry'}
                   </label>
                   <select
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/70 text-foreground outline-none focus:border-black dark:focus:border-white transition-colors cursor-pointer"
                   >
-                    <option value="Order Inquiry">Order & Shipment Inquiry</option>
-                    <option value="Product Availability">Product Stock & Specs</option>
-                    <option value="Warranty Claim">Warranty or Replacement</option>
-                    <option value="Payment Issue">Payment Verification</option>
-                    <option value="Corporate Order">Corporate Bulk Purchase</option>
+                    <option value="Order Inquiry">
+                      {isBn ? 'অর্ডার ও ডেলিভারি সংক্রান্ত' : 'Order & Shipment Inquiry'}
+                    </option>
+                    <option value="Product Availability">
+                      {isBn ? 'পণ্যের স্টক ও স্পেসিফিকেশন' : 'Product Stock & Specs'}
+                    </option>
+                    <option value="Warranty Claim">
+                      {isBn ? 'ওয়ারেন্টি বা রিপ্লেসমেন্ট' : 'Warranty or Replacement'}
+                    </option>
+                    <option value="Payment Issue">
+                      {isBn ? 'পেমেন্ট যাচাইকরণ' : 'Payment Verification'}
+                    </option>
+                    <option value="Corporate Order">
+                      {isBn ? 'কর্পোরেট বা পাইকারি অর্ডার' : 'Corporate Bulk Purchase'}
+                    </option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1">
-                  Order Reference Number (If applicable)
+                  {isBn
+                    ? 'অর্ডার রেফারেন্স নম্বর (যদি প্রযোজ্য হয়)'
+                    : 'Order Reference Number (If applicable)'}
                 </label>
                 <input
                   type="text"
@@ -396,13 +480,17 @@ export default function ContactPage() {
 
               <div>
                 <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300 block mb-1">
-                  Detailed Message *
+                  {isBn ? 'বিস্তারিত বার্তা *' : 'Detailed Message *'}
                 </label>
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={4}
-                  placeholder="Describe your inquiry, device model, or issue in detail..."
+                  placeholder={
+                    isBn
+                      ? 'আপনার জিজ্ঞাসা, পণ্যের মডেল বা সমস্যার বিস্তারিত লিখুন...'
+                      : 'Describe your inquiry, device model, or issue in detail...'
+                  }
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/70 text-foreground outline-none resize-none focus:border-black dark:focus:border-white transition-colors"
                   required
                 />
@@ -415,7 +503,11 @@ export default function ContactPage() {
                   onChange={(e) => setSendViaWhatsapp(e.target.checked)}
                   className="w-4 h-4 rounded accent-[#25D366] cursor-pointer"
                 />
-                <span>Also open WhatsApp to send this message directly for instant reply</span>
+                <span>
+                  {isBn
+                    ? 'তাৎক্ষণিক উত্তরের জন্য সরাসরি হোয়াটসঅ্যাপেও এই বার্তা পাঠান'
+                    : 'Also open WhatsApp to send this message directly for instant reply'}
+                </span>
               </label>
 
               <button
@@ -424,7 +516,15 @@ export default function ContactPage() {
                 className="w-full py-3.5 px-6 rounded-2xl bg-black text-white dark:bg-white dark:text-black text-xs font-black uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{isSubmitting ? 'Submitting Ticket...' : 'Submit Support Ticket'}</span>
+                <span>
+                  {isSubmitting
+                    ? isBn
+                      ? 'পাঠানো হচ্ছে...'
+                      : 'Submitting Ticket...'
+                    : isBn
+                    ? 'সাপোর্ট বার্তা পাঠান'
+                    : 'Submit Support Ticket'}
+                </span>
               </button>
             </form>
           )}

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Check, Package, Sliders, FileText } from 'lucide-react';
+import { useApp } from '@/lib/context/app-context';
 
 interface FormattedProductDescriptionProps {
   text: string;
@@ -343,12 +344,15 @@ function renderParagraphsOrBullets(body: string) {
 }
 
 export function FormattedProductDescription({ text }: FormattedProductDescriptionProps) {
+  const { language } = useApp();
   const sections = parseSections(text || '');
 
   if (sections.length === 0) {
     return (
       <p className="text-sm text-neutral-400 italic">
-        No detailed description available for this product yet.
+        {language === 'bn'
+          ? 'এই পণ্যটির বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।'
+          : 'No detailed description available for this product yet.'}
       </p>
     );
   }

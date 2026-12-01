@@ -36,6 +36,7 @@ export function ProductDetailsClient({
   initialReviews,
 }: Props) {
   const { language, settings, addToCart, wishlist, toggleWishlist, t, showToast } = useApp();
+  const isBn = language === 'bn';
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState<string>(
@@ -96,14 +97,20 @@ export function ProductDetailsClient({
       } catch {}
     } else {
       navigator.clipboard.writeText(window.location.href);
-      showToast('Product link copied to clipboard!', 'info');
+      showToast(
+        isBn ? 'প্রোডাক্টের লিংক কপি করা হয়েছে!' : 'Product link copied to clipboard!',
+        'info'
+      );
     }
   };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewerName.trim() || !comment.trim()) {
-      showToast('Please provide your name and review comment', 'error');
+      showToast(
+        isBn ? 'অনুগ্রহ করে আপনার নাম ও মতামত লিখুন' : 'Please provide your name and review comment',
+        'error'
+      );
       return;
     }
 
@@ -131,7 +138,7 @@ export function ProductDetailsClient({
         );
       }
     } catch {
-      showToast('Failed to submit review', 'error');
+      showToast(isBn ? 'মতামত জমা দেওয়া যায়নি' : 'Failed to submit review', 'error');
     } finally {
       setIsSubmittingReview(false);
     }
@@ -171,14 +178,14 @@ export function ProductDetailsClient({
             )}
             {!showVideo && hasDiscount && (
               <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-md">
-                Save {discountPercent}%
+                {isBn ? `${discountPercent}% ছাড়` : `Save ${discountPercent}%`}
               </span>
             )}
             {!showVideo && (
               <button
                 onClick={handleShare}
                 className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full liquid-glass border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:text-foreground transition-all shadow-sm"
-                title="Share Device"
+                title={isBn ? 'শেয়ার করুন' : 'Share Device'}
               >
                 <Share2 className="w-4 h-4" />
               </button>
@@ -218,7 +225,9 @@ export function ProductDetailsClient({
                   <div className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
                     <Play className="w-3.5 h-3.5 fill-white text-white ml-0.5" />
                   </div>
-                  <span className="text-[9px] font-bold uppercase tracking-wider">Video</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider">
+                    {isBn ? 'ভিডিও' : 'Video'}
+                  </span>
                 </button>
               )}
             </div>
@@ -231,7 +240,7 @@ export function ProductDetailsClient({
             <div className="flex items-center justify-between text-xs font-bold text-neutral-400 uppercase tracking-widest mb-1.5">
               <span className="flex items-center gap-1.5 text-foreground">
                 <BadgeCheck className="w-4 h-4" />
-                <span>{product.brand?.name || 'Authentic'}</span>
+                <span>{product.brand?.name || (isBn ? 'অরিজিনাল' : 'Authentic')}</span>
               </span>
               <span className="font-mono text-[11px]">SKU: {currentSku}</span>
             </div>
@@ -248,10 +257,16 @@ export function ProductDetailsClient({
                     <Star key={i} className="w-3.5 h-3.5 fill-current text-foreground" />
                   ))}
                 </div>
-                <span>({reviews.length} customer reviews)</span>
+                <span>
+                  {isBn
+                    ? `(${reviews.length}টি কাস্টমার রিভিউ)`
+                    : `(${reviews.length} customer reviews)`}
+                </span>
               </div>
               <span className="text-neutral-400">•</span>
-              <span className="text-xs text-neutral-500 font-medium">100% Genuine Sealed Unit</span>
+              <span className="text-xs text-neutral-500 font-medium">
+                {isBn ? '১০০% অরিজিনাল ইনটেক বক্স' : '100% Genuine Sealed Unit'}
+              </span>
             </div>
           </div>
 
@@ -270,7 +285,15 @@ export function ProductDetailsClient({
             <div className="text-xs text-neutral-500 flex items-center gap-1.5 pt-1">
               <Clock className="w-3.5 h-3.5 text-neutral-400" />
               <span>
-                Order within <strong className="text-foreground">3 hours</strong> for same-day dispatch inside Dhaka
+                {isBn ? (
+                  <>
+                    আগামী <strong className="text-foreground">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
+                  </>
+                ) : (
+                  <>
+                    Order within <strong className="text-foreground">3 hours</strong> for same-day dispatch inside Dhaka
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -283,7 +306,11 @@ export function ProductDetailsClient({
               }`}
             />
             <span className="text-xs font-bold uppercase tracking-wide">
-              {currentStock > 0 ? `${t.inStock} (${currentStock} units ready for delivery)` : t.outOfStock}
+              {currentStock > 0
+                ? isBn
+                  ? `${t.inStock} (${currentStock}টি ডেলিভারির জন্য প্রস্তুত)`
+                  : `${t.inStock} (${currentStock} units ready for delivery)`
+                : t.outOfStock}
             </span>
           </div>
 
@@ -291,7 +318,7 @@ export function ProductDetailsClient({
           {product.variants.length > 0 && (
             <div className="space-y-3">
               <label className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Choose Configuration / Edition:
+                {isBn ? 'ভ্যারিয়েন্ট / এডিশন নির্বাচন করুন:' : 'Choose Configuration / Edition:'}
               </label>
               <div className="flex flex-wrap gap-2.5">
                 {product.variants.map((variant) => {
@@ -370,17 +397,23 @@ export function ProductDetailsClient({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-500">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-foreground shrink-0" />
-              <span>{product.warranty || '1 Year Official Warranty'}</span>
+              <span>{product.warranty || (isBn ? '১ বছরের অফিশিয়াল ওয়ারেন্টি' : '1 Year Official Warranty')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Truck className={`w-4 h-4 shrink-0 ${product.free_delivery ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`} />
               <span className={product.free_delivery ? 'font-bold text-emerald-600 dark:text-emerald-400' : ''}>
-                {product.free_delivery ? 'Free Delivery Nationwide (৳0)' : '24-48h Dhaka Delivery'}
+                {product.free_delivery
+                  ? isBn
+                    ? 'সারাদেশে ফ্রি ডেলিভারি (৳০)'
+                    : 'Free Delivery Nationwide (৳0)'
+                  : isBn
+                  ? '২৪-৪৮ ঘণ্টায় ঢাকায় ডেলিভারি'
+                  : '24-48h Dhaka Delivery'}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <RotateCcw className="w-4 h-4 text-foreground shrink-0" />
-              <span>7-Day Return Policy</span>
+              <span>{isBn ? '৭ দিনের রিটার্ন পলিসি' : '7-Day Return Policy'}</span>
             </div>
           </div>
         </div>
@@ -427,7 +460,9 @@ export function ProductDetailsClient({
       {/* Description & Technical Specifications */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 pt-8 border-t border-neutral-200 dark:border-neutral-800">
         <div className="lg:col-span-2 space-y-6">
-          <h2 className="text-xl font-bold text-foreground">Device Overview & Details</h2>
+          <h2 className="text-xl font-bold text-foreground">
+            {isBn ? 'পণ্যের বিস্তারিত ও বিবরণ' : 'Device Overview & Details'}
+          </h2>
           <FormattedProductDescription text={displayDescription} />
 
           {/* Technical Specifications */}
@@ -472,16 +507,18 @@ export function ProductDetailsClient({
             onSubmit={handleReviewSubmit}
             className="p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 space-y-4 shadow-subtle"
           >
-            <h3 className="text-xs font-bold uppercase tracking-wider">Leave a Review</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider">
+              {isBn ? 'মতামত লিখুন' : 'Leave a Review'}
+            </h3>
             <div>
               <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-                Your Full Name
+                {isBn ? 'আপনার পূর্ণ নাম' : 'Your Full Name'}
               </label>
               <input
                 type="text"
                 value={reviewerName}
                 onChange={(e) => setReviewerName(e.target.value)}
-                placeholder="e.g. Tanvir Ahmed"
+                placeholder={isBn ? 'যেমন: তানভীর আহমেদ' : 'e.g. Tanvir Ahmed'}
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                 required
               />
@@ -489,28 +526,38 @@ export function ProductDetailsClient({
 
             <div>
               <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-                Rating
+                {isBn ? 'রেটিং' : 'Rating'}
               </label>
               <select
                 value={rating}
                 onChange={(e) => setRating(Number(e.target.value))}
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
               >
-                <option value="5">★★★★★ (5/5 Exceptional)</option>
-                <option value="4">★★★★☆ (4/5 Very Good)</option>
-                <option value="3">★★★☆☆ (3/5 Average)</option>
+                <option value="5">
+                  {isBn ? '★★★★★ (৫/৫ অসাধারণ)' : '★★★★★ (5/5 Exceptional)'}
+                </option>
+                <option value="4">
+                  {isBn ? '★★★★☆ (৪/৫ খুব ভালো)' : '★★★★☆ (4/5 Very Good)'}
+                </option>
+                <option value="3">
+                  {isBn ? '★★★☆☆ (৩/৫ মোটামুটি)' : '★★★☆☆ (3/5 Average)'}
+                </option>
               </select>
             </div>
 
             <div>
               <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-                Review Comment
+                {isBn ? 'আপনার মতামত' : 'Review Comment'}
               </label>
               <textarea
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 rows={3}
-                placeholder="Share your experience with this gadget..."
+                placeholder={
+                  isBn
+                    ? 'এই পণ্যটি ব্যবহারের অভিজ্ঞতা শেয়ার করুন...'
+                    : 'Share your experience with this gadget...'
+                }
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-none"
                 required
               />
@@ -521,14 +568,22 @@ export function ProductDetailsClient({
               disabled={isSubmittingReview}
               className="w-full py-2.5 px-4 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth disabled:opacity-50"
             >
-              {isSubmittingReview ? 'Submitting...' : t.submitReview}
+              {isSubmittingReview
+                ? isBn
+                  ? 'জমা হচ্ছে...'
+                  : 'Submitting...'
+                : t.submitReview}
             </button>
           </form>
 
           {/* Existing Reviews List */}
           <div className="space-y-3">
             {reviews.length === 0 ? (
-              <p className="text-xs text-neutral-400">Be the first to review this product!</p>
+              <p className="text-xs text-neutral-400">
+                {isBn
+                  ? 'এই পণ্যটিতে প্রথম রিভিউ দিন!'
+                  : 'Be the first to review this product!'}
+              </p>
             ) : (
               reviews.map((r) => (
                 <div
