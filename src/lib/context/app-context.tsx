@@ -72,7 +72,13 @@ const defaultSettings: WebsiteSettings = {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({
+  children,
+  initialSettings,
+}: {
+  children: React.ReactNode;
+  initialSettings?: WebsiteSettings;
+}) {
   const [language, setLanguageState] = useState<Language>('en');
   const [theme, setThemeState] = useState<Theme>('light');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -83,7 +89,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [settings, setSettings] = useState<WebsiteSettings>(defaultSettings);
+  const [settings, setSettings] = useState<WebsiteSettings>(initialSettings || defaultSettings);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // Load persisted client preferences safely
@@ -124,14 +130,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       console.error('Failed to load wishlist', e);
     }
 
-    // 5. Fetch dynamic settings
-    fetch('/api/settings')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data) setSettings(data);
-      })
-      .catch(() => {});
-  }, []);
+    // 5. Fetch dynamic settings only if not already SSR-hydrated
+    if (!initialSettings) {
+      fetch('/api/settings')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data) setSettings(data);
+        })
+        .catch(() => {});
+    }
+  }, [initialSettings]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);

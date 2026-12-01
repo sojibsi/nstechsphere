@@ -6,8 +6,15 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/storefront/CartDrawer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { Category } from '@/types';
 
-export function StorefrontShell({ children }: { children: React.ReactNode }) {
+export function StorefrontShell({
+  children,
+  initialCategories,
+}: {
+  children: React.ReactNode;
+  initialCategories?: Category[];
+}) {
   const pathname = usePathname();
   const adminBase = process.env.NEXT_PUBLIC_ADMIN_ROUTE || '/control-room-x7k9';
 
@@ -22,7 +29,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
   // Storefront customer layout
   return (
     <>
-      <Header />
+      <Header initialCategories={initialCategories} />
       <main className="flex-1 pb-16 md:pb-0">{children}</main>
       <Footer />
       <CartDrawer />

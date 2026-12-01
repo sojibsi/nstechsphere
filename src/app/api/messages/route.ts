@@ -13,7 +13,7 @@ const NO_STORE_HEADERS = {
 
 export async function GET() {
   try {
-    await db.sync(['messages']);
+    await db.sync(['messages'], { force: true });
     return NextResponse.json(db.getMessages(), { headers: NO_STORE_HEADERS });
   } catch (error) {
     return NextResponse.json(

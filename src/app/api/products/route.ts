@@ -13,9 +13,10 @@ const NO_STORE_HEADERS = {
 
 export async function GET(request: Request) {
   try {
-    await db.sync(['products', 'categories', 'brands']);
-
     const { searchParams } = new URL(request.url);
+    const all = searchParams.get('all') === 'true';
+    await db.sync(['products', 'categories', 'brands'], { force: all });
+
     const q = searchParams.get('q');
     const categorySlug = searchParams.get('category');
     const brandSlug = searchParams.get('brand');
@@ -23,7 +24,6 @@ export async function GET(request: Request) {
     const maxPrice = searchParams.get('maxPrice');
     const sort = searchParams.get('sort');
     const featured = searchParams.get('featured');
-    const all = searchParams.get('all') === 'true';
 
     let products = all ? db.getAllProductsAdmin() : db.getProducts();
 

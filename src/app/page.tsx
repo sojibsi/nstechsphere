@@ -8,6 +8,7 @@ import { ArrowRight } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 export default async function HomePage() {
   await db.sync(['products', 'categories', 'brands']);

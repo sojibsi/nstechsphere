@@ -32,7 +32,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-inter)", "Inter", "system-ui", "-apple-system", "sans-serif"],
-        bengali: ["Hind Siliguri", "Noto Sans Bengali", "system-ui", "sans-serif"],
+        bengali: ["var(--font-bengali)", "Hind Siliguri", "Noto Sans Bengali", "system-ui", "sans-serif"],
       },
       borderRadius: {
         DEFAULT: "0.375rem",

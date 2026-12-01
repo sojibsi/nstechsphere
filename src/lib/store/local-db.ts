@@ -901,6 +901,8 @@ class LocalDatabase {
   private logs: ActivityLog[] = [...initialLogs];
   private messages: SupportMessage[] = [];
   private settings: WebsiteSettings = { ...initialSettings };
+  private lastSyncedAt: Partial<Record<StoreCollection, number>> = {};
+  private inflightSyncs: Map<string, Promise<void>> = new Map();
 
   constructor() {
     this.loadFromDisk();
@@ -1006,86 +1008,110 @@ class LocalDatabase {
 
   /**
    * Synchronize requested collections from Supabase Cloud Database (or disk fallback).
-   * Guarantees fresh state across Vercel serverless Lambdas and never re-seeds deleted items.
+   * Uses a short 5-second warm TTL + in-flight request coalescing for storefront speed,
+   * while supporting `{ force: true }` for instant admin reads and mutations.
    */
-  async sync(collections?: StoreCollection[]): Promise<void> {
+  async sync(collections?: StoreCollection[], options?: { force?: boolean }): Promise<void> {
     if (isTestEnv()) return;
-    const targets = collections && collections.length > 0 ? collections : ALL_COLLECTIONS;
+    const requested = collections && collections.length > 0 ? collections : ALL_COLLECTIONS;
     const sb = getSupabaseAdmin();
 
     if (!sb) {
-      this.loadFromDisk(targets);
+      this.loadFromDisk(requested);
       return;
     }
 
-    const dbKeys = targets.map((c) => COLLECTION_KEYS[c]);
-    let data: { key: string; value: any }[] | null = null;
-    let lastError: string | null = null;
+    const nowMs = Date.now();
+    const TTL_MS = 5000;
+    const targets = options?.force
+      ? requested
+      : requested.filter((col) => nowMs - (this.lastSyncedAt[col] || 0) > TTL_MS);
 
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    if (targets.length === 0) return;
+
+    const batchKey = `${options?.force ? 'F:' : ''}${[...targets].sort().join(',')}`;
+    const existingPromise = this.inflightSyncs.get(batchKey);
+    if (existingPromise) {
+      await existingPromise;
+      return;
+    }
+
+    const runSync = async () => {
+      const dbKeys = targets.map((c) => COLLECTION_KEYS[c]);
+      let data: { key: string; value: any }[] | null = null;
+      let lastError: string | null = null;
+
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await sb
+            .from('website_settings')
+            .select('key, value')
+            .in('key', dbKeys);
+          if (!res.error) {
+            data = res.data;
+            lastError = null;
+            break;
+          }
+          lastError = res.error.message;
+        } catch (err: any) {
+          lastError = err?.message || String(err);
+        }
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 120));
+        }
+      }
+
+      if (lastError) {
+        console.error('[DB Sync] Supabase read error:', lastError);
+        this.loadFromDisk(targets);
+        return;
+      }
+
       try {
-        const res = await sb
-          .from('website_settings')
-          .select('key, value')
-          .in('key', dbKeys);
-        if (!res.error) {
-          data = res.data;
-          lastError = null;
-          break;
+        const foundMap = new Map<string, any>();
+        for (const row of data || []) {
+          foundMap.set(row.key, row.value);
         }
-        lastError = res.error.message;
+
+        const missingToSeed: { key: string; value: any; updated_at: string }[] = [];
+        const now = new Date().toISOString();
+        const syncedTimestamp = Date.now();
+
+        for (const col of targets) {
+          const dbKey = COLLECTION_KEYS[col];
+          if (foundMap.has(dbKey)) {
+            this.setCollectionValue(col, foundMap.get(dbKey));
+          } else {
+            missingToSeed.push({
+              key: dbKey,
+              value: this.getCollectionValue(col),
+              updated_at: now,
+            });
+          }
+          this.lastSyncedAt[col] = syncedTimestamp;
+        }
+
+        if (missingToSeed.length > 0) {
+          const { error: seedError } = await sb
+            .from('website_settings')
+            .upsert(missingToSeed, { onConflict: 'key', ignoreDuplicates: true });
+          if (seedError) {
+            console.error('[DB Sync] Initial seed error:', seedError.message);
+          }
+        }
+
+        this.saveToDisk();
       } catch (err: any) {
-        lastError = err?.message || String(err);
+        console.error('[DB Sync] Unexpected error:', err?.message || err);
+        this.loadFromDisk(targets);
       }
-      if (attempt < 2) {
-        await new Promise((r) => setTimeout(r, 120));
-      }
-    }
+    };
 
-    if (lastError) {
-      console.error('[DB Sync] Supabase read error:', lastError);
-      this.loadFromDisk(targets);
-      return;
-    }
-
-    try {
-      const foundMap = new Map<string, any>();
-      for (const row of data || []) {
-        foundMap.set(row.key, row.value);
-      }
-
-      const missingToSeed: { key: string; value: any; updated_at: string }[] = [];
-      const now = new Date().toISOString();
-
-      for (const col of targets) {
-        const dbKey = COLLECTION_KEYS[col];
-        if (foundMap.has(dbKey)) {
-          // Authoritative cloud value (even if empty array [])
-          this.setCollectionValue(col, foundMap.get(dbKey));
-        } else {
-          // First-time bootstrap only: seed initial state once without overwriting existing keys
-          missingToSeed.push({
-            key: dbKey,
-            value: this.getCollectionValue(col),
-            updated_at: now,
-          });
-        }
-      }
-
-      if (missingToSeed.length > 0) {
-        const { error: seedError } = await sb
-          .from('website_settings')
-          .upsert(missingToSeed, { onConflict: 'key', ignoreDuplicates: true });
-        if (seedError) {
-          console.error('[DB Sync] Initial seed error:', seedError.message);
-        }
-      }
-
-      this.saveToDisk();
-    } catch (err: any) {
-      console.error('[DB Sync] Unexpected error:', err?.message || err);
-      this.loadFromDisk(targets);
-    }
+    const promise = runSync().finally(() => {
+      this.inflightSyncs.delete(batchKey);
+    });
+    this.inflightSyncs.set(batchKey, promise);
+    await promise;
   }
 
   /**
@@ -1236,6 +1262,10 @@ class LocalDatabase {
       }
 
       this.saveToDisk();
+      const ts = Date.now();
+      for (const col of allPersist) {
+        this.lastSyncedAt[col] = ts;
+      }
       return result;
     }
 

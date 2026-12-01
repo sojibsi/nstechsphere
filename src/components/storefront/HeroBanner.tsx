@@ -17,7 +17,7 @@ export function HeroBanner() {
             className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-luminosity scale-105 transition-transform duration-1000"
             style={{
               backgroundImage:
-                'url(https://images.unsplash.com/photo-1550009158-9ebf69173e03?q=80&w=1600&auto=format&fit=crop)',
+                'url(https://images.unsplash.com/photo-1550009158-9ebf69173e03?q=70&w=1200&auto=format&fit=crop)',
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-transparent" />

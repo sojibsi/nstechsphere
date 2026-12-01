@@ -4,6 +4,7 @@ import { Tag } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const preferredRegion = 'sin1';
 
 export default async function DealsPage() {
   await db.sync(['products']);

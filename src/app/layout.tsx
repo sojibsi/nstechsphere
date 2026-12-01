@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Inter, Hind_Siliguri } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/lib/context/app-context';
 import { ToastContainer } from '@/components/layout/ToastContainer';
@@ -6,6 +7,22 @@ import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { OrganizationJsonLd, WebSiteJsonLd } from '@/components/seo/JsonLd';
 import { MetaPixelTracker } from '@/components/analytics/MetaPixelTracker';
 import { db } from '@/lib/store/local-db';
+
+export const preferredRegion = 'sin1';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+const hindSiliguri = Hind_Siliguri({
+  subsets: ['bengali', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-bengali',
+});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nstechsphere.store';
 
@@ -95,18 +112,13 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await db.sync(['settings']);
+  await db.sync(['settings', 'categories']);
   const settings = db.getSettings();
+  const categories = db.getCategories();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-          rel="stylesheet"
-        />
         <OrganizationJsonLd settings={settings} url={siteUrl} />
         <WebSiteJsonLd url={siteUrl} name={settings.general.brand_name} />
         {/* Anti-FOUC script: Guarantees default theme is ALWAYS Light for first-time visitors */}
@@ -155,9 +167,9 @@ export default async function RootLayout({
             alt=""
           />
         </noscript>
-        <AppProvider>
+        <AppProvider initialSettings={settings}>
           <MetaPixelTracker />
-          <StorefrontShell>{children}</StorefrontShell>
+          <StorefrontShell initialCategories={categories}>{children}</StorefrontShell>
           <ToastContainer />
         </AppProvider>
       </body>

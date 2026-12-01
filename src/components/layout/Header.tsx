@@ -29,7 +29,7 @@ interface MenuItem {
   url: string;
 }
 
-export function Header() {
+export function Header({ initialCategories }: { initialCategories?: Category[] }) {
   const {
     theme,
     toggleTheme,
@@ -64,7 +64,7 @@ export function Header() {
   const mobileInputRef = useRef<HTMLInputElement>(null);
 
   // Categories for Hover Mega Dropdown
-  const [categoriesList, setCategoriesList] = useState<Category[]>([]);
+  const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories || []);
   const [isCategoriesHovered, setIsCategoriesHovered] = useState(false);
   const categoriesTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -78,8 +78,20 @@ export function Header() {
     { title: 'Contact Us', title_bn: 'যোগাযোগ', url: '/contact' },
   ];
 
-  // Load initial suggested products and categories
+  // Lazy-load categories only if not already SSR-hydrated
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) return;
+    fetch('/api/categories')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setCategoriesList(data);
+      })
+      .catch(() => {});
+  }, [initialCategories]);
+
+  // Lazy-load suggested products ONLY when user opens or focuses search
+  useEffect(() => {
+    if (!isSearchFocused || suggestedProducts.length > 0) return;
     fetch('/api/products')
       .then((res) => (res.ok ? res.json() : []))
       .then((data: Product[]) => {
@@ -89,14 +101,7 @@ export function Header() {
         }
       })
       .catch(() => {});
-
-    fetch('/api/categories')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        if (Array.isArray(data)) setCategoriesList(data);
-      })
-      .catch(() => {});
-  }, []);
+  }, [isSearchFocused, suggestedProducts.length]);
 
   const handleCategoriesMouseEnter = () => {
     if (categoriesTimeoutRef.current) clearTimeout(categoriesTimeoutRef.current);

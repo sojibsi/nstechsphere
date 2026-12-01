@@ -13,9 +13,9 @@ const NO_STORE_HEADERS = {
 
 export async function GET(request: Request) {
   try {
-    await db.sync(['brands']);
     const { searchParams } = new URL(request.url);
     const all = searchParams.get('all') === 'true';
+    await db.sync(['brands'], { force: all });
     const brands = all ? db.getAllBrandsAdmin() : db.getBrands();
     return NextResponse.json(brands, { headers: NO_STORE_HEADERS });
   } catch (error) {

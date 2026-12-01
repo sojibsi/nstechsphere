@@ -36,7 +36,7 @@ const CreateOrderSchema = z.object({
 
 export async function GET(request: Request) {
   try {
-    await db.sync(['orders']);
+    await db.sync(['orders'], { force: true });
     const { searchParams } = new URL(request.url);
     const orderNumber = searchParams.get('number')?.trim();
     const phone = searchParams.get('phone')?.trim();
