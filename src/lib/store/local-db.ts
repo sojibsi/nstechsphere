@@ -100,6 +100,8 @@ import {
   WebsiteSettings,
   MenuItem,
   Review,
+  ReviewReactionType,
+  ReviewReply,
   StaticPage,
   ActivityLog,
   OrderStatus,
@@ -1855,6 +1857,26 @@ class LocalDatabase {
     return email.trim().toLowerCase() === adminEmail.trim().toLowerCase() && pass === adminPass;
   }
 
+  verifyAdminToken(token: string | null | undefined): boolean {
+    if (!token) return false;
+    try {
+      const decoded = Buffer.from(token, 'base64').toString('utf8');
+      const sepIdx = decoded.lastIndexOf(':');
+      if (sepIdx <= 0) return false;
+      const email = decoded.slice(0, sepIdx).trim().toLowerCase();
+      const ts = Number(decoded.slice(sepIdx + 1));
+      if (!email || !Number.isFinite(ts) || ts <= 0) return false;
+      const adminEmail = (
+        this.settings.security?.admin_email || 'admin@nstechsphere.store'
+      )
+        .trim()
+        .toLowerCase();
+      return email === adminEmail;
+    } catch {
+      return false;
+    }
+  }
+
   updateAdminSecurity(email: string, newPass?: string): boolean {
     if (!this.settings.security) {
       this.settings.security = {
@@ -1889,9 +1911,82 @@ class LocalDatabase {
       comment,
       is_approved: true,
       created_at: new Date().toISOString(),
+      reactions: { like: 0, love: 0, helpful: 0, admin_reactions: [] },
+      replies: [],
     };
     this.reviews.unshift(newReview);
     return newReview;
+  }
+
+  toggleReviewReaction(
+    reviewId: string,
+    reactionType: ReviewReactionType,
+    delta: 1 | -1,
+    isAdmin: boolean
+  ): Review | null {
+    const review = this.reviews.find((r) => r.id === reviewId);
+    if (!review) return null;
+
+    if (!review.reactions) {
+      review.reactions = { like: 0, love: 0, helpful: 0, admin_reactions: [] };
+    }
+    if (!Array.isArray(review.reactions.admin_reactions)) {
+      review.reactions.admin_reactions = [];
+    }
+
+    if (isAdmin) {
+      const alreadyReacted = review.reactions.admin_reactions.includes(reactionType);
+      if (alreadyReacted) {
+        review.reactions.admin_reactions = review.reactions.admin_reactions.filter(
+          (r) => r !== reactionType
+        );
+        review.reactions[reactionType] = Math.max(0, (review.reactions[reactionType] || 0) - 1);
+      } else {
+        review.reactions.admin_reactions.push(reactionType);
+        review.reactions[reactionType] = (review.reactions[reactionType] || 0) + 1;
+      }
+    } else {
+      review.reactions[reactionType] = Math.max(
+        0,
+        (review.reactions[reactionType] || 0) + delta
+      );
+    }
+
+    return review;
+  }
+
+  addReviewReply(
+    reviewId: string,
+    authorName: string,
+    comment: string,
+    isAdmin: boolean
+  ): Review | null {
+    const review = this.reviews.find((r) => r.id === reviewId);
+    if (!review) return null;
+
+    if (!Array.isArray(review.replies)) {
+      review.replies = [];
+    }
+
+    const brandName = this.settings.general?.brand_name || 'NS TechSphere';
+    const newReply: ReviewReply = {
+      id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      author_name: isAdmin ? brandName : authorName.trim(),
+      is_admin: isAdmin,
+      comment: comment.trim(),
+      created_at: new Date().toISOString(),
+    };
+
+    review.replies.push(newReply);
+    return review;
+  }
+
+  deleteReviewReply(reviewId: string, replyId: string): Review | null {
+    const review = this.reviews.find((r) => r.id === reviewId);
+    if (!review) return null;
+    if (!Array.isArray(review.replies)) return review;
+    review.replies = review.replies.filter((rep) => rep.id !== replyId);
+    return review;
   }
 
   toggleReviewApproval(reviewId: string): boolean {

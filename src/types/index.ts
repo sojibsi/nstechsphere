@@ -223,6 +223,23 @@ export interface Coupon {
   expires_at?: string;
 }
 
+export type ReviewReactionType = 'like' | 'love' | 'helpful';
+
+export interface ReviewReply {
+  id: string;
+  author_name: string;
+  is_admin: boolean;
+  comment: string;
+  created_at: string;
+}
+
+export interface ReviewReactions {
+  like: number;
+  love: number;
+  helpful: number;
+  admin_reactions?: ReviewReactionType[];
+}
+
 export interface Review {
   id: string;
   product_id: string;
@@ -232,6 +249,8 @@ export interface Review {
   comment: string;
   is_approved: boolean;
   created_at: string;
+  reactions?: ReviewReactions;
+  replies?: ReviewReply[];
 }
 
 export interface UserProfile {

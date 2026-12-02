@@ -22,6 +22,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { FormattedProductDescription } from '@/components/storefront/FormattedProductDescription';
+import { ProductReviewsSection } from '@/components/storefront/ProductReviewsSection';
 import { getYouTubeEmbedUrl } from '@/lib/utils/media';
 
 interface Props {
@@ -50,12 +51,8 @@ export function ProductDetailsClient({
   const [quantity, setQuantity] = useState<number>(1);
   const [showStickyBar, setShowStickyBar] = useState(false);
 
-  // Review submission state
+  // Reviews state
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
-  const [reviewerName, setReviewerName] = useState('');
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   const isWishlisted = wishlist.includes(product.id);
   const displayName = language === 'bn' ? product.name_bn || product.name : product.name;
@@ -101,46 +98,6 @@ export function ProductDetailsClient({
         isBn ? 'প্রোডাক্টের লিংক কপি করা হয়েছে!' : 'Product link copied to clipboard!',
         'info'
       );
-    }
-  };
-
-  const handleReviewSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reviewerName.trim() || !comment.trim()) {
-      showToast(
-        isBn ? 'অনুগ্রহ করে আপনার নাম ও মতামত লিখুন' : 'Please provide your name and review comment',
-        'error'
-      );
-      return;
-    }
-
-    setIsSubmittingReview(true);
-    try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId: product.id,
-          customerName: reviewerName.trim(),
-          rating,
-          comment: comment.trim(),
-        }),
-      });
-
-      if (res.ok) {
-        const newReview = await res.json();
-        setReviews([newReview, ...reviews]);
-        setReviewerName('');
-        setComment('');
-        showToast(
-          language === 'bn' ? 'আপনার মতামত সফলভাবে জমা হয়েছে' : 'Review submitted successfully!',
-          'success'
-        );
-      }
-    } catch {
-      showToast(isBn ? 'মতামত জমা দেওয়া যায়নি' : 'Failed to submit review', 'error');
-    } finally {
-      setIsSubmittingReview(false);
     }
   };
 
@@ -498,112 +455,12 @@ export function ProductDetailsClient({
           )}
         </div>
 
-        {/* Customer Reviews & Submit Form */}
-        <div className="space-y-6">
-          <h2 className="text-xl font-bold text-foreground">{t.reviews}</h2>
-
-          {/* Submit Review Box */}
-          <form
-            onSubmit={handleReviewSubmit}
-            className="p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 space-y-4 shadow-subtle"
-          >
-            <h3 className="text-xs font-bold uppercase tracking-wider">
-              {isBn ? 'মতামত লিখুন' : 'Leave a Review'}
-            </h3>
-            <div>
-              <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-                {isBn ? 'আপনার পূর্ণ নাম' : 'Your Full Name'}
-              </label>
-              <input
-                type="text"
-                value={reviewerName}
-                onChange={(e) => setReviewerName(e.target.value)}
-                placeholder={isBn ? 'যেমন: তানভীর আহমেদ' : 'e.g. Tanvir Ahmed'}
-                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-                {isBn ? 'রেটিং' : 'Rating'}
-              </label>
-              <select
-                value={rating}
-                onChange={(e) => setRating(Number(e.target.value))}
-                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
-              >
-                <option value="5">
-                  {isBn ? '★★★★★ (৫/৫ অসাধারণ)' : '★★★★★ (5/5 Exceptional)'}
-                </option>
-                <option value="4">
-                  {isBn ? '★★★★☆ (৪/৫ খুব ভালো)' : '★★★★☆ (4/5 Very Good)'}
-                </option>
-                <option value="3">
-                  {isBn ? '★★★☆☆ (৩/৫ মোটামুটি)' : '★★★☆☆ (3/5 Average)'}
-                </option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-                {isBn ? 'আপনার মতামত' : 'Review Comment'}
-              </label>
-              <textarea
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                rows={3}
-                placeholder={
-                  isBn
-                    ? 'এই পণ্যটি ব্যবহারের অভিজ্ঞতা শেয়ার করুন...'
-                    : 'Share your experience with this gadget...'
-                }
-                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-none"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmittingReview}
-              className="w-full py-2.5 px-4 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth disabled:opacity-50"
-            >
-              {isSubmittingReview
-                ? isBn
-                  ? 'জমা হচ্ছে...'
-                  : 'Submitting...'
-                : t.submitReview}
-            </button>
-          </form>
-
-          {/* Existing Reviews List */}
-          <div className="space-y-3">
-            {reviews.length === 0 ? (
-              <p className="text-xs text-neutral-400">
-                {isBn
-                  ? 'এই পণ্যটিতে প্রথম রিভিউ দিন!'
-                  : 'Be the first to review this product!'}
-              </p>
-            ) : (
-              reviews.map((r) => (
-                <div
-                  key={r.id}
-                  className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span>{r.customer_name}</span>
-                    <div className="flex text-neutral-900 dark:text-neutral-100">
-                      {[...Array(r.rating)].map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-current" />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-xs text-neutral-500 leading-normal">{r.comment}</p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+        {/* Customer Reviews with Reactions & Replies */}
+        <ProductReviewsSection
+          productId={product.id}
+          reviews={reviews}
+          setReviews={setReviews}
+        />
       </div>
 
       {/* Related Products */}

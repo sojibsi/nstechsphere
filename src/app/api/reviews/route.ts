@@ -3,7 +3,6 @@ import { db } from '@/lib/store/local-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
-export const preferredRegion = 'sin1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
@@ -13,10 +12,10 @@ const NO_STORE_HEADERS = {
 
 export async function GET(request: Request) {
   try {
-    await db.sync(['reviews']);
     const { searchParams } = new URL(request.url);
     const productId = searchParams.get('productId');
     const all = searchParams.get('all') === 'true';
+    await db.sync(['reviews'], { force: all });
 
     if (all) {
       return NextResponse.json(db.getAllReviewsAdmin(), { headers: NO_STORE_HEADERS });

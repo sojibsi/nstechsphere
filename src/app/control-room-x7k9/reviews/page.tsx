@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Review } from '@/types';
+import { Product, Review, ReviewReactionType } from '@/types';
 import {
   Star,
   Search,
@@ -11,18 +11,70 @@ import {
   Eye,
   EyeOff,
   X,
-  CheckCircle2,
-  AlertCircle,
-  Filter,
+  ThumbsUp,
+  Heart,
+  Flame,
+  MessageSquare,
+  Send,
+  BadgeCheck,
 } from 'lucide-react';
+
+const REACTION_ITEMS: {
+  type: ReviewReactionType;
+  label: string;
+  activeClass: string;
+}[] = [
+  {
+    type: 'like',
+    label: 'Like',
+    activeClass:
+      'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-800',
+  },
+  {
+    type: 'love',
+    label: 'Love',
+    activeClass:
+      'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-300 dark:border-rose-800',
+  },
+  {
+    type: 'helpful',
+    label: 'Helpful',
+    activeClass:
+      'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-800',
+  },
+];
+
+const QUICK_REPLIES = [
+  'ধন্যবাদ আপনার মূল্যবান রিভিউয়ের জন্য! NS TechSphere-এর সাথে থাকার জন্য কৃতজ্ঞতা।',
+  'Thank you so much for your valuable feedback! We are glad you loved the product.',
+  'আপনার মতামতের জন্য ধন্যবাদ! যেকোনো সাপোর্টের জন্য আমাদের হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।',
+];
+
+function getAdminToken(): string {
+  try {
+    const stored = localStorage.getItem('ns_admin_auth');
+    if (!stored) return '';
+    const parsed = JSON.parse(stored);
+    return parsed?.token || '';
+  } catch {
+    return '';
+  }
+}
 
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'approved' | 'hidden'>('all');
   const [ratingFilter, setRatingFilter] = useState<number | 'all'>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+
+  // Admin Reply & Reaction UI State
+  const [openReplyReviewId, setOpenReplyReviewId] = useState<string | null>(null);
+  const [adminReplyText, setAdminReplyText] = useState('');
+  const [isSendingReply, setIsSendingReply] = useState(false);
+  const [reactingKey, setReactingKey] = useState<string | null>(null);
 
   // Edit / Add Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,12 +93,24 @@ export default function AdminReviewsPage() {
 
   useEffect(() => {
     loadReviews();
+    fetch(`/api/products?all=true&_t=${Date.now()}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setProducts(Array.isArray(data) ? data : []))
+      .catch(() => {});
   }, []);
+
+  const productNameById = React.useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const p of products) {
+      map[p.id] = p.name;
+    }
+    return map;
+  }, [products]);
 
   const openAddModal = () => {
     setEditingReview(null);
     setCustomerName('');
-    setProductId('prod-iphone-16-pro-max');
+    setProductId(products[0]?.id || 'prod-iphone-16-pro-max');
     setRating(5);
     setComment('');
     setIsApproved(true);
@@ -113,6 +177,80 @@ export default function AdminReviewsPage() {
     loadReviews();
   };
 
+  const handleAdminReact = async (reviewId: string, type: ReviewReactionType) => {
+    const key = `${reviewId}:${type}`;
+    if (reactingKey === key) return;
+    setReactingKey(key);
+    try {
+      const res = await fetch(`/api/reviews/${reviewId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': getAdminToken(),
+        },
+        body: JSON.stringify({
+          action: 'react',
+          type,
+          asAdmin: true,
+        }),
+      });
+      if (res.ok) {
+        const updated: Review = await res.json();
+        setReviews((prev) => prev.map((r) => (r.id === reviewId ? updated : r)));
+      }
+    } finally {
+      setReactingKey(null);
+    }
+  };
+
+  const handleAdminReplySubmit = async (e: React.FormEvent, reviewId: string) => {
+    e.preventDefault();
+    if (!adminReplyText.trim() || isSendingReply) return;
+
+    setIsSendingReply(true);
+    try {
+      const res = await fetch(`/api/reviews/${reviewId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': getAdminToken(),
+        },
+        body: JSON.stringify({
+          action: 'reply',
+          comment: adminReplyText.trim(),
+          asAdmin: true,
+        }),
+      });
+      if (res.ok) {
+        const updated: Review = await res.json();
+        setReviews((prev) => prev.map((r) => (r.id === reviewId ? updated : r)));
+        setAdminReplyText('');
+        setOpenReplyReviewId(null);
+      }
+    } finally {
+      setIsSendingReply(false);
+    }
+  };
+
+  const handleDeleteReply = async (reviewId: string, replyId: string) => {
+    if (!confirm('Delete this reply permanently?')) return;
+    const res = await fetch(`/api/reviews/${reviewId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-token': getAdminToken(),
+      },
+      body: JSON.stringify({
+        action: 'delete_reply',
+        replyId,
+      }),
+    });
+    if (res.ok) {
+      const updated: Review = await res.json();
+      setReviews((prev) => prev.map((r) => (r.id === reviewId ? updated : r)));
+    }
+  };
+
   const handleToggleSelect = (id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -173,11 +311,19 @@ export default function AdminReviewsPage() {
     }
   };
 
+  const renderReactionIcon = (type: ReviewReactionType, filled: boolean) => {
+    if (type === 'like') return <ThumbsUp className={`w-3.5 h-3.5 ${filled ? 'fill-current' : ''}`} />;
+    if (type === 'love') return <Heart className={`w-3.5 h-3.5 ${filled ? 'fill-current' : ''}`} />;
+    return <Flame className={`w-3.5 h-3.5 ${filled ? 'fill-current' : ''}`} />;
+  };
+
   const filtered = reviews.filter((rev) => {
+    const prodName = productNameById[rev.product_id] || '';
     const matchesSearch =
       rev.customer_name.toLowerCase().includes(search.toLowerCase()) ||
       rev.comment.toLowerCase().includes(search.toLowerCase()) ||
-      rev.product_id.toLowerCase().includes(search.toLowerCase());
+      rev.product_id.toLowerCase().includes(search.toLowerCase()) ||
+      prodName.toLowerCase().includes(search.toLowerCase());
 
     const isRevApproved = rev.is_approved !== false;
     const matchesStatus =
@@ -185,8 +331,7 @@ export default function AdminReviewsPage() {
       (statusFilter === 'approved' && isRevApproved) ||
       (statusFilter === 'hidden' && !isRevApproved);
 
-    const matchesRating =
-      ratingFilter === 'all' || rev.rating === ratingFilter;
+    const matchesRating = ratingFilter === 'all' || rev.rating === ratingFilter;
 
     return matchesSearch && matchesStatus && matchesRating;
   });
@@ -201,7 +346,7 @@ export default function AdminReviewsPage() {
             Customer Reviews Moderation
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Review customer feedback, edit testimonials, hide/unhide, and moderate ratings.
+            React and reply officially as <strong className="text-foreground">NS TechSphere</strong>, moderate customer replies, and manage ratings.
           </p>
         </div>
 
@@ -217,7 +362,6 @@ export default function AdminReviewsPage() {
       {/* Search & Filters */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          {/* Search Box */}
           <div className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 w-full sm:w-72">
             <Search className="w-4 h-4 text-neutral-400 ml-2 shrink-0" />
             <input
@@ -229,21 +373,25 @@ export default function AdminReviewsPage() {
             />
           </div>
 
-          {/* Status Filter */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
             className="text-xs bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl px-3 py-2 text-foreground outline-none cursor-pointer"
           >
             <option value="all">All Statuses ({reviews.length})</option>
-            <option value="approved">Approved / Live ({reviews.filter((r) => r.is_approved !== false).length})</option>
-            <option value="hidden">Hidden / Draft ({reviews.filter((r) => r.is_approved === false).length})</option>
+            <option value="approved">
+              Approved / Live ({reviews.filter((r) => r.is_approved !== false).length})
+            </option>
+            <option value="hidden">
+              Hidden / Draft ({reviews.filter((r) => r.is_approved === false).length})
+            </option>
           </select>
 
-          {/* Rating Filter */}
           <select
             value={ratingFilter}
-            onChange={(e) => setRatingFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+            onChange={(e) =>
+              setRatingFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
+            }
             className="text-xs bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl px-3 py-2 text-foreground outline-none cursor-pointer"
           >
             <option value="all">All Ratings</option>
@@ -255,7 +403,6 @@ export default function AdminReviewsPage() {
           </select>
         </div>
 
-        {/* Master Select All and Clear */}
         <div className="flex items-center gap-3 shrink-0">
           <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer select-none">
             <input
@@ -331,7 +478,7 @@ export default function AdminReviewsPage() {
       )}
 
       {/* Review Cards List */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {filtered.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-neutral-400 text-xs">
             No customer reviews found matching your search or filters.
@@ -340,18 +487,24 @@ export default function AdminReviewsPage() {
           filtered.map((rev) => {
             const isSelected = selectedIds.includes(rev.id);
             const isApproved = rev.is_approved !== false;
+            const reactions = rev.reactions || { like: 0, love: 0, helpful: 0, admin_reactions: [] };
+            const adminReactions = reactions.admin_reactions || [];
+            const replies = rev.replies || [];
+            const isReplying = openReplyReviewId === rev.id;
+            const prodTitle = productNameById[rev.product_id];
 
             return (
               <div
                 key={rev.id}
-                className={`p-5 rounded-2xl border transition-all space-y-3 relative ${
+                className={`p-5 rounded-2xl border transition-all space-y-3.5 relative ${
                   isSelected
                     ? 'border-black dark:border-white bg-neutral-50 dark:bg-neutral-900/80 shadow-md'
                     : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950'
                 }`}
               >
+                {/* Header */}
                 <div className="flex items-start justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -359,8 +512,8 @@ export default function AdminReviewsPage() {
                       aria-label={`Select review by ${rev.customer_name}`}
                       className="w-4 h-4 rounded border-neutral-300 dark:border-neutral-700 text-black dark:text-white cursor-pointer accent-black dark:accent-white shrink-0"
                     />
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-foreground">{rev.customer_name}</span>
                         <span className="text-neutral-400">•</span>
                         <span className="text-neutral-400">
@@ -371,20 +524,33 @@ export default function AdminReviewsPage() {
                           })}
                         </span>
                       </div>
-                      <span className="font-mono text-[10px] text-neutral-400 block mt-0.5">
-                        Product: {rev.product_id}
+                      <span className="text-[11px] text-neutral-500 block mt-0.5 truncate">
+                        {prodTitle ? (
+                          <>
+                            <span className="font-semibold text-foreground/80">{prodTitle}</span>{' '}
+                            <span className="font-mono text-[10px] text-neutral-400">
+                              ({rev.product_id})
+                            </span>
+                          </>
+                        ) : (
+                          <span className="font-mono text-[10px] text-neutral-400">
+                            Product: {rev.product_id}
+                          </span>
+                        )}
                       </span>
                     </div>
                   </div>
 
                   {/* Rating Stars & Status Badge */}
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 shrink-0">
                     <div className="flex text-amber-500">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
                           className={`w-3.5 h-3.5 ${
-                            i < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-neutral-300 dark:text-neutral-700'
+                            i < rev.rating
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-neutral-300 dark:text-neutral-700'
                           }`}
                         />
                       ))}
@@ -399,23 +565,78 @@ export default function AdminReviewsPage() {
                       }`}
                       title={isApproved ? 'Click to Hide (Unapprove)' : 'Click to Unhide (Approve)'}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${isApproved ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isApproved ? 'bg-emerald-500' : 'bg-neutral-400'
+                        }`}
+                      />
                       <span>{isApproved ? 'Approved' : 'Hidden'}</span>
                     </button>
                   </div>
                 </div>
 
-                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed pl-7">
+                {/* Review Comment */}
+                <p className="text-xs sm:text-[13px] text-neutral-700 dark:text-neutral-300 leading-relaxed pl-7 font-bengali">
                   {rev.comment}
                 </p>
 
-                {/* Footer with Actions */}
-                <div className="flex items-center justify-between pt-2 border-t border-neutral-100 dark:border-neutral-900 text-[11px] pl-7">
-                  <span className="text-neutral-400 font-mono text-[10px]">
-                    ID: {rev.id}
-                  </span>
+                {/* Official NS TechSphere Reactions + Reply Trigger Bar */}
+                <div className="pl-7 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-900">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mr-1">
+                      React as NS TechSphere:
+                    </span>
+                    {REACTION_ITEMS.map((item) => {
+                      const isAdminActive = adminReactions.includes(item.type);
+                      const count = reactions[item.type] || 0;
+                      const busy = reactingKey === `${rev.id}:${item.type}`;
+
+                      return (
+                        <button
+                          key={item.type}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleAdminReact(rev.id, item.type)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-60 ${
+                            isAdminActive
+                              ? item.activeClass
+                              : 'border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
+                          }`}
+                          title={
+                            isAdminActive
+                              ? `Remove NS TechSphere ${item.label} reaction`
+                              : `React with ${item.label} as NS TechSphere`
+                          }
+                        >
+                          {renderReactionIcon(item.type, isAdminActive)}
+                          <span>{item.label}</span>
+                          {count > 0 && <span className="font-bold tabular-nums">{count}</span>}
+                          {isAdminActive && <BadgeCheck className="w-3 h-3 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenReplyReviewId(isReplying ? null : rev.id);
+                        setAdminReplyText('');
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-all border ${
+                        isReplying
+                          ? 'bg-black text-white dark:bg-white dark:text-black border-transparent'
+                          : 'border-neutral-300 dark:border-neutral-700 text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
+                      }`}
+                    >
+                      <MessageSquare className="w-3 h-3" />
+                      <span>Reply as NS TechSphere</span>
+                      {replies.length > 0 && (
+                        <span className="opacity-75">({replies.length})</span>
+                      )}
+                    </button>
+
                     <button
                       onClick={() => handleToggleApproval(rev)}
                       className={`p-1.5 rounded-lg transition-colors ${
@@ -445,6 +666,124 @@ export default function AdminReviewsPage() {
                     </button>
                   </div>
                 </div>
+
+                {/* Admin Official Reply Box */}
+                {isReplying && (
+                  <form
+                    onSubmit={(e) => handleAdminReplySubmit(e, rev.id)}
+                    className="ml-7 p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 space-y-3 animate-in fade-in slide-in-from-top-1 duration-150"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                        <img
+                          src="/images/ns-logo.jpg"
+                          alt="NS TechSphere"
+                          className="w-5 h-5 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-700"
+                        />
+                        <span>Replying officially as NS TechSphere</span>
+                        <BadgeCheck className="w-3.5 h-3.5 text-blue-500" />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setOpenReplyReviewId(null)}
+                        className="text-neutral-400 hover:text-foreground"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Quick Reply Chips */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_REPLIES.map((tpl, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setAdminReplyText(tpl)}
+                          className="px-2.5 py-1 rounded-full bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-[10px] text-neutral-600 dark:text-neutral-300 hover:border-black dark:hover:border-white transition-colors truncate max-w-[260px]"
+                        >
+                          {tpl}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <textarea
+                        value={adminReplyText}
+                        onChange={(e) => setAdminReplyText(e.target.value)}
+                        rows={2}
+                        placeholder="Write official response as NS TechSphere..."
+                        className="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-none focus:border-black dark:focus:border-white font-bengali"
+                        required
+                      />
+                      <button
+                        type="submit"
+                        disabled={isSendingReply || !adminReplyText.trim()}
+                        className="px-4 py-2.5 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-50 shrink-0 self-end sm:self-stretch"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>{isSendingReply ? 'Sending...' : 'Send Reply'}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Existing Replies Thread */}
+                {replies.length > 0 && (
+                  <div className="ml-7 pl-4 border-l-2 border-neutral-200 dark:border-neutral-800 space-y-2">
+                    {replies.map((rep) => (
+                      <div
+                        key={rep.id}
+                        className={`p-3 rounded-xl border text-xs flex items-start justify-between gap-3 ${
+                          rep.is_admin
+                            ? 'bg-neutral-50 dark:bg-neutral-900/70 border-neutral-300 dark:border-neutral-700'
+                            : 'bg-neutral-50/40 dark:bg-neutral-900/30 border-neutral-200/70 dark:border-neutral-800/70'
+                        }`}
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {rep.is_admin ? (
+                              <img
+                                src="/images/ns-logo.jpg"
+                                alt={rep.author_name}
+                                className="w-4 h-4 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-700 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-4 h-4 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[9px] font-bold text-foreground shrink-0 uppercase">
+                                {rep.author_name?.trim().charAt(0) || 'U'}
+                              </div>
+                            )}
+                            <span className="font-bold text-foreground">{rep.author_name}</span>
+                            {rep.is_admin && (
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[9px] font-extrabold uppercase tracking-wider">
+                                <BadgeCheck className="w-2.5 h-2.5" />
+                                <span>Official</span>
+                              </span>
+                            )}
+                            <span className="text-[10px] text-neutral-400">
+                              {new Date(rep.created_at).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                          <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed font-bengali pl-6">
+                            {rep.comment}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteReply(rev.id, rep.id)}
+                          className="p-1 text-neutral-400 hover:text-red-500 rounded-lg transition-colors shrink-0"
+                          title="Delete Reply"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })
@@ -483,16 +822,34 @@ export default function AdminReviewsPage() {
 
               <div>
                 <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                  Target Product ID *
+                  Target Product *
                 </label>
-                <input
-                  type="text"
-                  value={productId}
-                  onChange={(e) => setProductId(e.target.value)}
-                  placeholder="e.g. prod-iphone-16-pro-max"
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
-                  required
-                />
+                {products.length > 0 ? (
+                  <select
+                    value={productId}
+                    onChange={(e) => setProductId(e.target.value)}
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
+                    required
+                  >
+                    {!products.some((p) => p.id === productId) && productId && (
+                      <option value={productId}>{productId}</option>
+                    )}
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.id})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={productId}
+                    onChange={(e) => setProductId(e.target.value)}
+                    placeholder="e.g. prod-iphone-16-pro-max"
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
+                    required
+                  />
+                )}
               </div>
 
               <div>
@@ -516,9 +873,7 @@ export default function AdminReviewsPage() {
                       />
                     </button>
                   ))}
-                  <span className="text-xs font-bold text-foreground ml-2">
-                    {rating} / 5
-                  </span>
+                  <span className="text-xs font-bold text-foreground ml-2">{rating} / 5</span>
                 </div>
               </div>
 
