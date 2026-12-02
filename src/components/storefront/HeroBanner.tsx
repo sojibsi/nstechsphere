@@ -3,12 +3,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/lib/context/app-context';
-import { ArrowRight, ShieldCheck, Truck, Zap, ChevronLeft, ChevronRight, Award } from 'lucide-react';
+import { ArrowRight, Truck, Zap, ChevronLeft, ChevronRight, Award } from 'lucide-react';
 
 interface HeroSlide {
   id: string;
-  badgeEn: string;
-  badgeBn: string;
   titleEn: string;
   titleHighlightEn: string;
   titleBn: string;
@@ -32,8 +30,6 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'flagship-tech',
-    badgeEn: 'Official Tech Store • Bangladesh',
-    badgeBn: 'অফিশিয়াল টেক স্টোর • বাংলাদেশ',
     titleEn: 'Explore the World of',
     titleHighlightEn: 'Smart Technology',
     titleBn: 'আবিষ্কার করুন আধুনিক',
@@ -58,8 +54,6 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'mega-deals',
-    badgeEn: 'Limited Time Mega Deals',
-    badgeBn: 'সীমিত সময়ের মেগা ডিসকাউন্ট',
     titleEn: 'Upgrade Daily Life with',
     titleHighlightEn: 'Best Tech Deals',
     titleBn: 'সেরা দামে আধুনিক',
@@ -84,8 +78,6 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'express-cod',
-    badgeEn: 'Zero-Risk Shopping Experience',
-    badgeBn: 'নিশ্চিন্ত অনলাইন শপিং অভিজ্ঞতা',
     titleEn: 'Pay Only When You',
     titleHighlightEn: 'Receive Your Order',
     titleBn: 'পণ্য হাতে পেয়ে',
@@ -156,11 +148,6 @@ export function HeroBanner() {
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8 px-6 sm:px-10 lg:px-12 xl:px-14 pt-14 sm:pt-16 pb-7 sm:pb-10 lg:pb-12 min-h-[380px] sm:min-h-[430px] lg:min-h-[470px]">
             {/* Left Copy Column */}
             <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-bold tracking-wide text-teal-50">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#ffb499] shrink-0" />
-                <span>{isBn ? slide.badgeBn : slide.badgeEn}</span>
-              </div>
-
               <h1 className="text-2xl sm:text-4xl lg:text-5xl xl:text-[54px] font-black tracking-tight leading-[1.12] text-white">
                 {isBn ? slide.titleBn : slide.titleEn}{' '}
                 <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-[#99f6e4] via-white to-[#ffb499]">
