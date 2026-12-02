@@ -2,13 +2,15 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useApp } from '@/lib/context/app-context';
-import { Product, Category } from '@/types';
+import { Product, Category, Brand } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import {
   Search,
+  Mic,
+  MicOff,
   ShoppingBag,
   User,
   Sun,
@@ -20,16 +22,33 @@ import {
   X,
   ArrowRight,
   LayoutGrid,
-  ChevronDown,
+  ChevronUp,
+  Gift,
+  Layers,
+  Tag,
+  Truck,
+  Phone,
+  Info,
+  ShieldCheck,
+  RotateCcw,
 } from 'lucide-react';
 
-interface MenuItem {
-  title: string;
-  title_bn: string;
-  url: string;
-}
+type ActiveDockMenu =
+  | null
+  | 'categories'
+  | 'brands'
+  | 'collections'
+  | 'discovery'
+  | 'profile'
+  | 'mobile-menu';
 
-export function Header({ initialCategories }: { initialCategories?: Category[] }) {
+export function Header({
+  initialCategories,
+  initialBrands,
+}: {
+  initialCategories?: Category[];
+  initialBrands?: Brand[];
+}) {
   const {
     theme,
     toggleTheme,
@@ -40,16 +59,20 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
     wishlist,
     setIsCartDrawerOpen,
     settings,
+    showToast,
   } = useApp();
 
+  const isBn = language === 'bn';
   const pathname = usePathname();
   const router = useRouter();
+  const isHomePage = pathname === '/';
 
-  // Profile and Mobile Menu states
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const brandName = settings?.general?.brand_name || 'NS TechSphere';
+  const logoUrl = settings?.general?.logo_url || '/images/ns-logo.jpg';
+
+  // Active floating dock upward menu state
+  const [activeMenu, setActiveMenu] = useState<ActiveDockMenu>(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  const profileRef = useRef<HTMLDivElement>(null);
 
   // Search States
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,28 +80,16 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
   const [searchResults, setSearchResults] = useState<Product[]>([]);
   const [suggestedProducts, setSuggestedProducts] = useState<Product[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [isListening, setIsListening] = useState(false);
 
-  const desktopSearchRef = useRef<HTMLDivElement>(null);
-  const mobileSearchRef = useRef<HTMLDivElement>(null);
-  const desktopInputRef = useRef<HTMLInputElement>(null);
-  const mobileInputRef = useRef<HTMLInputElement>(null);
+  const searchWrapperRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const dockWrapperRef = useRef<HTMLDivElement>(null);
 
-  // Categories for Hover Mega Dropdown
+  // Categories & Brands (SSR hydrated with safe client fallback)
   const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories || []);
-  const [isCategoriesHovered, setIsCategoriesHovered] = useState(false);
-  const categoriesTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [brandsList, setBrandsList] = useState<Brand[]>(initialBrands || []);
 
-  const mainMenus: MenuItem[] = [
-    { title: 'Home', title_bn: 'হোম', url: '/' },
-    { title: 'Shop', title_bn: 'শপ', url: '/products' },
-    { title: 'Categories', title_bn: 'ক্যাটাগরি', url: '/category' },
-    { title: 'New Arrivals', title_bn: 'নতুন গ্যাজেট', url: '/new-arrivals' },
-    { title: 'Best Sellers', title_bn: 'সেরা পণ্য', url: '/best-sellers' },
-    { title: 'Deals & Offers', title_bn: 'অফার', url: '/deals' },
-    { title: 'Contact Us', title_bn: 'যোগাযোগ', url: '/contact' },
-  ];
-
-  // Lazy-load categories only if not already SSR-hydrated
   useEffect(() => {
     if (initialCategories && initialCategories.length > 0) return;
     fetch('/api/categories')
@@ -89,7 +100,17 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
       .catch(() => {});
   }, [initialCategories]);
 
-  // Lazy-load suggested products ONLY when user opens or focuses search
+  useEffect(() => {
+    if (initialBrands && initialBrands.length > 0) return;
+    fetch('/api/brands')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setBrandsList(data);
+      })
+      .catch(() => {});
+  }, [initialBrands]);
+
+  // Lazy-load suggested products ONLY when search is opened
   useEffect(() => {
     if (!isSearchFocused || suggestedProducts.length > 0) return;
     fetch('/api/products')
@@ -102,17 +123,6 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
       })
       .catch(() => {});
   }, [isSearchFocused, suggestedProducts.length]);
-
-  const handleCategoriesMouseEnter = () => {
-    if (categoriesTimeoutRef.current) clearTimeout(categoriesTimeoutRef.current);
-    setIsCategoriesHovered(true);
-  };
-
-  const handleCategoriesMouseLeave = () => {
-    categoriesTimeoutRef.current = setTimeout(() => {
-      setIsCategoriesHovered(false);
-    }, 150);
-  };
 
   // Debounced live search
   useEffect(() => {
@@ -140,17 +150,15 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Close dropdowns when clicking outside
+  // Close menus on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
-      if (profileRef.current && !profileRef.current.contains(target)) {
-        setIsProfileOpen(false);
-      }
-      const inDesktop = desktopSearchRef.current?.contains(target);
-      const inMobile = mobileSearchRef.current?.contains(target);
-      if (!inDesktop && !inMobile) {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(target)) {
         setIsSearchFocused(false);
+      }
+      if (dockWrapperRef.current && !dockWrapperRef.current.contains(target)) {
+        setActiveMenu(null);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -159,16 +167,16 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
 
   // Close menus on route change
   useEffect(() => {
-    setIsMobileMenuOpen(false);
+    setActiveMenu(null);
     setIsSearchFocused(false);
-    setIsProfileOpen(false);
   }, [pathname]);
 
-  // Window scroll listener for animated compact header
+  // Scroll listener
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 36);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -181,32 +189,94 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
     }
   };
 
-  // Reusable Search Dropdown Content
+  // Interactive Voice Search matching Tekzo's microphone icon
+  const handleVoiceSearch = () => {
+    if (typeof window === 'undefined') return;
+    const SpeechRecognitionAPI =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown }).SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+
+    if (!SpeechRecognitionAPI) {
+      showToast(
+        isBn
+          ? 'আপনার ব্রাউজারে ভয়েস সার্চ সাপোর্ট নেই — অনুগ্রহ করে টাইপ করে খুঁজুন।'
+          : 'Voice search is not supported in this browser — please type to search.',
+        'info'
+      );
+      searchInputRef.current?.focus();
+      return;
+    }
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const recognition = new (SpeechRecognitionAPI as any)();
+      recognition.lang = isBn ? 'bn-BD' : 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      setIsListening(true);
+      recognition.onresult = (event: { results?: ArrayLike<ArrayLike<{ transcript?: string }>> }) => {
+        const transcript = event?.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          setSearchQuery(transcript);
+          setIsSearchFocused(true);
+          searchInputRef.current?.focus();
+        }
+        setIsListening(false);
+      };
+      recognition.onerror = () => setIsListening(false);
+      recognition.onend = () => setIsListening(false);
+      recognition.start();
+    } catch {
+      setIsListening(false);
+    }
+  };
+
+  const toggleDockMenu = (menu: ActiveDockMenu) => {
+    setActiveMenu((prev) => (prev === menu ? null : menu));
+  };
+
+  const totalCartItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // WhatsApp URL formatter
+  const rawNumber = settings?.general?.whatsapp || '01642603236';
+  let cleanWhatsApp = rawNumber.replace(/[^0-9]/g, '');
+  if (cleanWhatsApp.startsWith('01') && cleanWhatsApp.length === 11) {
+    cleanWhatsApp = `88${cleanWhatsApp}`;
+  } else if (!cleanWhatsApp.startsWith('880') && cleanWhatsApp.startsWith('1')) {
+    cleanWhatsApp = `880${cleanWhatsApp}`;
+  }
+  const whatsappUrl = `https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
+    isBn
+      ? `আসসালামু আলাইকুম ${brandName}, আমি একটি প্রোডাক্ট সম্পর্কে জানতে চাচ্ছি।`
+      : `Hello ${brandName}, I would like to inquire about a product.`
+  )}`;
+
+  // Live Search Dropdown Body
   const renderSearchDropdown = () => (
-    <div className="p-3">
+    <div className="p-3 sm:p-4">
       {isSearching ? (
-        <div className="py-8 text-center text-xs text-neutral-400 flex items-center justify-center gap-2">
-          <div className="w-4 h-4 rounded-full border-2 border-neutral-400 border-t-black dark:border-t-white animate-spin" />
-          <span>{language === 'bn' ? 'খোঁজা হচ্ছে...' : 'Searching catalog...'}</span>
+        <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+          <div className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-[#0e7a80] animate-spin" />
+          <span>{isBn ? 'খোঁজা হচ্ছে...' : 'Searching catalog...'}</span>
         </div>
       ) : searchQuery.trim() ? (
         searchResults.length > 0 ? (
           <div>
-            <div className="flex items-center justify-between px-2 py-1.5 text-[11px] font-bold text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800/80 mb-2">
+            <div className="flex items-center justify-between px-2 py-1.5 text-[11px] font-extrabold text-[#0e7a80] uppercase tracking-wider border-b border-slate-100 dark:border-neutral-800 mb-2">
               <span>
-                {language === 'bn'
-                  ? `ফলাফল (${searchResults.length})`
+                {isBn
+                  ? `ফলাফল (${searchResults.length}টি)`
                   : `Products Found (${searchResults.length})`}
               </span>
-              <span className="text-[10px] text-neutral-400">NS TechSphere</span>
+              <span className="text-[10px] text-slate-400">{brandName}</span>
             </div>
             <div className="space-y-1">
               {searchResults.map((product) => {
                 const currentPrice = product.sale_price ?? product.regular_price;
                 const hasDiscount =
                   product.sale_price && product.sale_price < product.regular_price;
-                const displayName =
-                  language === 'bn' ? product.name_bn || product.name : product.name;
+                const displayName = isBn ? product.name_bn || product.name : product.name;
                 const img = product.images?.[0]?.image_url || '/placeholder.png';
 
                 return (
@@ -214,9 +284,9 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                     key={product.id}
                     href={`/products/${product.slug}`}
                     onClick={() => setIsSearchFocused(false)}
-                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors group"
+                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 transition-colors group"
                   >
-                    <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shrink-0">
+                    <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-white dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 shrink-0">
                       <img
                         src={img}
                         alt={displayName}
@@ -224,22 +294,22 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-foreground truncate group-hover:underline">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0e7a80]">
                         {displayName}
                       </div>
-                      <div className="text-[10px] text-neutral-400 font-medium">
-                        {product.brand?.name || (language === 'bn' ? 'গ্যাজেট' : 'Gadgets')} •{' '}
-                        {(language === 'bn' && product.categories?.[0]?.name_bn
+                      <div className="text-[10px] text-slate-400 font-medium">
+                        {product.brand?.name || (isBn ? 'গ্যাজেট' : 'Gadgets')} •{' '}
+                        {(isBn && product.categories?.[0]?.name_bn
                           ? product.categories[0].name_bn
-                          : product.categories?.[0]?.name) || (language === 'bn' ? 'টেক' : 'Tech')}
+                          : product.categories?.[0]?.name) || (isBn ? 'টেক' : 'Tech')}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-xs font-black text-foreground">
+                      <div className="text-xs font-black text-slate-900 dark:text-white">
                         {formatPrice(currentPrice, settings.general.currency_symbol)}
                       </div>
                       {hasDiscount && (
-                        <div className="text-[10px] text-neutral-400 line-through">
+                        <div className="text-[10px] text-slate-400 line-through">
                           {formatPrice(product.regular_price, settings.general.currency_symbol)}
                         </div>
                       )}
@@ -252,10 +322,10 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <Link
               href={`/products?q=${encodeURIComponent(searchQuery.trim())}`}
               onClick={() => setIsSearchFocused(false)}
-              className="mt-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl liquid-glass-btn text-xs font-bold text-foreground transition-colors"
+              className="mt-3 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs font-extrabold shadow-sm hover:brightness-110 transition-all"
             >
               <span>
-                {language === 'bn'
+                {isBn
                   ? `সবগুলো ${searchResults.length}টি ফলাফল দেখুন`
                   : `View all ${searchResults.length} results`}
               </span>
@@ -264,47 +334,42 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
           </div>
         ) : (
           <div className="p-2 text-center">
-            <p className="text-xs text-neutral-400 mb-3">
-              {language === 'bn'
+            <p className="text-xs text-slate-500 mb-3">
+              {isBn
                 ? `"${searchQuery}" এর জন্য কোনো পণ্য পাওয়া যায়নি।`
-                : `No gadgets found for "${searchQuery}".`}
+                : `No products found for "${searchQuery}".`}
             </p>
-
             {suggestedProducts.length > 0 && (
-              <div className="text-left border-t border-neutral-100 dark:border-neutral-800 pt-2.5">
-                <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2 px-1">
-                  {language === 'bn' ? 'সাজেস্টেড পণ্যসমূহ' : 'Suggested Gadgets'}
+              <div className="text-left border-t border-slate-100 dark:border-neutral-800 pt-2.5">
+                <div className="text-[10px] font-extrabold text-[#0e7a80] uppercase tracking-wider mb-2 px-1">
+                  {isBn ? 'সাজেস্টেড পণ্যসমূহ' : 'Suggested Products'}
                 </div>
                 <div className="space-y-1">
                   {suggestedProducts.map((product) => {
                     const currentPrice = product.sale_price ?? product.regular_price;
-                    const displayName =
-                      language === 'bn' ? product.name_bn || product.name : product.name;
+                    const displayName = isBn ? product.name_bn || product.name : product.name;
                     const img = product.images?.[0]?.image_url || '/placeholder.png';
-
                     return (
                       <Link
                         key={product.id}
                         href={`/products/${product.slug}`}
                         onClick={() => setIsSearchFocused(false)}
-                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors group"
+                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 transition-colors"
                       >
-                        <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shrink-0">
-                          <img
-                            src={img}
-                            alt={displayName}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        </div>
+                        <img
+                          src={img}
+                          alt={displayName}
+                          className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-neutral-800 shrink-0"
+                        />
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-bold text-foreground truncate group-hover:underline">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                             {displayName}
                           </div>
-                          <div className="text-[10px] text-neutral-400">
+                          <div className="text-[10px] text-slate-400">
                             {product.brand?.name || 'Gadgets'}
                           </div>
                         </div>
-                        <div className="text-xs font-black text-foreground shrink-0">
+                        <div className="text-xs font-black text-slate-900 dark:text-white shrink-0">
                           {formatPrice(currentPrice, settings.general.currency_symbol)}
                         </div>
                       </Link>
@@ -318,21 +383,20 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
       ) : (
         <div>
           <div className="mb-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2 px-1">
-              {language === 'bn' ? 'জনপ্রিয় অনুসন্ধান' : 'Trending Searches'}
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0e7a80] mb-2 px-1">
+              {isBn ? 'জনপ্রিয় অনুসন্ধান' : 'Trending Searches'}
             </div>
             <div className="flex flex-wrap gap-1.5 px-1">
-              {['Smart Watch', 'Earbuds', 'Power Bank', 'Headphones', 'Fast Charger'].map(
+              {['Smart Watch', 'Earbuds', 'Grinder', 'Power Bank', 'Headphones', 'Fast Charger'].map(
                 (tag) => (
                   <button
                     key={tag}
                     type="button"
                     onClick={() => {
                       setSearchQuery(tag);
-                      desktopInputRef.current?.focus();
-                      mobileInputRef.current?.focus();
+                      searchInputRef.current?.focus();
                     }}
-                    className="px-2.5 py-1 rounded-full text-[11px] font-medium liquid-glass-btn text-neutral-700 dark:text-neutral-300 transition-colors"
+                    className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#0e7a80] hover:text-white transition-colors"
                   >
                     {tag}
                   </button>
@@ -343,43 +407,35 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
 
           {suggestedProducts.length > 0 && (
             <div>
-              <div className="flex items-center justify-between px-1 py-1.5 text-[10px] font-bold text-neutral-400 uppercase tracking-wider border-t border-neutral-100 dark:border-neutral-800/80 mb-1.5 mt-2">
-                <span>
-                  {language === 'bn'
-                    ? 'প্রস্তাবিত গ্যাজেটসমূহ'
-                    : 'Suggested Gadgets & Top Picks'}
-                </span>
+              <div className="px-1 py-1.5 text-[10px] font-extrabold text-[#0e7a80] uppercase tracking-wider border-t border-slate-100 dark:border-neutral-800 mb-1.5 mt-2">
+                {isBn ? 'জনপ্রিয় গ্যাজেটসমূহ' : 'Popular Picks'}
               </div>
               <div className="space-y-1">
                 {suggestedProducts.map((product) => {
                   const currentPrice = product.sale_price ?? product.regular_price;
-                  const displayName =
-                    language === 'bn' ? product.name_bn || product.name : product.name;
+                  const displayName = isBn ? product.name_bn || product.name : product.name;
                   const img = product.images?.[0]?.image_url || '/placeholder.png';
-
                   return (
                     <Link
                       key={product.id}
                       href={`/products/${product.slug}`}
                       onClick={() => setIsSearchFocused(false)}
-                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors group"
+                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 transition-colors group"
                     >
-                      <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shrink-0">
-                        <img
-                          src={img}
-                          alt={displayName}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                      </div>
+                      <img
+                        src={img}
+                        alt={displayName}
+                        className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-neutral-800 shrink-0"
+                      />
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold text-foreground truncate group-hover:underline">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0e7a80]">
                           {displayName}
                         </div>
-                        <div className="text-[10px] text-neutral-400">
+                        <div className="text-[10px] text-slate-400">
                           {product.brand?.name || 'Gadgets'}
                         </div>
                       </div>
-                      <div className="text-xs font-black text-foreground shrink-0">
+                      <div className="text-xs font-black text-slate-900 dark:text-white shrink-0">
                         {formatPrice(currentPrice, settings.general.currency_symbol)}
                       </div>
                     </Link>
@@ -393,550 +449,749 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
     </div>
   );
 
-  // WhatsApp URL formatter for mobile bottom nav
-  const rawNumber = settings?.general?.whatsapp || '01642603236';
-  let cleanWhatsApp = rawNumber.replace(/[^0-9]/g, '');
-  if (cleanWhatsApp.startsWith('01') && cleanWhatsApp.length === 11) {
-    cleanWhatsApp = `88${cleanWhatsApp}`;
-  } else if (!cleanWhatsApp.startsWith('880') && cleanWhatsApp.startsWith('1')) {
-    cleanWhatsApp = `880${cleanWhatsApp}`;
-  }
-  const mobileWhatsAppUrl = `https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
-    `Hello ${settings?.general?.brand_name || 'NS TechSphere'}, I would like to inquire about a product.`
-  )}`;
-
   return (
     <>
-      <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-          isScrolled
-            ? 'bg-white/92 dark:bg-[#0d1414]/92 backdrop-blur-2xl border-b border-teal-900/10 dark:border-teal-500/15 shadow-[0_8px_30px_rgba(0,38,32,0.08)] dark:shadow-[0_10px_35px_rgba(0,0,0,0.45)]'
-            : 'bg-[#EFF4F4]/90 dark:bg-[#090d0d]/90 backdrop-blur-xl border-b border-teal-900/8 dark:border-neutral-800/80'
-        }`}
+      {/* =====================================================================
+          1. TEKZO TOP CENTER NOTCHED SEARCH BAR ONLY (Carves into Hero top!)
+      ====================================================================== */}
+      <div
+        ref={searchWrapperRef}
+        className="fixed top-0 left-1/2 -translate-x-1/2 z-40 w-[86%] max-w-[540px] sm:max-w-[560px] pointer-events-auto"
       >
-        {/* Top Header Row */}
         <div
-          className={`w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 transition-all duration-300 ${
-            isScrolled ? 'h-13 sm:h-14 py-1' : 'h-15 sm:h-20 py-2 sm:py-3'
+          className={`relative flex items-center transition-all duration-300 ${
+            isScrolled
+              ? 'mt-2 rounded-full bg-white/95 dark:bg-[#0f1717]/95 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_30px_rgba(0,38,32,0.14)] px-4 h-[44px] sm:h-[46px]'
+              : isHomePage
+              ? 'bg-[#EFF4F4] dark:bg-[#090d0d] rounded-b-[24px] sm:rounded-b-[28px] px-4 sm:px-6 h-[44px] sm:h-[48px]'
+              : 'mt-2.5 rounded-full bg-white dark:bg-[#101818] border border-teal-900/12 dark:border-neutral-800 shadow-[0_4px_18px_rgba(0,38,32,0.06)] px-4 sm:px-5 h-[44px] sm:h-[46px]'
           }`}
         >
-          {/* 1. Brand Logo (Left on all screens) */}
-          <div
-            className={`shrink-0 transition-transform duration-300 origin-left ${
-              isScrolled ? 'scale-90' : 'scale-100'
-            }`}
-          >
-            <BrandLogo size="md" />
-          </div>
-
-          {/* 2. Middle Menus: Desktop (lg+) only */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2.5 2xl:gap-3 flex-1 justify-center min-w-0">
-            {mainMenus.map((item) => {
-              const isActive =
-                item.url === '/'
-                  ? pathname === '/'
-                  : item.url === '/category'
-                  ? pathname.startsWith('/category')
-                  : pathname === item.url;
-              const label = language === 'bn' ? item.title_bn : item.title;
-              const isCategoriesMenu = item.title === 'Categories';
-
-              if (isCategoriesMenu) {
-                return (
-                  <div
-                    key={item.url}
-                    className="relative"
-                    onMouseEnter={handleCategoriesMouseEnter}
-                    onMouseLeave={handleCategoriesMouseLeave}
-                  >
-                    <Link
-                      href={item.url}
-                      className={`relative rounded-full font-bold tracking-tight transition-all duration-200 whitespace-nowrap flex items-center gap-1 ${
-                        isScrolled
-                          ? 'px-3 py-1.5 text-xs'
-                          : 'px-3.5 py-1.5 text-xs xl:text-[13.5px]'
-                      } ${
-                        isActive || isCategoriesHovered
-                          ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
-                          : 'text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] dark:hover:text-teal-300 hover:bg-white/80 dark:hover:bg-neutral-800/80'
-                      }`}
-                    >
-                      <span>{label}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          isCategoriesHovered ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </Link>
-
-                    {/* Round Shape Categories Popup Mega-Menu */}
-                    {isCategoriesHovered && categoriesList.length > 0 && (
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                        <div className="w-[600px] p-4 rounded-3xl bg-white/98 dark:bg-[#0f1717]/98 border border-teal-900/10 dark:border-teal-500/20 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,38,32,0.16)]">
-                          <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 dark:border-neutral-800/80 px-1">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
-                              {language === 'bn' ? 'ক্যাটাগরি সমূহ' : 'Browse All Categories'}
-                            </span>
-                            <Link
-                              href="/products"
-                              onClick={() => setIsCategoriesHovered(false)}
-                              className="text-[11px] font-bold text-[#e55a40] hover:underline flex items-center gap-1 transition-colors"
-                            >
-                              <span>{language === 'bn' ? 'সব পণ্য দেখুন' : 'View All Products'}</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-2">
-                            {categoriesList.map((cat) => (
-                              <Link
-                                key={cat.id}
-                                href={`/category/${cat.slug}`}
-                                onClick={() => setIsCategoriesHovered(false)}
-                                className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 transition-all group border border-transparent hover:border-[#0e7a80]/25"
-                              >
-                                <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-800 shrink-0 border border-slate-200/70 dark:border-neutral-700">
-                                  <img
-                                    src={cat.image_url || '/placeholder.png'}
-                                    alt={cat.name}
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-bold text-slate-800 dark:text-white group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 truncate">
-                                    {language === 'bn' && cat.name_bn ? cat.name_bn : cat.name}
-                                  </div>
-                                  <div className="text-[10px] text-slate-400 truncate">
-                                    {cat.subcategories?.length
-                                      ? language === 'bn'
-                                        ? `${cat.subcategories.length}টি সাব-ক্যাটাগরি`
-                                        : `${cat.subcategories.length} sub-items`
-                                      : language === 'bn'
-                                      ? 'এক্সপ্লোর করুন'
-                                      : 'Explore'}
-                                  </div>
-                                </div>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
-              return (
-                <Link
-                  key={item.url}
-                  href={item.url}
-                  className={`relative rounded-full font-bold tracking-tight transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 ${
-                    isScrolled
-                      ? 'px-3 py-1.5 text-xs'
-                      : 'px-3.5 py-1.5 text-xs xl:text-[13.5px]'
-                  } ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
-                      : 'text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] dark:hover:text-teal-300 hover:bg-white/80 dark:hover:bg-neutral-800/80'
-                  }`}
-                >
-                  <span>{label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* 3. Mobile Top-Right Search Bar (Only on mobile < md) */}
-          <div
-            className="relative block md:hidden flex-1 max-w-[210px] sm:max-w-xs ml-auto"
-            ref={mobileSearchRef}
-          >
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full">
-              <Search className="w-3.5 h-3.5 text-[#0e7a80] absolute left-3 pointer-events-none shrink-0" />
-              <input
-                ref={mobileInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setIsSearchFocused(true)}
-                placeholder={language === 'bn' ? 'পণ্য খুঁজুন...' : 'Search products...'}
-                className="w-full text-xs pl-8 pr-7 py-2 rounded-full bg-white text-slate-900 border border-teal-900/15 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 focus:border-[#0e7a80] focus:ring-2 focus:ring-[#0e7a80]/15 focus:outline-none placeholder:text-slate-400 font-medium transition-all shadow-xs"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    mobileInputRef.current?.focus();
-                  }}
-                  aria-label="Clear search"
-                  className="absolute right-2 p-0.5 text-slate-500 hover:text-[#e55a40] rounded-full"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-            </form>
-
-            {/* Mobile Live Dropdown */}
-            {isSearchFocused && (
-              <div className="fixed inset-x-3 top-[60px] sm:top-[68px] rounded-2xl bg-white/98 dark:bg-[#0f1717]/98 border border-teal-900/15 dark:border-neutral-800 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[70vh] overflow-y-auto no-scrollbar">
-                {renderSearchDropdown()}
-              </div>
-            )}
-          </div>
-
-          {/* 4. Global Actions (Desktop / Tablet md+): Search, Wishlist, Cart, Profile */}
-          <div className="hidden md:flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Integrated Inline Search Bar (Desktop md+ only) */}
-            <div className="relative" ref={desktopSearchRef}>
-              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                <div className="relative flex items-center w-40 lg:w-48 xl:w-56 focus-within:w-52 lg:focus-within:w-60 xl:focus-within:w-68 transition-all duration-300">
-                  <Search className="w-3.5 h-3.5 text-[#0e7a80] absolute left-3.5 pointer-events-none shrink-0 transition-colors" />
-                  <input
-                    ref={desktopInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onFocus={() => setIsSearchFocused(true)}
-                    placeholder={language === 'bn' ? 'গ্যাজেট খুঁজুন...' : 'Search gadgets...'}
-                    className="w-full text-xs pl-9 pr-7 py-2 rounded-full bg-white text-slate-900 border border-teal-900/15 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 focus:border-[#0e7a80] focus:ring-2 focus:ring-[#0e7a80]/15 focus:outline-none placeholder:text-slate-400 font-medium transition-all shadow-xs"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        desktopInputRef.current?.focus();
-                      }}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 p-0.5 text-slate-500 hover:text-[#e55a40] rounded-full transition-colors"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-              </form>
-
-              {/* Desktop Live Dropdown */}
-              {isSearchFocused && (
-                <div className="absolute right-0 top-full mt-2 w-[340px] md:w-[390px] rounded-2xl bg-white/98 dark:bg-[#0f1717]/98 border border-teal-900/15 dark:border-neutral-800 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[75vh] overflow-y-auto no-scrollbar">
-                  {renderSearchDropdown()}
-                </div>
-              )}
-            </div>
-
-            {/* Wishlist Link */}
-            <Link
-              href="/account/wishlist"
-              aria-label="Wishlist"
-              className="relative p-2 sm:p-2.5 rounded-full bg-white dark:bg-neutral-900 border border-teal-900/12 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:border-[#0e7a80] hover:text-[#0e7a80] transition-all shadow-xs"
+          {/* Left Concave Wing (Seamless Hero Top Notch Blend on Homepage at top) */}
+          {isHomePage && !isScrolled && (
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 -left-[23px] w-6 h-6 text-[#EFF4F4] dark:text-[#090d0d]"
             >
-              <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
-              {wishlist.length > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#e55a40] ring-2 ring-white dark:ring-neutral-900" />
-              )}
-            </Link>
+              <path d="M 0 0 L 24 0 L 24 24 C 24 10.745 13.255 0 0 0 Z" fill="currentColor" />
+            </svg>
+          )}
 
-            {/* Shopping Cart Drawer Trigger */}
-            <button
-              onClick={() => setIsCartDrawerOpen(true)}
-              aria-label="Shopping Cart"
-              className="relative p-2 sm:p-2.5 rounded-full bg-white dark:bg-neutral-900 border border-teal-900/12 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:border-[#0e7a80] hover:text-[#0e7a80] transition-all shadow-xs"
+          {/* Right Concave Wing (Seamless Hero Top Notch Blend on Homepage at top) */}
+          {isHomePage && !isScrolled && (
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 -right-[23px] w-6 h-6 text-[#EFF4F4] dark:text-[#090d0d]"
             >
-              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
-              {cart.items.length > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[19px] sm:min-w-[20px] h-[19px] sm:h-[20px] px-1 rounded-full bg-[#e55a40] text-white text-[10px] sm:text-[11px] font-black flex items-center justify-center shadow-sm">
-                  {cart.items.reduce((sum, item) => sum + item.quantity, 0)}
-                </span>
-              )}
-            </button>
+              <path d="M 0 0 L 24 0 C 10.745 0 0 10.745 0 24 L 0 0 Z" fill="currentColor" />
+            </svg>
+          )}
 
-            {/* Profile Dropdown */}
-            <div className="relative" ref={profileRef}>
+          <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full gap-2">
+            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              placeholder={isBn ? 'পণ্য খুঁজুন...' : 'Search for products...'}
+              className="w-full bg-transparent text-xs sm:text-[13.5px] font-medium text-slate-800 dark:text-white placeholder:text-slate-500 dark:placeholder:text-neutral-400 focus:outline-none py-1"
+            />
+            {searchQuery && (
               <button
-                onClick={() => setIsProfileOpen(!isProfileOpen)}
-                aria-label="Customer Profile"
-                className="p-2 sm:p-2.5 rounded-full bg-[#002620] text-white hover:bg-[#0e7a80] transition-all shadow-xs"
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="p-1 text-slate-400 hover:text-[#e55a40] rounded-full transition-colors"
               >
-                <User className="w-4 h-4 sm:w-5 sm:h-5" />
+                <X className="w-3.5 h-3.5" />
               </button>
-
-              {isProfileOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl liquid-glass-elevated border border-neutral-200 dark:border-neutral-800 py-2.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <Link
-                    href="/account"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
-                  >
-                    <User className="w-4 h-4 text-neutral-400" />
-                    <span>{t.myAccount}</span>
-                  </Link>
-                  <Link
-                    href="/account/orders"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
-                  >
-                    <Package className="w-4 h-4 text-neutral-400" />
-                    <span>{t.myOrders}</span>
-                  </Link>
-                  <Link
-                    href="/account/wishlist"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
-                  >
-                    <Heart className="w-4 h-4 text-neutral-400" />
-                    <span>
-                      {t.wishlist} ({wishlist.length})
-                    </span>
-                  </Link>
-                  <div className="my-1.5 border-t border-neutral-200 dark:border-neutral-800" />
-                  <div className="px-3 py-1 flex items-center justify-between gap-2">
-                    <button
-                      onClick={toggleTheme}
-                      title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                      aria-label="Toggle Theme"
-                      className="flex-1 flex items-center justify-center py-2 rounded-xl liquid-glass-btn text-neutral-700 dark:text-neutral-300"
-                    >
-                      {theme === 'dark' ? (
-                        <Sun className="w-4 h-4 text-foreground" />
-                      ) : (
-                        <Moon className="w-4 h-4 text-neutral-700" />
-                      )}
-                    </button>
-                    <button
-                      onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-                      title="Change Language"
-                      aria-label="Toggle Language"
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl liquid-glass-btn text-neutral-700 dark:text-neutral-300 text-xs font-bold"
-                    >
-                      <Globe className="w-3.5 h-3.5" />
-                      <span>{language === 'en' ? 'বাংলা' : 'ENG'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Tablet Menu Hamburger Button (md to lg) */}
+            )}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle Navigation Menu"
-              className="p-2 sm:p-2.5 rounded-full liquid-glass-btn text-neutral-700 dark:text-neutral-300 lg:hidden"
+              type="button"
+              onClick={handleVoiceSearch}
+              aria-label={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
+              title={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
+              className={`p-1.5 rounded-full transition-colors shrink-0 ${
+                isListening
+                  ? 'bg-[#e55a40] text-white animate-pulse'
+                  : 'text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:bg-black/5 dark:hover:bg-white/10'
+              }`}
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
-          </div>
+          </form>
         </div>
 
-        {/* Mobile Drawer Menu (Slides down when Menu is tapped) */}
-        {isMobileMenuOpen && (
-          <>
-            <div
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden"
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            <div className="relative z-30 lg:hidden border-t border-neutral-200/80 dark:border-neutral-800/80 rounded-b-[20px] sm:rounded-b-[24px] bg-white/90 dark:bg-neutral-950/90 backdrop-blur-2xl px-4 py-3 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150 max-h-[75vh] overflow-y-auto">
-              <div className="space-y-1">
-                {mainMenus.map((item) => {
-                  const isActive =
-                    item.url === '/'
-                      ? pathname === '/'
-                      : item.url === '/category'
-                      ? pathname.startsWith('/category')
-                      : pathname === item.url;
-                  const label = language === 'bn' ? item.title_bn : item.title;
+        {/* Live Search Results Dropdown */}
+        {isSearchFocused && (
+          <div className="mt-2 rounded-[22px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,38,32,0.18)] max-h-[70vh] overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-150">
+            {renderSearchDropdown()}
+          </div>
+        )}
+      </div>
 
-                  return (
-                    <Link
-                      key={item.url}
-                      href={item.url}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
-                        isActive
-                          ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
-                          : 'text-slate-700 dark:text-neutral-300 hover:bg-[#EFF4F4] dark:hover:bg-neutral-900'
-                      }`}
-                    >
-                      <span>{label}</span>
-                      <ArrowRight className="w-3.5 h-3.5 opacity-60" />
-                    </Link>
-                  );
-                })}
-              </div>
+      {/* =====================================================================
+          2. TEKZO SIGNATURE FLOATING BOTTOM DOCK (#002620) — DESKTOP & MOBILE
+             Contains: Menus, Raised Center NS TechSphere Logo + Home,
+                       Profile, Wishlist, Cart & All Upward Mega-Popups!
+      ====================================================================== */}
+      <div
+        ref={dockWrapperRef}
+        className="fixed bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[1140px]"
+      >
+        {/* Backdrop when any upward popup is open */}
+        {activeMenu && (
+          <div
+            className="fixed inset-0 bg-black/30 backdrop-blur-[2px] -z-10 animate-in fade-in duration-150"
+            onClick={() => setActiveMenu(null)}
+          />
+        )}
 
-              {/* Quick Account Links in Drawer */}
-              <div className="pt-2 border-t border-neutral-200/80 dark:border-neutral-800/80 space-y-1">
+        {/* ==================== UPWARD POPUP PANELS ==================== */}
+
+        {/* A. Categories Upward Mega-Popup */}
+        {activeMenu === 'categories' && (
+          <div className="absolute bottom-full left-0 right-0 sm:left-4 sm:right-auto mb-3.5 sm:w-[640px] max-h-[68vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_60px_rgba(0,38,32,0.28)] p-4 sm:p-5 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-neutral-800">
+              <span className="text-xs font-black uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
+                {isBn ? 'সকল ক্যাটাগরি সমূহ' : 'Browse All Categories'}
+              </span>
+              <Link
+                href="/category"
+                onClick={() => setActiveMenu(null)}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e55a40] hover:underline"
+              >
+                <span>{isBn ? 'সব দেখুন' : 'See All'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {categoriesList.map((cat) => (
                 <Link
-                  href="/account"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900"
+                  key={cat.id}
+                  href={`/category/${cat.slug}`}
+                  onClick={() => setActiveMenu(null)}
+                  className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 border border-transparent hover:border-[#0e7a80]/30 transition-all group"
                 >
-                  <User className="w-3.5 h-3.5" />
-                  <span>{t.myAccount}</span>
+                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-700 shrink-0">
+                    <img
+                      src={cat.image_url || '/placeholder.png'}
+                      alt={cat.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#0e7a80] truncate">
+                      {isBn && cat.name_bn ? cat.name_bn : cat.name}
+                    </div>
+                    <div className="text-[10px] text-slate-400 truncate">
+                      {isBn ? 'পণ্য দেখুন' : 'Explore items'}
+                    </div>
+                  </div>
                 </Link>
-                <Link
-                  href="/account/orders"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900"
-                >
-                  <Package className="w-3.5 h-3.5" />
-                  <span>{t.myOrders}</span>
-                </Link>
-              </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-              {/* Quick Theme & Language in Drawer */}
-              <div className="pt-2 border-t border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between gap-2">
-                <button
-                  onClick={toggleTheme}
-                  className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl liquid-glass-btn text-xs font-bold text-foreground"
+        {/* B. Brands Upward Popup */}
+        {activeMenu === 'brands' && (
+          <div className="absolute bottom-full left-0 right-0 sm:left-24 sm:right-auto mb-3.5 sm:w-[540px] max-h-[65vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_60px_rgba(0,38,32,0.28)] p-4 sm:p-5 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-neutral-800">
+              <span className="text-xs font-black uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
+                {isBn ? 'জনপ্রিয় ব্র্যান্ড সমূহ' : 'Shop By Official Brands'}
+              </span>
+              <Link
+                href="/products"
+                onClick={() => setActiveMenu(null)}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e55a40] hover:underline"
+              >
+                <span>{isBn ? 'সব পণ্য' : 'All Products'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {brandsList.map((brand) => (
+                <Link
+                  key={brand.id}
+                  href={`/brand/${brand.slug}`}
+                  onClick={() => setActiveMenu(null)}
+                  className="flex items-center justify-center py-3 px-3 rounded-2xl bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-800 hover:border-[#0e7a80] hover:bg-white dark:hover:bg-neutral-800 transition-all group"
                 >
-                  {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                  <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
-                </button>
-                <button
-                  onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-                  className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl liquid-glass-btn text-xs font-bold text-foreground"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>{language === 'en' ? 'বাংলা' : 'English'}</span>
-                </button>
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-white group-hover:text-[#0e7a80] truncate">
+                    {brand.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* C. Collections Upward Popup (Marketplace equivalent) */}
+        {activeMenu === 'collections' && (
+          <div className="absolute bottom-full right-32 mb-3.5 w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.28)] p-2.5 space-y-1 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <Link
+              href="/new-arrivals"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Layers className="w-4 h-4 text-[#0e7a80]" />
+              <span>{isBn ? 'নতুন গ্যাজেট' : 'New Arrivals'}</span>
+            </Link>
+            <Link
+              href="/best-sellers"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Tag className="w-4 h-4 text-[#e55a40]" />
+              <span>{isBn ? 'সেরা বিক্রিত পণ্য' : 'Best Sellers'}</span>
+            </Link>
+            <Link
+              href="/deals"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Gift className="w-4 h-4 text-[#e55a40]" />
+              <span>{isBn ? 'ডিলস ও ডিসকাউন্ট' : 'Deals & Discounts'}</span>
+            </Link>
+            <Link
+              href="/track-order"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Truck className="w-4 h-4 text-[#0e7a80]" />
+              <span>{isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track My Order'}</span>
+            </Link>
+          </div>
+        )}
+
+        {/* D. Discovery / Support Upward Popup */}
+        {activeMenu === 'discovery' && (
+          <div className="absolute bottom-full right-14 mb-3.5 w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.28)] p-2.5 space-y-1 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <Link
+              href="/about-us"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Info className="w-4 h-4 text-[#0e7a80]" />
+              <span>{isBn ? 'আমাদের সম্পর্কে' : 'About NS TechSphere'}</span>
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Phone className="w-4 h-4 text-[#e55a40]" />
+              <span>{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & Support'}</span>
+            </Link>
+            <Link
+              href="/shipping-policy"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#0e7a80]" />
+              <span>{isBn ? 'ডেলিভারি নীতিমালা' : 'Delivery Policy'}</span>
+            </Link>
+            <Link
+              href="/return-policy"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <RotateCcw className="w-4 h-4 text-[#e55a40]" />
+              <span>{isBn ? 'রিটার্ন ও ওয়ারেন্টি' : 'Return & Warranty'}</span>
+            </Link>
+          </div>
+        )}
+
+        {/* E. Profile Upward Popup (Contains Theme & Language Switcher per user preference!) */}
+        {activeMenu === 'profile' && (
+          <div className="absolute bottom-full right-0 sm:right-2 mb-3.5 w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.28)] py-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <div className="px-4 pb-2 mb-1 border-b border-slate-100 dark:border-neutral-800 flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-[#0e7a80]/40 shrink-0">
+                <Image src={logoUrl} alt={brandName} width={32} height={32} className="w-full h-full object-cover" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 dark:text-white truncate">{brandName}</div>
+                <div className="text-[10px] text-[#0e7a80] font-bold">
+                  {isBn ? 'কাস্টমার প্রোফাইল' : 'Customer Account'}
+                </div>
               </div>
             </div>
-          </>
-        )}
-      </header>
 
-      {/* Mobile Bottom Navigation Bar — Tekzo Deep Forest-Teal (#002620) Floating Pill */}
-      <nav
-        aria-label="Mobile Bottom Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-[#002620]/96 dark:bg-[#001d18]/96 backdrop-blur-2xl rounded-t-[24px] border-t border-teal-400/20 shadow-[0_-10px_30px_rgba(0,38,32,0.28)] px-2 pt-2 pb-2.5 transition-all duration-300"
-      >
-        <div className="grid grid-cols-5 items-center justify-items-center max-w-md mx-auto">
-          {/* 1. Menu Button */}
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle Navigation Menu"
-            className="flex flex-col items-center justify-center group w-full py-0.5 focus:outline-none"
-          >
-            <div
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
-                isMobileMenuOpen
-                  ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm scale-105'
-                  : 'bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20'
+            <Link
+              href="/account"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <User className="w-4 h-4 text-[#0e7a80]" />
+              <span>{t.myAccount}</span>
+            </Link>
+            <Link
+              href="/account/orders"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Package className="w-4 h-4 text-[#0e7a80]" />
+              <span>{t.myOrders}</span>
+            </Link>
+            <Link
+              href="/account/wishlist"
+              onClick={() => setActiveMenu(null)}
+              className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+            >
+              <Heart className="w-4 h-4 text-[#e55a40]" />
+              <span>
+                {t.wishlist} ({wishlist.length})
+              </span>
+            </Link>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setActiveMenu(null)}
+              className="flex lg:hidden items-center gap-3 px-4 py-2.5 text-xs font-bold text-[#16a34a] hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
+            >
+              <Phone className="w-4 h-4" />
+              <span>WhatsApp ({rawNumber})</span>
+            </a>
+
+            <div className="my-2 border-t border-slate-100 dark:border-neutral-800" />
+            <div className="px-3 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                aria-label="Toggle Theme"
+                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] text-xs font-bold transition-colors"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+                title="Change Language"
+                aria-label="Toggle Language"
+                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs font-extrabold shadow-xs hover:brightness-110 transition-all"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>{language === 'en' ? 'বাংলা' : 'ENG'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* F. Mobile Full Upward Navigation Drawer (< lg) */}
+        {activeMenu === 'mobile-menu' && (
+          <div className="lg:hidden absolute bottom-full left-0 right-0 mb-3 max-h-[72vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_55px_rgba(0,38,32,0.32)] p-4 space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            {/* Brand Header inside Drawer */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800">
+              <Link
+                href="/"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-2.5"
+              >
+                <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#0e7a80]/40 shrink-0">
+                  <Image src={logoUrl} alt={brandName} width={40} height={40} className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <div className="text-sm font-black text-slate-900 dark:text-white leading-none">
+                    {brandName}
+                  </div>
+                  <div className="text-[10px] font-semibold text-[#0e7a80] mt-0.5">
+                    {isBn ? 'প্রযুক্তির বিশ্ব এক্সপ্লোর করুন' : 'Explore the World of Technology'}
+                  </div>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setActiveMenu(null)}
+                className="p-2 rounded-full bg-[#EFF4F4] dark:bg-neutral-800 text-slate-600 dark:text-neutral-300"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Primary Links */}
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { href: '/products', label: isBn ? 'সকল পণ্য (শপ)' : 'All Products' },
+                { href: '/deals', label: isBn ? 'অফার ও ডিসকাউন্ট' : 'Offers & Deals' },
+                { href: '/new-arrivals', label: isBn ? 'নতুন গ্যাজেট' : 'New Arrivals' },
+                { href: '/best-sellers', label: isBn ? 'সেরা পণ্য' : 'Best Sellers' },
+                { href: '/category', label: isBn ? 'সকল ক্যাটাগরি' : 'All Categories' },
+                { href: '/track-order', label: isBn ? 'অর্ডার ট্র্যাক' : 'Track Order' },
+                { href: '/contact', label: isBn ? 'যোগাযোগ' : 'Contact Us' },
+                { href: '/about-us', label: isBn ? 'আমাদের সম্পর্কে' : 'About Us' },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setActiveMenu(null)}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    pathname === item.href
+                      ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-xs'
+                      : 'bg-[#EFF4F4] dark:bg-neutral-900 text-slate-800 dark:text-neutral-200 hover:text-[#0e7a80]'
+                  }`}
+                >
+                  <span className="truncate">{item.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                </Link>
+              ))}
+            </div>
+
+            {/* Quick Categories Grid */}
+            {categoriesList.length > 0 && (
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-wider text-[#0e7a80] mb-2">
+                  {isBn ? 'জনপ্রিয় ক্যাটাগরি' : 'Popular Categories'}
+                </div>
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                  {categoriesList.slice(0, 8).map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/category/${cat.slug}`}
+                      onClick={() => setActiveMenu(null)}
+                      className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-[11px] font-bold text-slate-700 dark:text-neutral-200"
+                    >
+                      <img
+                        src={cat.image_url || '/placeholder.png'}
+                        alt={cat.name}
+                        className="w-5 h-5 rounded-full object-cover"
+                      />
+                      <span>{isBn && cat.name_bn ? cat.name_bn : cat.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Theme + Language + WhatsApp Footer */}
+            <div className="pt-2 border-t border-slate-100 dark:border-neutral-800 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#EFF4F4] dark:bg-neutral-800 text-xs font-bold text-slate-800 dark:text-white"
+              >
+                {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs font-extrabold"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>{language === 'en' ? 'বাংলা' : 'English'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== DESKTOP FLOATING BOTTOM DOCK (lg+) ==================== */}
+        <nav
+          aria-label="Main Bottom Navigation"
+          className="hidden lg:flex items-center justify-between bg-[#002620] text-white rounded-full h-[64px] px-6 xl:px-8 shadow-[0_14px_42px_rgba(0,25,20,0.48)] border border-teal-400/20 relative"
+        >
+          {/* Left Menu Group: Categories ^ | Brands ^ | Shop */}
+          <div className="flex items-center gap-5 xl:gap-7 flex-1">
+            <button
+              type="button"
+              onClick={() => toggleDockMenu('categories')}
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors ${
+                activeMenu === 'categories' || pathname.startsWith('/category')
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#5eead4]'
               }`}
             >
-              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <span>{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
+              <ChevronUp
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  activeMenu === 'categories' ? 'rotate-180 text-[#ff9d7e]' : ''
+                }`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleDockMenu('brands')}
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors ${
+                activeMenu === 'brands' || pathname.startsWith('/brand')
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#5eead4]'
+              }`}
+            >
+              <span>{isBn ? 'ব্র্যান্ড' : 'Brands'}</span>
+              <ChevronUp
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  activeMenu === 'brands' ? 'rotate-180 text-[#ff9d7e]' : ''
+                }`}
+              />
+            </button>
+
+            <Link
+              href="/products"
+              className={`text-[13.5px] font-bold transition-colors ${
+                pathname === '/products' ? 'text-[#5eead4]' : 'text-white/90 hover:text-[#5eead4]'
+              }`}
+            >
+              {isBn ? 'শপ' : 'Shop'}
+            </Link>
+          </div>
+
+          {/* Center Signature Raised Brand Emblem + Home (Exact Tekzo Center Notch Style!) */}
+          <Link
+            href="/"
+            onClick={() => setActiveMenu(null)}
+            className="group relative flex flex-col items-center justify-center shrink-0 mx-4 -mt-5 focus:outline-none"
+            aria-label={`${brandName} Home`}
+          >
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#002620] border-2 border-[#0e7a80] ring-[5px] ring-[#002620] shadow-[0_6px_22px_rgba(14,122,128,0.45)] group-hover:border-[#e55a40] group-hover:scale-105 transition-all duration-200">
+              <div className="w-6 h-6 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/40">
+                <Image
+                  src={logoUrl}
+                  alt={brandName}
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-cover"
+                  priority
+                />
+              </div>
+              <span className="text-xs xl:text-[13px] font-black tracking-tight uppercase whitespace-nowrap">
+                <span className="text-[#2dd4bf]">NS</span>{' '}
+                <span className="text-white">Tech</span>
+                <span className="text-[#ff856d]">Sphere</span>
+              </span>
             </div>
             <span
-              className={`text-[11px] leading-tight mt-1.5 whitespace-nowrap transition-colors ${
-                isMobileMenuOpen
-                  ? 'font-bold text-[#ff9d7e]'
-                  : 'font-semibold text-teal-100/90 group-hover:text-white'
+              className={`mt-1 text-[11.5px] font-bold tracking-wide transition-colors ${
+                pathname === '/' ? 'text-[#5eead4]' : 'text-teal-100/85 group-hover:text-white'
               }`}
             >
-              {language === 'bn' ? 'মেনু' : 'Menu'}
+              {isBn ? 'হোম' : 'Home'}
+            </span>
+          </Link>
+
+          {/* Right Menu Group: Offers 🎁 | Collections ^ | Support ^ | Profile | Wishlist(0) | Cart(0) */}
+          <div className="flex items-center justify-end gap-4 xl:gap-6 flex-1">
+            <Link
+              href="/deals"
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors ${
+                pathname === '/deals' ? 'text-[#ff9d7e]' : 'text-white/90 hover:text-[#ff9d7e]'
+              }`}
+            >
+              <span>{isBn ? 'অফার' : 'Offers'}</span>
+              <Gift className="w-4 h-4 text-[#ff9d7e]" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => toggleDockMenu('collections')}
+              className={`inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors ${
+                activeMenu === 'collections' ||
+                pathname === '/new-arrivals' ||
+                pathname === '/best-sellers'
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#5eead4]'
+              }`}
+            >
+              <span>{isBn ? 'কালেকশন' : 'Collections'}</span>
+              <ChevronUp
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  activeMenu === 'collections' ? 'rotate-180 text-[#ff9d7e]' : ''
+                }`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleDockMenu('discovery')}
+              className={`hidden xl:inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors ${
+                activeMenu === 'discovery' ? 'text-[#5eead4]' : 'text-white/90 hover:text-[#5eead4]'
+              }`}
+            >
+              <span>{isBn ? 'সাপোর্ট' : 'Discovery'}</span>
+              <ChevronUp
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  activeMenu === 'discovery' ? 'rotate-180 text-[#ff9d7e]' : ''
+                }`}
+              />
+            </button>
+
+            {/* Right Utility Icons (Profile, Wishlist with White Pill Count, Cart with White Pill Count) */}
+            <div className="flex items-center gap-3.5 pl-2 border-l border-white/15">
+              {/* Profile Trigger */}
+              <button
+                type="button"
+                onClick={() => toggleDockMenu('profile')}
+                aria-label="Customer Profile"
+                className={`p-1.5 rounded-full transition-colors ${
+                  activeMenu === 'profile'
+                    ? 'bg-white/15 text-[#5eead4]'
+                    : 'text-white/90 hover:text-[#5eead4] hover:bg-white/10'
+                }`}
+              >
+                <User className="w-5 h-5 stroke-[1.8]" />
+              </button>
+
+              {/* Wishlist Link with Tekzo White Circular Counter */}
+              <Link
+                href="/account/wishlist"
+                aria-label="Wishlist"
+                className="relative p-1.5 rounded-full text-white/90 hover:text-[#ff9d7e] hover:bg-white/10 transition-colors"
+              >
+                <Heart className="w-5 h-5 stroke-[1.8]" />
+                <span className="absolute -bottom-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-white text-[#002620] text-[10px] font-black flex items-center justify-center shadow-sm">
+                  {wishlist.length}
+                </span>
+              </Link>
+
+              {/* Cart Drawer Trigger with Tekzo White Circular Counter */}
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMenu(null);
+                  setIsCartDrawerOpen(true);
+                }}
+                aria-label="Shopping Cart"
+                className="relative p-1.5 rounded-full text-white/90 hover:text-[#5eead4] hover:bg-white/10 transition-colors"
+              >
+                <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
+                <span className="absolute -bottom-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-white text-[#002620] text-[10px] font-black flex items-center justify-center shadow-sm">
+                  {totalCartItems}
+                </span>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        {/* ==================== MOBILE / TABLET FLOATING BOTTOM DOCK (< lg) ==================== */}
+        <nav
+          aria-label="Mobile Bottom Navigation"
+          className="lg:hidden grid grid-cols-5 items-center justify-items-center bg-[#002620] text-white rounded-full h-[64px] px-2 shadow-[0_12px_36px_rgba(0,25,20,0.5)] border border-teal-400/20 relative"
+        >
+          {/* 1. Menu Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => toggleDockMenu('mobile-menu')}
+            aria-label="Open Menu"
+            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+          >
+            {activeMenu === 'mobile-menu' ? (
+              <X className="w-5 h-5 text-[#ff9d7e]" />
+            ) : (
+              <Menu className="w-5 h-5 text-white/90" />
+            )}
+            <span
+              className={`text-[11px] leading-tight mt-1 font-bold ${
+                activeMenu === 'mobile-menu' ? 'text-[#ff9d7e]' : 'text-teal-100/90'
+              }`}
+            >
+              {isBn ? 'মেনু' : 'Menu'}
             </span>
           </button>
 
-          {/* 2. Shop / Catalog Link */}
+          {/* 2. Shop Link */}
           <Link
             href="/products"
             aria-label="Browse Shop"
-            className="flex flex-col items-center justify-center group w-full py-0.5 focus:outline-none"
+            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
-            <div
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
-                pathname === '/products'
-                  ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm scale-105'
-                  : 'bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20'
+            <LayoutGrid
+              className={`w-5 h-5 ${
+                pathname === '/products' ? 'text-[#5eead4]' : 'text-white/90'
               }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </div>
+            />
             <span
-              className={`text-[11px] leading-tight mt-1.5 whitespace-nowrap transition-colors ${
-                pathname === '/products'
-                  ? 'font-bold text-[#ff9d7e]'
-                  : 'font-semibold text-teal-100/90 group-hover:text-white'
+              className={`text-[11px] leading-tight mt-1 font-bold ${
+                pathname === '/products' ? 'text-[#5eead4]' : 'text-teal-100/90'
               }`}
             >
-              {language === 'bn' ? 'শপ' : 'Shop'}
+              {isBn ? 'শপ' : 'Shop'}
             </span>
           </Link>
 
-          {/* 3. Cart Trigger */}
+          {/* 3. Center Raised NS TechSphere Logo + Home */}
+          <Link
+            href="/"
+            onClick={() => setActiveMenu(null)}
+            aria-label={`${brandName} Home`}
+            className="flex flex-col items-center justify-center -mt-6 focus:outline-none"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#002620] border-2 border-[#0e7a80] ring-[4px] ring-[#002620] shadow-[0_6px_18px_rgba(14,122,128,0.5)] p-1 flex items-center justify-center overflow-hidden">
+              <Image
+                src={logoUrl}
+                alt={brandName}
+                width={44}
+                height={44}
+                className="w-full h-full object-cover rounded-full"
+                priority
+              />
+            </div>
+            <span
+              className={`text-[11px] leading-tight mt-0.5 font-extrabold ${
+                pathname === '/' ? 'text-[#5eead4]' : 'text-white'
+              }`}
+            >
+              {isBn ? 'হোম' : 'Home'}
+            </span>
+          </Link>
+
+          {/* 4. Cart Drawer Trigger with White Count Pill */}
           <button
             type="button"
-            onClick={() => setIsCartDrawerOpen(true)}
+            onClick={() => {
+              setActiveMenu(null);
+              setIsCartDrawerOpen(true);
+            }}
             aria-label="Shopping Cart"
-            className="flex flex-col items-center justify-center group w-full py-0.5 focus:outline-none"
+            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
-            <div className="relative w-9 h-9 rounded-full flex items-center justify-center bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20 transition-all duration-200 active:scale-95">
-              <ShoppingBag className="w-4 h-4" />
-              {cart.items.length > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#e55a40] text-white text-[9.5px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#002620]">
-                  {cart.items.reduce((sum, item) => sum + item.quantity, 0)}
-                </span>
-              )}
+            <div className="relative">
+              <ShoppingBag className="w-5 h-5 text-white/90" />
+              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#002620] text-[9.5px] font-black flex items-center justify-center shadow-sm">
+                {totalCartItems}
+              </span>
             </div>
-            <span className="text-[11px] font-semibold leading-tight text-teal-100/90 mt-1.5 whitespace-nowrap transition-colors group-hover:text-white">
-              {language === 'bn' ? 'কার্ট' : 'Cart'}
+            <span className="text-[11px] leading-tight mt-1 font-bold text-teal-100/90">
+              {isBn ? 'কার্ট' : 'Cart'}
             </span>
           </button>
 
-          {/* 4. Wishlist Link */}
-          <Link
-            href="/account/wishlist"
-            aria-label="Wishlist"
-            className="flex flex-col items-center justify-center group w-full py-0.5 focus:outline-none"
+          {/* 5. Profile / Account Popup Trigger */}
+          <button
+            type="button"
+            onClick={() => toggleDockMenu('profile')}
+            aria-label="Customer Profile"
+            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
-            <div
-              className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
-                pathname === '/account/wishlist'
-                  ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm scale-105'
-                  : 'bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20'
-              }`}
-            >
-              <Heart className="w-4 h-4" />
+            <div className="relative">
+              <User
+                className={`w-5 h-5 ${
+                  activeMenu === 'profile' ? 'text-[#5eead4]' : 'text-white/90'
+                }`}
+              />
               {wishlist.length > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#e55a40] ring-1.5 ring-[#002620]" />
+                <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#e55a40] ring-1 ring-[#002620]" />
               )}
             </div>
             <span
-              className={`text-[11px] leading-tight mt-1.5 whitespace-nowrap transition-colors ${
-                pathname === '/account/wishlist'
-                  ? 'font-bold text-[#ff9d7e]'
-                  : 'font-semibold text-teal-100/90 group-hover:text-white'
+              className={`text-[11px] leading-tight mt-1 font-bold ${
+                activeMenu === 'profile' ? 'text-[#5eead4]' : 'text-teal-100/90'
               }`}
             >
-              {language === 'bn' ? 'উইশলিস্ট' : 'Wishlist'}
+              {isBn ? 'প্রোফাইল' : 'Profile'}
             </span>
-          </Link>
-
-          {/* 5. WhatsApp Button */}
-          <a
-            href={mobileWhatsAppUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Chat on WhatsApp (01642603236)"
-            className="flex flex-col items-center justify-center group w-full py-0.5 focus:outline-none"
-          >
-            <div className="relative w-9 h-9 rounded-full flex items-center justify-center bg-[#25D366] text-white shadow-md whatsapp-glow hover:scale-110 active:scale-95 transition-transform duration-200">
-              <svg
-                viewBox="0 0 24 24"
-                className="w-4.5 h-4.5 fill-current text-white"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-              </svg>
-            </div>
-            <span className="text-[11px] font-bold leading-tight text-[#4ade80] mt-1.5 whitespace-nowrap">
-              WhatsApp
-            </span>
-          </a>
-        </div>
-      </nav>
+          </button>
+        </nav>
+      </div>
     </>
   );
 }

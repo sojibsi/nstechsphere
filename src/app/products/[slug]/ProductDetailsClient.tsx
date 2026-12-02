@@ -383,10 +383,10 @@ export function ProductDetailsClient({
         </div>
       </div>
 
-      {/* Sticky Bottom Action Bar on Scroll (Floats cleanly above Mobile Bottom Nav) */}
+      {/* Sticky Bottom Action Bar on Scroll (Floats cleanly above the Tekzo Floating Bottom Dock on ALL screens) */}
       {showStickyBar && (
-        <div className="fixed bottom-[84px] left-2.5 right-2.5 md:bottom-0 md:left-0 md:right-0 z-30 p-2 sm:p-2.5 md:p-3 rounded-2xl md:rounded-none bg-white/95 dark:bg-neutral-950/95 backdrop-blur-xl border border-neutral-200/90 dark:border-neutral-800/90 md:border-x-0 md:border-b-0 shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] md:shadow-2xl animate-in slide-in-from-bottom duration-200">
-          <div className="w-full px-1 sm:px-4 lg:px-8 xl:px-12 2xl:px-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="fixed bottom-[86px] sm:bottom-[92px] left-2.5 right-2.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[92%] sm:max-w-[760px] z-40 p-2 sm:p-2.5 rounded-full bg-white/96 dark:bg-[#0f1717]/96 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_32px_rgba(0,38,32,0.18)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)] animate-in slide-in-from-bottom duration-200">
+          <div className="w-full px-1 sm:px-2 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <img
                 src={selectedImage}

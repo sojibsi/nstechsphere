@@ -110,9 +110,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await db.sync(['settings', 'categories']);
+  await db.sync(['settings', 'categories', 'brands']);
   const settings = db.getSettings();
   const categories = db.getCategories();
+  const brands = db.getBrands();
 
   return (
     <html lang="bn" className={`${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
@@ -176,7 +177,9 @@ export default async function RootLayout({
         </noscript>
         <AppProvider initialSettings={settings}>
           <MetaPixelTracker />
-          <StorefrontShell initialCategories={categories}>{children}</StorefrontShell>
+          <StorefrontShell initialCategories={categories} initialBrands={brands}>
+            {children}
+          </StorefrontShell>
           <ToastContainer />
         </AppProvider>
       </body>

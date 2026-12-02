@@ -134,13 +134,13 @@ export function HeroBanner() {
 
   return (
     <section
-      className="relative w-full pt-3 sm:pt-4 pb-2"
+      className="relative w-full pt-2 sm:pt-2.5 pb-2"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+      <div className="w-full px-2.5 sm:px-5 lg:px-7 xl:px-10 2xl:px-14">
         <div
-          className={`relative rounded-[24px] lg:rounded-[34px] overflow-hidden bg-gradient-to-br ${slide.bgGradient} text-white shadow-[0_14px_40px_rgba(0,38,32,0.16)] border border-white/15 transition-all duration-500`}
+          className={`relative rounded-[26px] lg:rounded-[36px] overflow-hidden bg-gradient-to-br ${slide.bgGradient} text-white shadow-[0_14px_40px_rgba(0,38,32,0.16)] border border-white/15 transition-all duration-500`}
         >
           {/* Decorative Soft Mesh Glows */}
           <div
@@ -152,8 +152,8 @@ export function HeroBanner() {
             aria-hidden="true"
           />
 
-          {/* Main Slide Grid */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8 p-6 sm:p-9 lg:p-12 xl:p-14 min-h-[340px] sm:min-h-[390px] lg:min-h-[430px]">
+          {/* Main Slide Grid (Extra top padding clears the Tekzo Top Center Notched Search Bar seamlessly) */}
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8 px-6 sm:px-10 lg:px-12 xl:px-14 pt-14 sm:pt-16 pb-7 sm:pb-10 lg:pb-12 min-h-[380px] sm:min-h-[430px] lg:min-h-[470px]">
             {/* Left Copy Column */}
             <div className="lg:col-span-7 space-y-4 sm:space-y-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-bold tracking-wide text-teal-50">
