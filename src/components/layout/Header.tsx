@@ -1002,20 +1002,20 @@ export function Header({
           {/* Soft Ambient Floating Shadow Layer (Separate sibling so backdrop-filter stays unisolated!) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-3 -bottom-1 rounded-full bg-[#002620]/30 blur-xl"
+            className="pointer-events-none absolute inset-x-6 top-3 -bottom-1 rounded-full bg-black/35 blur-xl"
           />
 
-          {/* Unified Liquid Glass Background Layer with Real Concave Transparent Center Cutout */}
+          {/* Unified Black Liquid Glass Background Layer with Real Concave Transparent Center Cutout */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-full overflow-hidden liquid-glass-dock-surface liquid-glass-dock-desktop"
           >
-            {/* Soft Specular Liquid Glass Sheen Sweep */}
+            {/* Soft Neutral Specular Liquid Glass Sheen Sweep */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 32%, transparent 56%, rgba(94,234,212,0.16) 100%)',
+                  'linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 34%, transparent 58%, rgba(255,255,255,0.12) 100%)',
               }}
             />
           </div>
@@ -1031,11 +1031,11 @@ export function Header({
           >
             <defs>
               <linearGradient id="dockGlassRimDesktop" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
-                <stop offset="30%" stopColor="rgba(153,246,228,0.60)" />
-                <stop offset="50%" stopColor="rgba(255,255,255,0.72)" />
-                <stop offset="70%" stopColor="rgba(153,246,228,0.60)" />
-                <stop offset="100%" stopColor="rgba(255,255,255,0.38)" />
+                <stop offset="0%" stopColor="rgba(255,255,255,0.34)" />
+                <stop offset="30%" stopColor="rgba(255,255,255,0.55)" />
+                <stop offset="50%" stopColor="rgba(255,255,255,0.75)" />
+                <stop offset="70%" stopColor="rgba(255,255,255,0.55)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0.34)" />
               </linearGradient>
             </defs>
             <path
@@ -1247,10 +1247,10 @@ export function Header({
           {/* Soft Ambient Mobile Floating Shadow Layer */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-3 -bottom-1 rounded-full bg-[#002620]/30 blur-xl"
+            className="pointer-events-none absolute inset-x-4 top-3 -bottom-1 rounded-full bg-black/35 blur-xl"
           />
 
-          {/* Unified Mobile Liquid Glass Background with Transparent Concave Center Cutout */}
+          {/* Unified Mobile Black Liquid Glass Background with Transparent Concave Center Cutout */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-full overflow-hidden liquid-glass-dock-surface liquid-glass-dock-mobile"
@@ -1259,7 +1259,7 @@ export function Header({
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 36%, transparent 60%, rgba(94,234,212,0.16) 100%)',
+                  'linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 36%, transparent 60%, rgba(255,255,255,0.12) 100%)',
               }}
             />
           </div>

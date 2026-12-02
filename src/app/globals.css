@@ -262,20 +262,20 @@
 }
 
 /* ============================================================================
-   Liquid Glass Floating Bottom Dock (Seamless Frosted Glass + Concave Cutout)
+   Obsidian Black Liquid Glass Floating Bottom Dock (Seamless Frosted Glass)
    ============================================================================ */
 .liquid-glass-dock-surface {
   background: linear-gradient(
     180deg,
-    rgba(12, 74, 70, 0.64) 0%,
-    rgba(0, 38, 32, 0.74) 48%,
-    rgba(0, 26, 22, 0.82) 100%
+    rgba(28, 28, 32, 0.70) 0%,
+    rgba(10, 10, 12, 0.78) 48%,
+    rgba(0, 0, 0, 0.86) 100%
   );
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(94, 234, 212, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
     inset 1px 0 0 rgba(255, 255, 255, 0.16),
     inset -1px 0 0 rgba(255, 255, 255, 0.16);
 }
