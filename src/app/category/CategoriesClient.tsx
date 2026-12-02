@@ -11,26 +11,26 @@ export function CategoriesClient({ categories }: { categories: Category[] }) {
   const isBn = language === 'bn';
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-6 space-y-5">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-foreground">
+        <Link href="/" className="hover:text-[#B91C1C]">
           {isBn ? 'হোম' : 'Home'}
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-foreground font-medium">{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
       </nav>
 
-      {/* Hero Banner */}
-      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-[#002620] via-[#0b5c60] to-[#0e7a80] text-white p-6 sm:p-10 relative overflow-hidden shadow-[0_12px_32px_rgba(0,38,32,0.14)]">
+      {/* Hero Banner — Solid Monochrome Black & White */}
+      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white p-6 sm:p-9 relative overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.14)]">
         <div className="max-w-xl space-y-2.5 relative z-10">
-          <div className="inline-flex items-center px-3 py-1 rounded-full border border-white/25 bg-white/12 text-[10px] font-bold uppercase tracking-wider text-teal-100">
+          <div className="inline-flex items-center px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[10px] font-bold uppercase tracking-wider text-neutral-200">
             <span>{isBn ? 'পণ্য ক্যাটালগ' : 'Product Catalog'}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             {isBn ? 'সকল ক্যাটাগরি দেখুন' : 'Explore All Categories'}
           </h1>
-          <p className="text-xs sm:text-sm text-teal-50/85 leading-relaxed">
+          <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
             {isBn
               ? 'অরিজিনাল গ্যাজেট, মোবাইল অ্যাক্সেসরিজ, অডিও ডিভাইস এবং স্মার্ট হোম প্রযুক্তির সম্পূর্ণ কালেকশন ব্রাউজ করুন।'
               : 'Browse our complete selection of authentic gadgets, mobile accessories, audio, and smart home technology.'}

@@ -29,12 +29,24 @@ export function StorefrontShell({
   }
 
   const isHomePage = pathname === '/';
+  const isInlineFilterPage =
+    pathname === '/products' || pathname === '/new-arrivals' || pathname === '/best-sellers';
 
-  // Storefront customer layout with Tekzo cool mint-gray backdrop
+  // Storefront customer layout with crisp monochrome light-gray/black backdrop
   return (
-    <div className="min-h-screen flex flex-col bg-[#EFF4F4] dark:bg-[#090d0d] text-slate-900 dark:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F6F6F7] dark:bg-black text-neutral-950 dark:text-white">
       <Header initialCategories={initialCategories} initialBrands={initialBrands} />
-      <main className={`flex-1 ${isHomePage ? 'pt-0' : 'pt-14 sm:pt-16'}`}>{children}</main>
+      <main
+        className={`flex-1 ${
+          isHomePage
+            ? 'pt-0'
+            : isInlineFilterPage
+            ? 'pt-[54px] md:pt-2'
+            : 'pt-[54px] md:pt-[58px]'
+        }`}
+      >
+        {children}
+      </main>
       <Footer />
       <CartDrawer />
       <WhatsAppButton />

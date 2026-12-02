@@ -58,19 +58,19 @@ function NewArrivalsContent({
   };
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-4 sm:py-6">
-      {/* Compact Top Control Bar: Filter on Left, Sort on Right */}
-      <div className="flex items-center justify-between gap-3 pb-3 mb-4 sm:mb-6 border-b border-neutral-200/80 dark:border-neutral-800/80">
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 md:pt-0 pb-6">
+      {/* Compact Top Control Bar: Inline with centered top Search Bar on md+ */}
+      <div className="flex items-center justify-between gap-3 min-h-[42px] pb-2.5 mb-3.5 sm:mb-4 border-b border-neutral-200/80 dark:border-neutral-800/80">
         {/* Left: Filter Trigger Button */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsFilterDrawerOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#101818] border border-slate-200 dark:border-neutral-700 text-xs font-bold text-slate-800 dark:text-white hover:border-[#B91C1C] hover:text-[#B91C1C] transition-all active:scale-95 shadow-xs"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-black dark:text-white hover:border-[#B91C1C] hover:text-[#B91C1C] transition-all active:scale-95 shadow-xs"
           >
-            <Filter className="w-3.5 h-3.5 text-[#0e7a80]" />
+            <Filter className="w-3.5 h-3.5" />
             <span>{isBn ? 'ফিল্টার' : 'Filters'}</span>
             {activeFilterCount > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#e55a40] text-white text-[10px] font-black flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] font-black flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}

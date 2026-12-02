@@ -33,7 +33,7 @@ export default function CartPage() {
   };
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-8 space-y-5 sm:space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
           {t.shoppingCart}
@@ -149,7 +149,7 @@ export default function CartPage() {
           {/* Cart Summary & Delivery Zone */}
           <div className="space-y-6">
               <div className="p-4 sm:p-6 rounded-[24px] sm:rounded-[28px] border border-slate-200/80 dark:border-neutral-800 bg-white dark:bg-[#101818] shadow-xs space-y-4">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400 pb-2 border-b border-slate-200/80 dark:border-neutral-800">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-black dark:text-white pb-2 border-b border-neutral-200 dark:border-neutral-800">
                 {isBn ? 'অর্ডার সারসংক্ষেপ' : 'Order Summary'}
               </h3>
 
@@ -163,8 +163,8 @@ export default function CartPage() {
                     onClick={() => setDeliveryZone('inside_dhaka')}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border text-center transition-all ${
                       deliveryZone === 'inside_dhaka'
-                        ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-xs'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
+                        ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-xs'
+                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     {isBn
@@ -175,8 +175,8 @@ export default function CartPage() {
                     onClick={() => setDeliveryZone('outside_dhaka')}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border text-center transition-all ${
                       deliveryZone === 'outside_dhaka'
-                        ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-xs'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
+                        ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-xs'
+                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     {isBn

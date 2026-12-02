@@ -76,13 +76,11 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
 
           <Link
             href="/products"
-            className="inline-flex p-[1.5px] rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] shadow-xs hover:shadow-md transition-all group shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-neutral-950 border border-black/85 dark:border-white/80 text-xs sm:text-[13px] font-bold text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all group shrink-0 shadow-xs"
           >
-            <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-[#0d1414] text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
-              <span>{isBn ? 'সব দেখুন' : 'See All'}</span>
-              <span className="w-5 h-5 rounded-full bg-[#002620] text-white dark:bg-white dark:text-black flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5">
-                <ChevronRight className="w-3.5 h-3.5 stroke-[2.75]" />
-              </span>
+            <span>{isBn ? 'সব দেখুন' : 'See All'}</span>
+            <span className="w-5 h-5 rounded-full bg-black text-white dark:bg-white dark:text-black group-hover:bg-white group-hover:text-[#B91C1C] flex items-center justify-center transition-all duration-200 group-hover:translate-x-0.5">
+              <ChevronRight className="w-3.5 h-3.5 stroke-[2.75]" />
             </span>
           </Link>
         </div>
@@ -153,8 +151,8 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
                 aria-label={`Go to brands page ${idx + 1}`}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   idx === activePage
-                    ? 'w-6 bg-[#0e7a80]'
-                    : 'w-1.5 bg-slate-300 dark:bg-neutral-700 hover:bg-slate-400'
+                    ? 'w-6 bg-black dark:bg-white'
+                    : 'w-1.5 bg-neutral-300 dark:bg-neutral-700 hover:bg-[#B91C1C]'
                 }`}
               />
             ))}

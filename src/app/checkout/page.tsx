@@ -241,8 +241,8 @@ export default function CheckoutPage() {
                     }}
                     className={`py-3 px-4 rounded-xl text-xs font-bold border text-left transition-all ${
                       deliveryZone === 'inside_dhaka'
-                        ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-sm'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
+                        ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
+                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     <div>
@@ -260,8 +260,8 @@ export default function CheckoutPage() {
                     onClick={() => setDeliveryZone('outside_dhaka')}
                     className={`py-3 px-4 rounded-xl text-xs font-bold border text-left transition-all ${
                       deliveryZone === 'outside_dhaka'
-                        ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-sm'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
+                        ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
+                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     <div>
@@ -416,7 +416,7 @@ export default function CheckoutPage() {
           {/* Right Summary Panel */}
           <div>
             <div className="sticky top-24 p-6 rounded-[26px] border border-slate-200/80 dark:border-neutral-800 bg-white dark:bg-[#101818] shadow-xs space-y-5">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400 pb-2 border-b border-slate-200/80 dark:border-neutral-800">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-black dark:text-white pb-2 border-b border-neutral-200 dark:border-neutral-800">
                 {isBn ? `অর্ডার রিভিউ (${cart.items.length})` : `Order Review (${cart.items.length})`}
               </h3>
 

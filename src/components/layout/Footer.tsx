@@ -104,7 +104,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="w-full bg-[#EFF4F4] dark:bg-[#090d0d] pt-6 sm:pt-8 pb-28 sm:pb-28">
+    <footer className="w-full bg-[#F6F6F7] dark:bg-black pt-6 sm:pt-8 pb-28 sm:pb-28">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-4">
         {/* Top White Rounded Card with Flowing Colorful Water Waves */}
         <div className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 shadow-[0_6px_30px_rgba(15,23,42,0.04)] dark:shadow-[0_6px_30px_rgba(0,0,0,0.35)]">

@@ -11,17 +11,17 @@ export function DealsClient({ products }: { products: Product[] }) {
   const isBn = language === 'bn';
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-[#002620] via-[#0e6b70] to-[#e55a40] text-white p-6 sm:p-11 relative overflow-hidden shadow-[0_12px_32px_rgba(0,38,32,0.16)]">
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-6 space-y-5">
+      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white p-6 sm:p-10 relative overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.16)]">
         <div className="relative z-10 max-w-xl space-y-2.5 sm:space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/25 bg-white/15 text-[10px] font-bold uppercase tracking-wider text-teal-50">
-            <Tag className="w-3.5 h-3.5 text-[#ffb499]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[10px] font-bold uppercase tracking-wider text-neutral-200">
+            <Tag className="w-3.5 h-3.5 text-white" />
             <span>{isBn ? 'সীমিত সময়ের অফার' : 'Limited Savings'}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
             {isBn ? 'এক্সক্লুসিভ ডিলস ও ডিসকাউন্ট' : 'Exclusive Deals & Discounts'}
           </h1>
-          <p className="text-xs sm:text-sm text-teal-50/90">
+          <p className="text-xs sm:text-sm text-neutral-300">
             {isBn
               ? 'সার্টিফায়েড অরিজিনাল ইলেকট্রনিক্স, হেডফোন, স্মার্ট ডিভাইস ও অ্যাক্সেসরিজের ওপর বিশেষ মূল্যছাড় উপভোগ করুন।'
               : 'Take advantage of special BDT discounts on certified authentic electronics, headphones, smart devices, and accessories.'}

@@ -102,7 +102,7 @@ export function ProductDetailsClient({
   };
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-10 sm:space-y-16">
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-8 space-y-8 sm:space-y-12">
       {/* Product Top Showcase */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 rounded-[26px] lg:rounded-[34px] bg-white dark:bg-[#101818] border border-slate-200/80 dark:border-neutral-800 p-4 sm:p-7 lg:p-9 shadow-[0_6px_28px_rgba(15,23,42,0.04)]">
         {/* Gallery */}
@@ -134,7 +134,7 @@ export function ProductDetailsClient({
               />
             )}
             {!showVideo && hasDiscount && (
-              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 sm:px-3.5 rounded-full bg-[#e55a40] text-white text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-md">
+              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 sm:px-3.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-md">
                 {isBn ? `${discountPercent}% ছাড়` : `Save ${discountPercent}%`}
               </span>
             )}
@@ -161,8 +161,8 @@ export function ProductDetailsClient({
                   }}
                   className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all shrink-0 ${
                     !showVideo && selectedImage === img.image_url
-                      ? 'border-[#0e7a80] shadow-md ring-2 ring-[#0e7a80]/20'
-                      : 'border-slate-200 dark:border-neutral-800 opacity-70 hover:opacity-100'
+                      ? 'border-black dark:border-white shadow-md ring-2 ring-black/15 dark:ring-white/20'
+                      : 'border-neutral-200 dark:border-neutral-800 opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img src={img.image_url} alt="" className="w-full h-full object-cover" />
@@ -228,32 +228,32 @@ export function ProductDetailsClient({
           </div>
 
           {/* Price Box */}
-          <div className="p-5 rounded-2xl tekzo-soft-surface border border-[#0e7a80]/20 space-y-1.5">
+          <div className="p-5 rounded-2xl bg-neutral-100/80 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
             <div className="flex items-baseline flex-wrap gap-3">
-              <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              <span className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight">
                 {formatPrice(currentPrice, settings.general.currency_symbol)}
               </span>
               {hasDiscount && (
                 <>
-                  <span className="text-lg text-slate-400 line-through">
+                  <span className="text-lg text-neutral-400 line-through">
                     {formatPrice(product.regular_price, settings.general.currency_symbol)}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#e55a40]/15 text-[#e55a40] text-xs font-extrabold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-extrabold">
                     {isBn ? `${discountPercent}% ছাড়` : `${discountPercent}% OFF`}
                   </span>
                 </>
               )}
             </div>
-            <div className="text-xs text-slate-600 dark:text-neutral-300 flex items-center gap-1.5 pt-1">
-              <Clock className="w-3.5 h-3.5 text-[#0e7a80] shrink-0" />
+            <div className="text-xs text-neutral-600 dark:text-neutral-300 flex items-center gap-1.5 pt-1">
+              <Clock className="w-3.5 h-3.5 text-black dark:text-white shrink-0" />
               <span>
                 {isBn ? (
                   <>
-                    আগামী <strong className="text-slate-900 dark:text-white">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
+                    আগামী <strong className="text-black dark:text-white">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
                   </>
                 ) : (
                   <>
-                    Order within <strong className="text-slate-900 dark:text-white">3 hours</strong> for same-day dispatch inside Dhaka
+                    Order within <strong className="text-black dark:text-white">3 hours</strong> for same-day dispatch inside Dhaka
                   </>
                 )}
               </span>
@@ -264,7 +264,7 @@ export function ProductDetailsClient({
           <div className="flex items-center gap-2">
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                currentStock > 0 ? 'bg-[#0e7a80] animate-pulse' : 'bg-red-500'
+                currentStock > 0 ? 'bg-black dark:bg-white animate-pulse' : 'bg-[#B91C1C]'
               }`}
             />
             <span className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-neutral-200">
@@ -435,7 +435,7 @@ export function ProductDetailsClient({
           {/* Technical Specifications */}
           {product.specifications.length > 0 && (
             <div className="pt-4 space-y-4">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-black dark:text-white">
                 {t.specifications}
               </h3>
               <div className="rounded-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">

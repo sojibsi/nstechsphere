@@ -29,7 +29,7 @@ export function CartDrawer() {
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200/80 dark:border-neutral-800">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#0e7a80]" />
+            <ShoppingBag className="w-5 h-5 text-black dark:text-white" />
             <h2 className="text-base font-extrabold tracking-wide text-slate-900 dark:text-white">
               {t.shoppingCart} ({cart.items.length})
             </h2>

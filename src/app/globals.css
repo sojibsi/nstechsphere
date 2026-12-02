@@ -11,24 +11,24 @@
     --border: #e5e5e5;
     --muted: #f4f4f5;
     --muted-foreground: #52525b;
-    --accent: #0e7a80;
+    --accent: #000000;
     --accent-foreground: #ffffff;
-    --tekzo-bg: #eff4f4;
-    --tekzo-primary: #e55a40;
-    --tekzo-secondary: #0e7a80;
-    --tekzo-forest: #002620;
-    --tekzo-card: #f4f5f6;
+    --tekzo-bg: #f6f6f7;
+    --tekzo-primary: #000000;
+    --tekzo-secondary: #171717;
+    --tekzo-forest: #000000;
+    --tekzo-card: #f4f4f5;
   }
 
   .dark {
-    --background: #090d0d;
+    --background: #000000;
     --foreground: #ffffff;
-    --surface: #0f1515;
-    --surface-elevated: #141c1c;
-    --border: #232d2d;
-    --muted: #141c1c;
-    --muted-foreground: #9ca3af;
-    --accent: #14b8a6;
+    --surface: #0a0a0a;
+    --surface-elevated: #121212;
+    --border: #262626;
+    --muted: #171717;
+    --muted-foreground: #a1a1aa;
+    --accent: #ffffff;
     --accent-foreground: #000000;
   }
 
@@ -230,35 +230,36 @@
   }
 }
 
-/* Tekzo-Inspired Signature Gradients & Soft Teal Surfaces */
+/* Monochrome Solid Black & White Storefront Utility Classes */
 .tekzo-gradient {
-  background: linear-gradient(90deg, #0e7a80 0%, #e55a40 100%);
+  background: #000000;
+  color: #ffffff;
+}
+
+.dark .tekzo-gradient {
+  background: #ffffff;
+  color: #000000;
 }
 
 .tekzo-gradient-hover:hover {
-  filter: brightness(1.08);
+  background: #b91c1c;
+  color: #ffffff;
 }
 
 .tekzo-gradient-text {
-  background: linear-gradient(90deg, #0e7a80 0%, #4b6b6e 48%, #e55a40 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #09090b;
 }
 
 .dark .tekzo-gradient-text {
-  background: linear-gradient(90deg, #2dd4bf 0%, #94a3b8 48%, #fb923c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #ffffff;
 }
 
 .tekzo-soft-surface {
-  background: linear-gradient(135deg, rgba(14, 122, 128, 0.14) 0%, rgba(14, 122, 128, 0.05) 100%);
+  background: #ffffff;
 }
 
 .dark .tekzo-soft-surface {
-  background: linear-gradient(135deg, rgba(14, 122, 128, 0.22) 0%, rgba(14, 122, 128, 0.08) 100%);
+  background: #111113;
 }
 
 /* ============================================================================

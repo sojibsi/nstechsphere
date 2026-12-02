@@ -21,7 +21,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
-/** Shared Tekzo Section Header with Teal-to-Coral Gradient Title & Gradient-Bordered See All Pill */
+/** Shared Monochrome Black & White Section Header + See All Pill */
 export function TekzoSectionHeader({
   title,
   href,
@@ -33,20 +33,18 @@ export function TekzoSectionHeader({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-4">
-      <h2 className="text-lg sm:text-2xl md:text-[26px] font-black tracking-tight tekzo-gradient-text">
+      <h2 className="text-lg sm:text-2xl md:text-[26px] font-black tracking-tight text-black dark:text-white">
         {title}
       </h2>
 
       {href && (
         <Link
           href={href}
-          className="inline-flex p-[1.5px] rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] shadow-xs hover:shadow-md transition-all group shrink-0"
+          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-neutral-950 border border-black/85 dark:border-white/80 text-xs sm:text-[13px] font-bold text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all group shrink-0 shadow-xs"
         >
-          <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-[#0d1414] text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
-            <span>{seeAllLabel}</span>
-            <span className="w-5 h-5 rounded-full bg-[#002620] text-white dark:bg-white dark:text-black flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5">
-              <ChevronRight className="w-3.5 h-3.5 stroke-[2.75]" />
-            </span>
+          <span>{seeAllLabel}</span>
+          <span className="w-5 h-5 rounded-full bg-black text-white dark:bg-white dark:text-black group-hover:bg-white group-hover:text-[#B91C1C] flex items-center justify-center transition-all duration-200 group-hover:translate-x-0.5">
+            <ChevronRight className="w-3.5 h-3.5 stroke-[2.75]" />
           </span>
         </Link>
       )}
@@ -54,7 +52,7 @@ export function TekzoSectionHeader({
   );
 }
 
-/** 3-Card Promo Banner Strip right below Popular Categories */
+/** 3-Card Monochrome Promo Banner Strip right below Popular Categories */
 export function PromoBannerTrio() {
   const { language } = useApp();
   const isBn = language === 'bn';
@@ -66,8 +64,7 @@ export function PromoBannerTrio() {
       title: isBn ? 'আজকের সেরা ডিসকাউন্ট' : 'Today’s Hot Discounts',
       subtitle: isBn ? 'সীমিত সময়ের জন্য বিশেষ ছাড়ে গ্যাজেট' : 'Save up to 35% on trending tech',
       cta: isBn ? 'অফার দেখুন' : 'Shop Deals',
-      bg: 'from-[#0e7a80]/15 via-white to-[#e55a40]/12 dark:from-[#0e7a80]/25 dark:via-[#111a1a] dark:to-[#e55a40]/20',
-      badgeBg: 'bg-[#e55a40] text-white',
+      darkCard: false,
       image:
         'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?q=80&w=600&auto=format&fit=crop',
     },
@@ -77,9 +74,7 @@ export function PromoBannerTrio() {
       title: isBn ? 'নতুন স্মার্ট গ্যাজেট' : 'Latest Smart Gadgets',
       subtitle: isBn ? 'আধুনিক ফিচারসহ একদম নতুন পণ্য' : 'Fresh drops with official warranty',
       cta: isBn ? 'নতুনগুলো দেখুন' : 'Explore New',
-      bg: 'from-[#002620] via-[#0a4a4e] to-[#0e7a80] text-white',
-      darkText: false,
-      badgeBg: 'bg-white/20 text-white border border-white/25',
+      darkCard: true,
       image:
         'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=600&auto=format&fit=crop',
     },
@@ -89,8 +84,7 @@ export function PromoBannerTrio() {
       title: isBn ? 'ক্রেতাদের সেরা পছন্দ' : 'Customer Favorites',
       subtitle: isBn ? 'হাজারো ক্রেতার আস্থা ও ৪.৯★ রিভিউ' : 'Most-loved gear with 4.9★ ratings',
       cta: isBn ? 'বেস্টসেলার দেখুন' : 'Shop Top Picks',
-      bg: 'from-[#e55a40]/12 via-white to-[#0e7a80]/15 dark:from-[#e55a40]/20 dark:via-[#111a1a] dark:to-[#0e7a80]/25',
-      badgeBg: 'bg-[#0e7a80] text-white',
+      darkCard: false,
       image:
         'https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=600&auto=format&fit=crop',
     },
@@ -100,66 +94,67 @@ export function PromoBannerTrio() {
     <section className="w-full py-1 sm:py-2">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-          {cards.map((card) => {
-            const isDarkCard = card.darkText === false;
-            return (
-              <Link
-                key={card.href}
-                href={card.href}
-                className={`group relative overflow-hidden rounded-[22px] lg:rounded-[26px] bg-gradient-to-br ${card.bg} border ${
-                  isDarkCard
-                    ? 'border-white/15'
-                    : 'border-slate-200/80 dark:border-neutral-800'
-                } p-4 sm:p-5 flex items-center justify-between gap-3 shadow-[0_4px_18px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(185,28,28,0.16)] hover:border-[#B91C1C]/45 hover:-translate-y-0.5 transition-all duration-300`}
-              >
-                <div className="space-y-1.5 flex-1 min-w-0 z-10">
-                  <span
-                    className={`inline-block px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider ${card.badgeBg}`}
-                  >
-                    {card.tag}
-                  </span>
-                  <h3
-                    className={`text-sm sm:text-base font-black leading-snug ${
-                      isDarkCard ? 'text-white' : 'text-slate-900 dark:text-white'
-                    }`}
-                  >
-                    {card.title}
-                  </h3>
-                  <p
-                    className={`text-[11px] sm:text-xs leading-snug line-clamp-2 ${
-                      isDarkCard ? 'text-teal-100/85' : 'text-slate-600 dark:text-neutral-300'
-                    }`}
-                  >
-                    {card.subtitle}
-                  </p>
-                  <div
-                    className={`pt-1 inline-flex items-center gap-1 text-xs font-extrabold ${
-                      isDarkCard ? 'text-[#ffb499]' : 'text-[#0e7a80] dark:text-teal-400'
-                    }`}
-                  >
-                    <span>{card.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
+          {cards.map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className={`group relative overflow-hidden rounded-[22px] lg:rounded-[26px] border p-4 sm:p-5 flex items-center justify-between gap-3 shadow-[0_4px_18px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_30px_rgba(185,28,28,0.16)] hover:border-[#B91C1C]/50 hover:-translate-y-0.5 transition-all duration-300 ${
+                card.darkCard
+                  ? 'bg-gradient-to-br from-black via-neutral-900 to-neutral-800 text-white border-neutral-800'
+                  : 'bg-white dark:bg-neutral-950 text-black dark:text-white border-neutral-200 dark:border-neutral-800'
+              }`}
+            >
+              <div className="space-y-1.5 flex-1 min-w-0 z-10">
+                <span
+                  className={`inline-block px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider ${
+                    card.darkCard
+                      ? 'bg-white text-black'
+                      : 'bg-black text-white dark:bg-white dark:text-black'
+                  }`}
+                >
+                  {card.tag}
+                </span>
+                <h3
+                  className={`text-sm sm:text-base font-black leading-snug group-hover:text-[#B91C1C] transition-colors ${
+                    card.darkCard ? 'text-white group-hover:text-[#F87171]' : 'text-black dark:text-white'
+                  }`}
+                >
+                  {card.title}
+                </h3>
+                <p
+                  className={`text-[11px] sm:text-xs leading-snug line-clamp-2 ${
+                    card.darkCard ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-400'
+                  }`}
+                >
+                  {card.subtitle}
+                </p>
+                <div
+                  className={`pt-1 inline-flex items-center gap-1 text-xs font-extrabold group-hover:text-[#B91C1C] transition-colors ${
+                    card.darkCard ? 'text-white group-hover:text-[#F87171]' : 'text-black dark:text-white'
+                  }`}
+                >
+                  <span>{card.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                 </div>
+              </div>
 
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 bg-white/80 dark:bg-neutral-900 border border-white/50 shadow-sm">
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                </div>
-              </Link>
-            );
-          })}
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 shadow-sm">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  loading="lazy"
+                />
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/** Tekzo Signature Bento Promo Grid (Left ~70% Wide Showcase + Right ~30% 2 Stacked Cards) */
+/** Monochrome Bento Promo Grid (Wide Left Showcase + 2 Stacked Right Cards) */
 export function BentoShowcaseGrid() {
   const { language } = useApp();
   const isBn = language === 'bn';
@@ -171,30 +166,30 @@ export function BentoShowcaseGrid() {
           {/* Wide Left Banner (col-span-8) */}
           <Link
             href="/products"
-            className="group relative lg:col-span-8 rounded-[24px] lg:rounded-[32px] overflow-hidden bg-gradient-to-r from-[#002620] via-[#0b5c60] to-[#0e7a80] text-white p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-[0_10px_30px_rgba(0,38,32,0.14)] min-h-[240px] sm:min-h-[280px]"
+            className="group relative lg:col-span-8 rounded-[24px] lg:rounded-[32px] overflow-hidden bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-[0_10px_30px_rgba(0,0,0,0.16)] min-h-[240px] sm:min-h-[280px]"
           >
             <div className="relative z-10 space-y-3 max-w-md text-center sm:text-left">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-teal-100">
-                <Zap className="w-3.5 h-3.5 text-[#ffb499]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-bold text-neutral-200">
+                <Zap className="w-3.5 h-3.5 text-white" />
                 <span>{isBn ? 'হোম ও লাইফস্টাইল কালেকশন' : 'Smart Home & Lifestyle'}</span>
               </span>
               <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight">
                 {isBn ? 'দৈনন্দিন জীবন হোক আরও সহজ ও স্মার্ট!' : 'Make Everyday Living Smarter & Easier!'}
               </h3>
-              <p className="text-xs sm:text-sm text-teal-100/85 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                 {isBn
                   ? 'কিচেন গ্রাইন্ডার, ব্লেন্ডার, স্মার্ট অ্যাক্সেসরিজ থেকে শুরু করে আধুনিক সব হোম ইলেকট্রনিক্স এখন এক জায়গায়।'
                   : 'From high-power kitchen grinders and smart home essentials to daily tech gear — all verified authentic.'}
               </p>
               <div className="pt-1">
-                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#e55a40] to-[#ee8045] text-white text-xs sm:text-sm font-extrabold shadow-md group-hover:brightness-110 transition-all">
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black group-hover:bg-[#B91C1C] group-hover:text-white text-xs sm:text-sm font-extrabold shadow-md transition-all">
                   <span>{isBn ? 'সব গ্যাজেট দেখুন' : 'Shop Collection'}</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
             </div>
 
-            <div className="relative z-10 w-full sm:w-56 md:w-64 lg:w-72 aspect-[4/3] rounded-2xl overflow-hidden border border-white/20 shadow-2xl shrink-0">
+            <div className="relative z-10 w-full sm:w-56 md:w-64 lg:w-72 aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 shadow-2xl shrink-0">
               <img
                 src="https://images.unsplash.com/photo-1558089687-f282ffcbc126?q=80&w=900&auto=format&fit=crop"
                 alt="Smart Home Electronics"
@@ -209,21 +204,21 @@ export function BentoShowcaseGrid() {
             {/* Top Mini Promo */}
             <Link
               href="/category"
-              className="group relative overflow-hidden rounded-[22px] lg:rounded-[28px] bg-white dark:bg-[#111a1a] border border-slate-200/80 dark:border-neutral-800 p-5 flex items-center justify-between gap-3 shadow-xs hover:shadow-[0_12px_28px_rgba(185,28,28,0.15)] hover:border-[#B91C1C]/45 transition-all"
+              className="group relative overflow-hidden rounded-[22px] lg:rounded-[28px] bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-5 flex items-center justify-between gap-3 shadow-xs hover:shadow-[0_12px_28px_rgba(185,28,28,0.15)] hover:border-[#B91C1C]/50 transition-all"
             >
               <div className="space-y-1 min-w-0">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
                   {isBn ? 'অডিও ও স্মার্টওয়াচ' : 'AUDIO & WEARABLES'}
                 </span>
-                <h4 className="text-base font-black text-slate-900 dark:text-white leading-snug">
+                <h4 className="text-base font-black text-black dark:text-white group-hover:text-[#B91C1C] transition-colors leading-snug">
                   {isBn ? 'প্রিমিয়াম সাউন্ড গিয়ার' : 'Crystal Clear Audio Gear'}
                 </h4>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#e55a40] pt-1">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-black dark:text-white group-hover:text-[#B91C1C] transition-colors pt-1">
                   <span>{isBn ? 'এক্সপ্লোর করুন' : 'Explore Now'}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
-              <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-[#F4F5F6] dark:bg-neutral-900">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-neutral-100 dark:bg-neutral-900">
                 <img
                   src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=500&auto=format&fit=crop"
                   alt="Audio Gear"
@@ -236,21 +231,21 @@ export function BentoShowcaseGrid() {
             {/* Bottom Mini Promo */}
             <Link
               href="/deals"
-              className="group relative overflow-hidden rounded-[22px] lg:rounded-[28px] bg-gradient-to-br from-[#e55a40]/15 via-white to-[#0e7a80]/15 dark:from-[#e55a40]/20 dark:via-[#111a1a] dark:to-[#0e7a80]/20 border border-[#e55a40]/20 p-5 flex items-center justify-between gap-3 shadow-xs hover:shadow-[0_12px_28px_rgba(229,90,64,0.14)] transition-all"
+              className="group relative overflow-hidden rounded-[22px] lg:rounded-[28px] bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-5 flex items-center justify-between gap-3 shadow-xs hover:shadow-[0_12px_28px_rgba(185,28,28,0.15)] hover:border-[#B91C1C]/50 transition-all"
             >
               <div className="space-y-1 min-w-0">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#e55a40]">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
                   {isBn ? 'স্পেশাল সেভিংস' : 'SPECIAL SAVINGS'}
                 </span>
-                <h4 className="text-base font-black text-slate-900 dark:text-white leading-snug">
+                <h4 className="text-base font-black text-black dark:text-white group-hover:text-[#B91C1C] transition-colors leading-snug">
                   {isBn ? 'ফ্রি ডেলিভারি ও ডিসকাউন্ট' : 'Free Delivery & Mega Deals'}
                 </h4>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0e7a80] dark:text-teal-400 pt-1">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-black dark:text-white group-hover:text-[#B91C1C] transition-colors pt-1">
                   <span>{isBn ? 'অফার দেখুন' : 'View Deals'}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
-              <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-white dark:bg-neutral-900">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-neutral-100 dark:bg-neutral-900">
                 <img
                   src="https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?q=80&w=500&auto=format&fit=crop"
                   alt="Power & Accessories"
@@ -266,7 +261,7 @@ export function BentoShowcaseGrid() {
   );
 }
 
-/** Wide Horizontal Tekzo Dark-Teal-to-Coral Promo Strip */
+/** Wide Horizontal Monochrome Black Express Delivery Promo Strip */
 export function ExpressDeliveryBanner() {
   const { language, settings } = useApp();
   const isBn = language === 'bn';
@@ -276,10 +271,10 @@ export function ExpressDeliveryBanner() {
   return (
     <section className="w-full py-2 sm:py-3">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
-        <div className="relative overflow-hidden rounded-[24px] lg:rounded-[32px] bg-gradient-to-r from-[#002620] via-[#0e6b70] to-[#c94b34] text-white px-6 sm:px-10 py-6 sm:py-8 flex flex-col md:flex-row items-center justify-between gap-5 shadow-[0_12px_32px_rgba(0,38,32,0.16)]">
+        <div className="relative overflow-hidden rounded-[24px] lg:rounded-[32px] bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white px-6 sm:px-10 py-6 sm:py-8 flex flex-col md:flex-row items-center justify-between gap-5 shadow-[0_12px_32px_rgba(0,0,0,0.16)]">
           <div className="space-y-1.5 text-center md:text-left max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-teal-50">
-              <Truck className="w-3.5 h-3.5 text-[#ffb499]" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-bold text-neutral-200">
+              <Truck className="w-3.5 h-3.5 text-white" />
               <span>{isBn ? '৬৪ জেলায় এক্সপ্রেস হোম ডেলিভারি' : 'Express Delivery Across 64 Districts'}</span>
             </div>
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight">
@@ -287,7 +282,7 @@ export function ExpressDeliveryBanner() {
                 ? 'দ্রুত হোম ডেলিভারি ও ক্যাশ অন ডেলিভারি সুবিধা'
                 : 'Fast Express Delivery & Cash on Delivery Nationwide'}
             </h3>
-            <p className="text-xs sm:text-sm text-teal-50/90 leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
               {isBn
                 ? `ঢাকার ভেতরে ২৪–৪৮ ঘণ্টায় এক্সপ্রেস ডেলিভারি (৳${insideFee}) এবং ঢাকার বাইরে সারাদেশে (৳${outsideFee})। ১০০% অরিজিনাল পণ্য ও অফিসিয়াল ওয়ারেন্টি নিশ্চয়তা।`
                 : `24–48h Express Delivery inside Dhaka (৳${insideFee}) and fast courier nationwide (৳${outsideFee}). 100% genuine products backed by official warranty.`}
@@ -297,14 +292,14 @@ export function ExpressDeliveryBanner() {
           <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-black text-white hover:bg-[#B91C1C] text-xs sm:text-sm font-black shadow-md active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-black hover:bg-[#B91C1C] hover:text-white text-xs sm:text-sm font-black shadow-md active:scale-[0.98] transition-all"
             >
               <span>{isBn ? 'এখনই অর্ডার করুন' : 'Order Now'}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/track-order"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold transition-all"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/12 hover:bg-[#B91C1C] hover:border-[#B91C1C] border border-white/25 text-white text-xs sm:text-sm font-bold transition-all"
             >
               <span>{isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Order'}</span>
             </Link>
@@ -315,7 +310,7 @@ export function ExpressDeliveryBanner() {
   );
 }
 
-/** Tekzo 5-Column Soft-Teal Trust / Feature Strip */
+/** 5-Column Monochrome Trust / Feature Strip */
 export function TrustFeatureStrip() {
   const { language } = useApp();
   const isBn = language === 'bn';
@@ -351,7 +346,7 @@ export function TrustFeatureStrip() {
   return (
     <section className="w-full py-2 sm:py-4">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
-        <div className="rounded-[26px] lg:rounded-[36px] tekzo-soft-surface border border-[#0e7a80]/15 dark:border-[#0e7a80]/30 px-5 sm:px-8 lg:px-10 py-8 sm:py-11">
+        <div className="rounded-[26px] lg:rounded-[36px] bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 px-5 sm:px-8 lg:px-10 py-8 sm:py-11 shadow-xs">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-7">
             {features.map((feat, idx) => {
               const Icon = feat.icon;
@@ -360,13 +355,13 @@ export function TrustFeatureStrip() {
                   key={idx}
                   className="flex flex-col items-center text-center space-y-2.5 group"
                 >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#0e7a80] text-white flex items-center justify-center shadow-[0_8px_20px_rgba(14,122,128,0.28)] group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black text-white dark:bg-white dark:text-black group-hover:bg-[#B91C1C] group-hover:text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-all duration-300">
                     <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white tracking-tight">
+                  <h3 className="text-xs sm:text-sm font-black text-black dark:text-white tracking-tight">
                     {feat.title}
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-neutral-300 leading-relaxed max-w-[200px]">
+                  <p className="text-[11px] sm:text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-[200px]">
                     {feat.desc}
                   </p>
                 </div>
@@ -379,7 +374,7 @@ export function TrustFeatureStrip() {
   );
 }
 
-/** Tekzo Signature "Why Smart Shoppers Choose NS TechSphere?" 12-Col Bento Grid */
+/** Monochrome "Why Smart Shoppers Choose NS TechSphere?" 12-Col Bento Grid */
 export function WhyChooseUsBento() {
   const { language } = useApp();
   const isBn = language === 'bn';
@@ -436,18 +431,12 @@ export function WhyChooseUsBento() {
     <section className="w-full py-4 sm:py-6">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-1.5">
-          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            {isBn ? (
-              <>
-                স্মার্ট ক্রেতারা কেন <span className="text-[#0e7a80] dark:text-teal-400">NS TechSphere</span> বেছে নেন?
-              </>
-            ) : (
-              <>
-                Why Smart Shoppers Choose <span className="text-[#0e7a80] dark:text-teal-400">NS TechSphere</span>?
-              </>
-            )}
+          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-black dark:text-white">
+            {isBn
+              ? 'স্মার্ট ক্রেতারা কেন NS TechSphere বেছে নেন?'
+              : 'Why Smart Shoppers Choose NS TechSphere?'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-400">
+          <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
             {isBn
               ? 'মানসম্মত গ্যাজেট, দ্রুত ডেলিভারি এবং বিশ্বস্ত কাস্টমার সার্ভিসের এক অনন্য সমন্বয়।'
               : 'Trusted across Bangladesh for authentic electronics, fair pricing, and responsive after-sales care.'}
@@ -462,15 +451,15 @@ export function WhyChooseUsBento() {
               return (
                 <div
                   key={idx}
-                  className="rounded-[24px] lg:rounded-[30px] tekzo-soft-surface border border-[#0e7a80]/15 dark:border-[#0e7a80]/30 p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3"
+                  className="group rounded-[24px] lg:rounded-[30px] bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 hover:border-[#B91C1C]/45 p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3 transition-colors shadow-xs"
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-[#0e7a80] text-white flex items-center justify-center shadow-md">
+                  <div className="w-12 h-12 rounded-2xl bg-black text-white dark:bg-white dark:text-black group-hover:bg-[#B91C1C] group-hover:text-white flex items-center justify-center shadow-md transition-colors">
                     <Icon className="w-6 h-6" />
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                  <h3 className="text-base sm:text-lg font-black text-black dark:text-white">
                     {card.title}
                   </h3>
-                  <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-neutral-300 leading-relaxed">
+                  <p className="text-xs sm:text-[13.5px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
                     {card.desc}
                   </p>
                 </div>
@@ -485,16 +474,16 @@ export function WhyChooseUsBento() {
               return (
                 <div
                   key={idx}
-                  className="rounded-[22px] lg:rounded-[26px] tekzo-soft-surface border border-[#0e7a80]/15 dark:border-[#0e7a80]/30 p-4 sm:p-5 flex items-start gap-4 hover:border-[#B91C1C]/45 transition-colors"
+                  className="group rounded-[22px] lg:rounded-[26px] bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 sm:p-5 flex items-start gap-4 hover:border-[#B91C1C]/45 transition-colors shadow-xs"
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-white dark:bg-[#0d1616] border border-[#0e7a80]/20 text-[#0e7a80] dark:text-teal-400 flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-11 h-11 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-black dark:text-white group-hover:bg-[#B91C1C] group-hover:text-white group-hover:border-[#B91C1C] flex items-center justify-center shrink-0 transition-colors">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                    <h3 className="text-sm sm:text-base font-black text-black dark:text-white">
                       {card.title}
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-neutral-300 leading-relaxed">
+                    <p className="text-xs sm:text-[13px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
                       {card.desc}
                     </p>
                   </div>
@@ -508,7 +497,7 @@ export function WhyChooseUsBento() {
   );
 }
 
-/** Tekzo Interactive 2-Column FAQ Accordion (10 Real NS TechSphere FAQs) */
+/** Monochrome Interactive 2-Column FAQ Accordion (10 Real NS TechSphere FAQs) */
 export function HomeFaqSection() {
   const { language, settings } = useApp();
   const isBn = language === 'bn';
@@ -552,8 +541,8 @@ export function HomeFaqSection() {
     {
       q: isBn ? 'আমার অর্ডারটির বর্তমান অবস্থা কীভাবে জানবো?' : 'How can I track my order status?',
       a: isBn
-        ? 'আমাদের ওয়েবসাইটের "অর্ডার ট্র্যাক করুন" পেজে গিয়ে আপনার অর্ডার নম্বর বা ফোন নম্বর দিলেই রিয়েল-টাইম ডেলিভারি স্ট্যাটাস দেখতে পারবেন।'
-        : 'Visit our "Track Order" page and enter your order ID or phone number anytime to see live confirmation and courier updates.',
+        ? 'আমাদের ওয়েবসাইটের প্রোফাইল মেনুর "অর্ডার ট্র্যাক করুন" পেজে গিয়ে আপনার অর্ডার নম্বর বা ফোন নম্বর দিলেই রিয়েল-টাইম ডেলিভারি স্ট্যাটাস দেখতে পারবেন।'
+        : 'Open "Track My Order" from the Profile menu and enter your order ID or phone number anytime to see live confirmation and courier updates.',
     },
     {
       q: isBn ? 'ডেলিভারির সময় কি পণ্য চেক করে নেওয়া যাবে?' : 'Can I check my product upon delivery?',
@@ -585,18 +574,10 @@ export function HomeFaqSection() {
     <section className="w-full py-4 sm:py-6">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-1.5">
-          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            {isBn ? (
-              <>
-                সাধারণ <span className="text-[#0e7a80] dark:text-teal-400">জিজ্ঞাসা</span> (FAQs)
-              </>
-            ) : (
-              <>
-                Frequently Asked <span className="text-[#0e7a80] dark:text-teal-400">Questions</span> (FAQs)
-              </>
-            )}
+          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-black dark:text-white">
+            {isBn ? 'সাধারণ জিজ্ঞাসা (FAQs)' : 'Frequently Asked Questions (FAQs)'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-400">
+          <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
             {isBn
               ? 'অর্ডার, ডেলিভারি, ওয়ারেন্টি ও পেমেন্ট সম্পর্কিত আপনার সব প্রশ্নের উত্তর।'
               : 'Quick answers about ordering, nationwide delivery, payments, and warranty at NS TechSphere.'}
@@ -609,26 +590,26 @@ export function HomeFaqSection() {
             return (
               <div
                 key={idx}
-                className={`rounded-2xl md:rounded-[22px] tekzo-soft-surface border transition-all duration-200 ${
+                className={`rounded-2xl md:rounded-[22px] bg-white dark:bg-neutral-950 border transition-all duration-200 ${
                   isOpen
-                    ? 'border-[#0e7a80]/45 shadow-[0_8px_24px_rgba(14,122,128,0.10)]'
-                    : 'border-[#0e7a80]/15 dark:border-[#0e7a80]/25 hover:border-[#B91C1C]/45'
+                    ? 'border-black dark:border-white shadow-sm'
+                    : 'border-neutral-200 dark:border-neutral-800 hover:border-[#B91C1C]/45'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 text-left focus:outline-none"
+                  className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 text-left focus:outline-none group"
                 >
-                  <span className="text-xs sm:text-[14px] font-bold text-slate-900 dark:text-white leading-snug">
+                  <span className="text-xs sm:text-[14px] font-bold text-black dark:text-white group-hover:text-[#B91C1C] transition-colors leading-snug">
                     {item.q}
                   </span>
                   <span
                     className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
                       isOpen
-                        ? 'bg-[#0e7a80] text-white rotate-180'
-                        : 'bg-white dark:bg-[#0d1616] text-[#0e7a80] dark:text-teal-400 border border-[#0e7a80]/20'
+                        ? 'bg-black text-white dark:bg-white dark:text-black rotate-180'
+                        : 'bg-neutral-100 dark:bg-neutral-900 text-black dark:text-white border border-neutral-200 dark:border-neutral-800 group-hover:bg-[#B91C1C] group-hover:text-white group-hover:border-[#B91C1C]'
                     }`}
                   >
                     <ChevronDown className="w-4 h-4 stroke-[2.5]" />
@@ -641,7 +622,7 @@ export function HomeFaqSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-4 sm:px-5 pb-4 pt-0.5 text-xs sm:text-[13px] text-slate-600 dark:text-neutral-300 leading-relaxed border-t border-[#0e7a80]/10">
+                    <div className="px-4 sm:px-5 pb-4 pt-1 text-xs sm:text-[13px] text-neutral-600 dark:text-neutral-300 leading-relaxed border-t border-neutral-100 dark:border-neutral-900">
                       {item.a}
                     </div>
                   </div>
@@ -655,7 +636,7 @@ export function HomeFaqSection() {
   );
 }
 
-/** Tekzo Collapsible SEO "More About NS TechSphere" Block */
+/** Monochrome Collapsible SEO "More About NS TechSphere" Block */
 export function CollapsibleSeoAbout() {
   const { language } = useApp();
   const isBn = language === 'bn';
@@ -667,18 +648,18 @@ export function CollapsibleSeoAbout() {
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-neutral-200 hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-neutral-800 dark:text-neutral-200 hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors"
         >
           <span>{isBn ? 'NS TechSphere সম্পর্কে আরও জানুন' : 'More About NS TechSphere'}</span>
           <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ${expanded ? 'rotate-180 text-[#0e7a80]' : ''}`}
+            className={`w-4 h-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
           />
         </button>
 
         {expanded && (
-          <div className="mt-3 rounded-[22px] bg-white dark:bg-[#111a1a] border border-slate-200/80 dark:border-neutral-800 p-5 sm:p-7 space-y-3 text-xs sm:text-[13.5px] text-slate-600 dark:text-neutral-300 leading-relaxed shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
-            <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0e7a80] shrink-0" />
+          <div className="mt-3 rounded-[22px] bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-5 sm:p-7 space-y-3 text-xs sm:text-[13.5px] text-neutral-600 dark:text-neutral-300 leading-relaxed shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
+            <h3 className="text-sm sm:text-base font-black text-black dark:text-white flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-black dark:text-white shrink-0" />
               <span>
                 {isBn
                   ? 'NS TechSphere — বাংলাদেশে আধুনিক গ্যাজেট ও ইলেকট্রনিক্সের বিশ্বস্ত ঠিকানা'
