@@ -239,10 +239,10 @@ export default function CheckoutPage() {
                       setDivision('Dhaka');
                       setDistrict('Dhaka');
                     }}
-                    className={`py-3 px-4 rounded-xl text-xs font-semibold border text-left transition-all ${
+                    className={`py-3 px-4 rounded-xl text-xs font-bold border text-left transition-all ${
                       deliveryZone === 'inside_dhaka'
-                        ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
-                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-500'
+                        ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-sm'
+                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#0e7a80]/50'
                     }`}
                   >
                     <div>
@@ -258,10 +258,10 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setDeliveryZone('outside_dhaka')}
-                    className={`py-3 px-4 rounded-xl text-xs font-semibold border text-left transition-all ${
+                    className={`py-3 px-4 rounded-xl text-xs font-bold border text-left transition-all ${
                       deliveryZone === 'outside_dhaka'
-                        ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
-                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-500'
+                        ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-sm'
+                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#0e7a80]/50'
                     }`}
                   >
                     <div>
@@ -415,8 +415,8 @@ export default function CheckoutPage() {
 
           {/* Right Summary Panel */}
           <div>
-            <div className="sticky top-24 p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 space-y-5">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-foreground pb-2 border-b border-neutral-200 dark:border-neutral-800">
+            <div className="sticky top-24 p-6 rounded-[26px] border border-slate-200/80 dark:border-neutral-800 bg-white dark:bg-[#101818] shadow-xs space-y-5">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400 pb-2 border-b border-slate-200/80 dark:border-neutral-800">
                 {isBn ? `অর্ডার রিভিউ (${cart.items.length})` : `Order Review (${cart.items.length})`}
               </h3>
 
@@ -478,7 +478,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-smooth flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(14,122,128,0.28)] disabled:opacity-50"
               >
                 <span>
                   {isSubmitting

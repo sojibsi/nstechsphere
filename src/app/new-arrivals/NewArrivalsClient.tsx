@@ -65,12 +65,12 @@ function NewArrivalsContent({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsFilterDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-btn text-xs font-bold text-foreground transition-all hover:scale-105 active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#101818] border border-teal-900/15 dark:border-neutral-700 text-xs font-bold text-slate-800 dark:text-white hover:border-[#0e7a80] transition-all active:scale-95 shadow-xs"
           >
-            <Filter className="w-3.5 h-3.5" />
+            <Filter className="w-3.5 h-3.5 text-[#0e7a80]" />
             <span>{isBn ? 'ফিল্টার' : 'Filters'}</span>
             {activeFilterCount > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] font-black flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#e55a40] text-white text-[10px] font-black flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}

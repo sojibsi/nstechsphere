@@ -10,13 +10,18 @@ export default async function HomePage() {
   const categories = db.getCategories();
   const brands = db.getBrands();
 
-  const featured = products.filter((p) => p.is_featured);
-  const newArrivals = products.slice(0, 4);
+  const featuredList = products.filter((p) => p.is_featured);
+  const featured = (featuredList.length > 0 ? featuredList : products).slice(0, 10);
+  const newArrivals = products.slice(0, 10);
+  const deals = products
+    .filter((p) => p.sale_price !== undefined && p.sale_price !== null && p.sale_price < p.regular_price)
+    .slice(0, 5);
 
   return (
     <HomeClient
       featured={featured}
       newArrivals={newArrivals}
+      deals={deals}
       categories={categories}
       brands={brands}
     />

@@ -20,7 +20,7 @@ const config: Config = {
         "muted-foreground": "var(--muted-foreground)",
         accent: "var(--accent)",
         "accent-foreground": "var(--accent-foreground)",
-        // Official NS TechSphere Palette
+        // Official NS TechSphere & Tekzo-Inspired Palette
         brand: {
           navy: "#101C32",
           blue: "#1677FF",
@@ -28,6 +28,15 @@ const config: Config = {
           dark: "#0B1220",
           light: "#F5F8FC",
           secondary: "#64748B",
+        },
+        tekzo: {
+          bg: "#EFF4F4",
+          card: "#F4F5F6",
+          primary: "#E55A40",
+          primaryHover: "#EE8045",
+          secondary: "#0E7A80",
+          tealText: "#0B666B",
+          forest: "#002620",
         },
       },
       fontFamily: {

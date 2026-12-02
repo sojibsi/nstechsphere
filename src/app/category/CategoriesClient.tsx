@@ -22,15 +22,15 @@ export function CategoriesClient({ categories }: { categories: Category[] }) {
       </nav>
 
       {/* Hero Banner */}
-      <div className="rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 liquid-glass-elevated p-6 sm:p-10 relative overflow-hidden">
-        <div className="max-w-xl space-y-2 relative z-10">
-          <div className="inline-flex items-center px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
+      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-[#002620] via-[#0b5c60] to-[#0e7a80] text-white p-6 sm:p-10 relative overflow-hidden shadow-[0_12px_32px_rgba(0,38,32,0.14)]">
+        <div className="max-w-xl space-y-2.5 relative z-10">
+          <div className="inline-flex items-center px-3 py-1 rounded-full border border-white/25 bg-white/12 text-[10px] font-bold uppercase tracking-wider text-teal-100">
             <span>{isBn ? 'পণ্য ক্যাটালগ' : 'Product Catalog'}</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             {isBn ? 'সকল ক্যাটাগরি দেখুন' : 'Explore All Categories'}
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-teal-50/85 leading-relaxed">
             {isBn
               ? 'অরিজিনাল গ্যাজেট, মোবাইল অ্যাক্সেসরিজ, অডিও ডিভাইস এবং স্মার্ট হোম প্রযুক্তির সম্পূর্ণ কালেকশন ব্রাউজ করুন।'
               : 'Browse our complete selection of authentic gadgets, mobile accessories, audio, and smart home technology.'}
@@ -43,8 +43,8 @@ export function CategoriesClient({ categories }: { categories: Category[] }) {
         {categories.map((cat) => (
           <Link
             key={cat.id}
-            href={`/products?category=${cat.slug}`}
-            className="group rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 liquid-glass hover:border-black dark:hover:border-white transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl"
+            href={`/category/${cat.slug}`}
+            className="group rounded-[22px] sm:rounded-[26px] border border-slate-200/80 dark:border-neutral-800 bg-white dark:bg-[#101818] hover:border-[#0e7a80]/60 transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between overflow-hidden shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(14,122,128,0.13)] hover:-translate-y-0.5"
           >
             <div className="space-y-3">
               <div className="relative aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800">

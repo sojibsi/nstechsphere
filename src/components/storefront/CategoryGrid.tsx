@@ -97,25 +97,25 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
   return (
     <section
       id="categories"
-      className="w-full bg-[#f2f5f7] dark:bg-neutral-950/70 border-y border-slate-200/70 dark:border-neutral-900 py-6 sm:py-8"
+      className="w-full py-2 sm:py-4"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={() => setIsPaused(true)}
     >
-      <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-5">
-        {/* Header Row: Gradient Title + Signature Gradient-Bordered See All Pill */}
+      <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-4">
+        {/* Header Row: Tekzo Gradient Title + Signature Gradient-Bordered See All Pill */}
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg sm:text-2xl md:text-[26px] font-black tracking-tight bg-gradient-to-r from-[#0f766e] via-[#475569] to-[#ea580c] bg-clip-text text-transparent">
+          <h2 className="text-lg sm:text-2xl md:text-[26px] font-black tracking-tight tekzo-gradient-text">
             {isBn ? 'জনপ্রিয় ক্যাটাগরি সমূহ' : 'Shop By Popular Categories'}
           </h2>
 
           <Link
             href="/category"
-            className="inline-flex p-[1.5px] rounded-full bg-gradient-to-r from-[#0f766e] via-[#2b7a78] to-[#ea580c] shadow-xs hover:shadow-md transition-all group shrink-0"
+            className="inline-flex p-[1.5px] rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] shadow-xs hover:shadow-md transition-all group shrink-0"
           >
-            <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-neutral-950 text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
+            <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-[#0d1414] text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
               <span>{isBn ? 'সব দেখুন' : 'See All'}</span>
-              <span className="w-5 h-5 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#002620] text-white dark:bg-white dark:text-black flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5">
                 <ChevronRight className="w-3.5 h-3.5 stroke-[2.75]" />
               </span>
             </span>

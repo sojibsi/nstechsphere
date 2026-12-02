@@ -110,12 +110,12 @@ function ProductsContent({
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           <button
             onClick={() => setIsFilterDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-btn text-xs font-bold text-foreground transition-all hover:scale-105 active:scale-95 shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#101818] border border-teal-900/15 dark:border-neutral-700 text-xs font-bold text-slate-800 dark:text-white hover:border-[#0e7a80] transition-all active:scale-95 shadow-xs"
           >
-            <Filter className="w-3.5 h-3.5" />
+            <Filter className="w-3.5 h-3.5 text-[#0e7a80]" />
             <span>{language === 'bn' ? 'ফিল্টার' : 'Filters'}</span>
             {activeFilterCount > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] font-black flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#e55a40] text-white text-[10px] font-black flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
@@ -316,7 +316,7 @@ function ProductsContent({
             <div className="p-4 sm:p-5 border-t border-neutral-200 dark:border-neutral-800">
               <button
                 onClick={() => setIsFilterDrawerOpen(false)}
-                className="w-full py-3 rounded-2xl bg-black text-white dark:bg-white dark:text-black text-xs font-black uppercase tracking-wider shadow-lg hover:opacity-90 transition-opacity"
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs font-black uppercase tracking-wider shadow-lg hover:brightness-110 transition-all"
               >
                 {language === 'bn'
                   ? `${sortedProducts.length}টি পণ্য দেখুন`

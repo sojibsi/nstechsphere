@@ -23,17 +23,17 @@ export function StorefrontShell({
 
   if (isAdmin) {
     // Return ONLY the clean admin layout without storefront header, footer, or buttons
-    return <div className="min-h-screen w-full">{children}</div>;
+    return <div className="min-h-screen w-full bg-white dark:bg-black text-foreground">{children}</div>;
   }
 
-  // Storefront customer layout
+  // Storefront customer layout with Tekzo cool mint-gray backdrop
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[#EFF4F4] dark:bg-[#090d0d] text-slate-900 dark:text-white">
       <Header initialCategories={initialCategories} />
-      <main className="flex-1 pb-16 md:pb-0">{children}</main>
+      <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <Footer />
       <CartDrawer />
       <WhatsAppButton />
-    </>
+    </div>
   );
 }

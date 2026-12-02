@@ -23,21 +23,21 @@ export function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md h-full liquid-glass-elevated border-l border-neutral-300 dark:border-neutral-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300"
+        className="w-full max-w-md h-full bg-white dark:bg-[#0f1717] border-l border-teal-900/15 dark:border-neutral-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200/80 dark:border-neutral-800">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-foreground" />
-            <h2 className="text-base font-semibold tracking-wide">
+            <ShoppingBag className="w-5 h-5 text-[#0e7a80]" />
+            <h2 className="text-base font-extrabold tracking-wide text-slate-900 dark:text-white">
               {t.shoppingCart} ({cart.items.length})
             </h2>
           </div>
           <button
             onClick={() => setIsCartDrawerOpen(false)}
             aria-label="Close cart"
-            className="p-1.5 rounded-full liquid-glass-btn text-neutral-400 hover:text-foreground transition-colors"
+            className="p-1.5 rounded-full bg-[#EFF4F4] dark:bg-neutral-800 text-slate-500 hover:text-[#e55a40] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -153,7 +153,7 @@ export function CartDrawer() {
             <Link
               href="/checkout"
               onClick={() => setIsCartDrawerOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl liquid-glass-primary font-bold text-xs tracking-wider uppercase mt-4 shadow-md"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white font-extrabold text-xs tracking-wider uppercase mt-4 shadow-md hover:brightness-110 transition-all"
             >
               <span>{t.checkout}</span>
               <ArrowRight className="w-4 h-4" />

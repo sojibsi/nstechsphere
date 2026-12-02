@@ -104,10 +104,10 @@ export function ProductDetailsClient({
   return (
     <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-10 sm:space-y-16">
       {/* Product Top Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 rounded-[26px] lg:rounded-[34px] bg-white dark:bg-[#101818] border border-slate-200/80 dark:border-neutral-800 p-4 sm:p-7 lg:p-9 shadow-[0_6px_28px_rgba(15,23,42,0.04)]">
         {/* Gallery */}
         <div className="space-y-3 sm:space-y-4">
-          <div className="relative aspect-square w-full rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 overflow-hidden shadow-subtle group">
+          <div className="relative aspect-square w-full rounded-2xl sm:rounded-[26px] border border-slate-200/80 dark:border-neutral-800 bg-[#F4F5F6] dark:bg-[#0b1111] overflow-hidden shadow-xs group">
             {showVideo && product.video_url ? (
               youtubeEmbed ? (
                 <iframe
@@ -134,14 +134,14 @@ export function ProductDetailsClient({
               />
             )}
             {!showVideo && hasDiscount && (
-              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-md">
+              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 sm:px-3.5 rounded-full bg-[#e55a40] text-white text-[11px] sm:text-xs font-black tracking-wider uppercase shadow-md">
                 {isBn ? `${discountPercent}% ছাড়` : `Save ${discountPercent}%`}
               </span>
             )}
             {!showVideo && (
               <button
                 onClick={handleShare}
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full liquid-glass border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:text-foreground transition-all shadow-sm"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full bg-white/95 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:border-[#0e7a80] transition-all shadow-sm"
                 title={isBn ? 'শেয়ার করুন' : 'Share Device'}
               >
                 <Share2 className="w-4 h-4" />
@@ -161,8 +161,8 @@ export function ProductDetailsClient({
                   }}
                   className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all shrink-0 ${
                     !showVideo && selectedImage === img.image_url
-                      ? 'border-black dark:border-white shadow-md'
-                      : 'border-neutral-200 dark:border-neutral-800 opacity-60 hover:opacity-100'
+                      ? 'border-[#0e7a80] shadow-md ring-2 ring-[#0e7a80]/20'
+                      : 'border-slate-200 dark:border-neutral-800 opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img src={img.image_url} alt="" className="w-full h-full object-cover" />
@@ -172,10 +172,10 @@ export function ProductDetailsClient({
               {product.video_url && (
                 <button
                   onClick={() => setShowVideo(true)}
-                  className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all shrink-0 bg-neutral-900 text-white flex flex-col items-center justify-center gap-1 ${
+                  className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all shrink-0 bg-[#002620] text-white flex flex-col items-center justify-center gap-1 ${
                     showVideo
-                      ? 'border-black dark:border-white shadow-md'
-                      : 'border-neutral-200 dark:border-neutral-800 opacity-80 hover:opacity-100'
+                      ? 'border-[#e55a40] shadow-md ring-2 ring-[#e55a40]/25'
+                      : 'border-slate-200 dark:border-neutral-800 opacity-85 hover:opacity-100'
                   }`}
                   title="Watch Product Video"
                 >
@@ -228,27 +228,32 @@ export function ProductDetailsClient({
           </div>
 
           {/* Price Box */}
-          <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-1">
-            <div className="flex items-baseline gap-3">
-              <span className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">
+          <div className="p-5 rounded-2xl tekzo-soft-surface border border-[#0e7a80]/20 space-y-1.5">
+            <div className="flex items-baseline flex-wrap gap-3">
+              <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                 {formatPrice(currentPrice, settings.general.currency_symbol)}
               </span>
               {hasDiscount && (
-                <span className="text-lg text-neutral-400 line-through">
-                  {formatPrice(product.regular_price, settings.general.currency_symbol)}
-                </span>
+                <>
+                  <span className="text-lg text-slate-400 line-through">
+                    {formatPrice(product.regular_price, settings.general.currency_symbol)}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#e55a40]/15 text-[#e55a40] text-xs font-extrabold">
+                    {isBn ? `${discountPercent}% ছাড়` : `${discountPercent}% OFF`}
+                  </span>
+                </>
               )}
             </div>
-            <div className="text-xs text-neutral-500 flex items-center gap-1.5 pt-1">
-              <Clock className="w-3.5 h-3.5 text-neutral-400" />
+            <div className="text-xs text-slate-600 dark:text-neutral-300 flex items-center gap-1.5 pt-1">
+              <Clock className="w-3.5 h-3.5 text-[#0e7a80] shrink-0" />
               <span>
                 {isBn ? (
                   <>
-                    আগামী <strong className="text-foreground">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
+                    আগামী <strong className="text-slate-900 dark:text-white">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
                   </>
                 ) : (
                   <>
-                    Order within <strong className="text-foreground">3 hours</strong> for same-day dispatch inside Dhaka
+                    Order within <strong className="text-slate-900 dark:text-white">3 hours</strong> for same-day dispatch inside Dhaka
                   </>
                 )}
               </span>
@@ -259,10 +264,10 @@ export function ProductDetailsClient({
           <div className="flex items-center gap-2">
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                currentStock > 0 ? 'bg-black dark:bg-white animate-pulse' : 'bg-red-500'
+                currentStock > 0 ? 'bg-[#0e7a80] animate-pulse' : 'bg-red-500'
               }`}
             />
-            <span className="text-xs font-bold uppercase tracking-wide">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-neutral-200">
               {currentStock > 0
                 ? isBn
                   ? `${t.inStock} (${currentStock}টি ডেলিভারির জন্য প্রস্তুত)`
@@ -274,7 +279,7 @@ export function ProductDetailsClient({
           {/* Variants Selector */}
           {product.variants.length > 0 && (
             <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 {isBn ? 'ভ্যারিয়েন্ট / এডিশন নির্বাচন করুন:' : 'Choose Configuration / Edition:'}
               </label>
               <div className="flex flex-wrap gap-2.5">
@@ -284,10 +289,10 @@ export function ProductDetailsClient({
                     <button
                       key={variant.id}
                       onClick={() => setSelectedVariant(variant)}
-                      className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+                      className={`px-4 py-2.5 rounded-full text-xs font-bold border transition-all ${
                         isSelected
-                          ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
-                          : 'border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-600 dark:text-neutral-300'
+                          ? 'border-transparent bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
+                          : 'border-slate-200 dark:border-neutral-700 hover:border-[#0e7a80] text-slate-700 dark:text-neutral-300 bg-[#F4F5F6] dark:bg-neutral-900'
                       }`}
                     >
                       {variant.name}
@@ -301,19 +306,19 @@ export function ProductDetailsClient({
           {/* Quantity & Buying Buttons */}
           <div className="space-y-3.5 pt-2">
             <div className="flex items-center gap-4">
-              <div className="flex items-center border border-neutral-300 dark:border-neutral-700 rounded-xl overflow-hidden bg-background">
+              <div className="flex items-center border border-slate-300 dark:border-neutral-700 rounded-full overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-3.5 py-2.5 text-sm text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] transition-colors"
                 >
                   -
                 </button>
-                <span className="px-4 py-2.5 text-xs font-bold text-center min-w-[36px]">
+                <span className="px-4 py-2.5 text-xs font-black text-center min-w-[36px]">
                   {quantity}
                 </span>
                 <button
                   onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
-                  className="px-3.5 py-2.5 text-sm text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] transition-colors"
                 >
                   +
                 </button>
@@ -321,8 +326,10 @@ export function ProductDetailsClient({
 
               <button
                 onClick={() => toggleWishlist(product.id)}
-                className={`p-3.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors ${
-                  isWishlisted ? 'text-black dark:text-white' : 'text-neutral-400'
+                className={`p-3.5 rounded-full border transition-colors ${
+                  isWishlisted
+                    ? 'bg-[#e55a40] border-[#e55a40] text-white'
+                    : 'border-slate-300 dark:border-neutral-700 text-slate-500 hover:text-[#e55a40] hover:border-[#e55a40]'
                 }`}
                 title="Save to Wishlist"
               >
@@ -334,7 +341,7 @@ export function ProductDetailsClient({
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full border-2 border-black dark:border-white text-foreground hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 active:scale-[0.99]"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full border-2 border-[#0e7a80] text-[#0e7a80] dark:text-teal-300 hover:bg-[#0e7a80] hover:text-white text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 active:scale-[0.99]"
               >
                 <ShoppingBag className="w-5 h-5 shrink-0" />
                 <span>{t.addToCart}</span>
@@ -343,7 +350,7 @@ export function ProductDetailsClient({
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:opacity-90 text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40 active:scale-[0.99]"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white hover:brightness-110 text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(14,122,128,0.28)] disabled:opacity-40 active:scale-[0.99]"
               >
                 <span>{t.buyNow}</span>
               </button>
@@ -400,14 +407,14 @@ export function ProductDetailsClient({
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black dark:border-white text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors disabled:opacity-40"
+                className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-[#0e7a80] text-[#0e7a80] dark:text-teal-300 text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-[#0e7a80] hover:text-white transition-colors disabled:opacity-40"
               >
                 {t.addToCart}
               </button>
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-bold whitespace-nowrap hover:opacity-90 shadow-md disabled:opacity-40"
+                className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-[11px] sm:text-xs font-extrabold whitespace-nowrap hover:brightness-110 shadow-md disabled:opacity-40"
               >
                 {t.buyNow}
               </button>
@@ -417,20 +424,20 @@ export function ProductDetailsClient({
       )}
 
       {/* Description & Technical Specifications */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 pt-8 border-t border-neutral-200 dark:border-neutral-800">
-        <div className="lg:col-span-2 space-y-6">
-          <h2 className="text-xl font-bold text-foreground">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-10 pt-2">
+        <div className="lg:col-span-2 space-y-6 rounded-[24px] lg:rounded-[30px] bg-white dark:bg-[#101818] border border-slate-200/80 dark:border-neutral-800 p-5 sm:p-8 shadow-xs">
+          <h2 className="text-xl sm:text-2xl font-black tekzo-gradient-text">
             {isBn ? 'পণ্যের বিস্তারিত ও বিবরণ' : 'Device Overview & Details'}
           </h2>
           <FormattedProductDescription text={displayDescription} />
 
           {/* Technical Specifications */}
           {product.specifications.length > 0 && (
-            <div className="pt-6 space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+            <div className="pt-4 space-y-4">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
                 {t.specifications}
               </h3>
-              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-subtle">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
                 <table className="w-full text-xs">
                   <tbody>
                     {product.specifications.map((spec, i) => (
@@ -438,14 +445,14 @@ export function ProductDetailsClient({
                         key={i}
                         className={
                           i % 2 === 0
-                            ? 'bg-neutral-50/50 dark:bg-neutral-900/40'
-                            : 'bg-transparent'
+                            ? 'bg-[#EFF4F4]/60 dark:bg-neutral-900/50'
+                            : 'bg-white dark:bg-transparent'
                         }
                       >
-                        <td className="py-3 px-4 font-semibold text-neutral-500 w-1/3 border-b border-neutral-200/50 dark:border-neutral-800/50">
+                        <td className="py-3 px-4 font-bold text-slate-600 dark:text-neutral-400 w-1/3 border-b border-slate-200/60 dark:border-neutral-800/60">
                           {spec.key}
                         </td>
-                        <td className="py-3 px-4 text-foreground font-medium border-b border-neutral-200/50 dark:border-neutral-800/50">
+                        <td className="py-3 px-4 text-slate-900 dark:text-white font-semibold border-b border-slate-200/60 dark:border-neutral-800/60">
                           {spec.value}
                         </td>
                       </tr>
@@ -458,18 +465,20 @@ export function ProductDetailsClient({
         </div>
 
         {/* Customer Reviews with Reactions & Replies */}
-        <ProductReviewsSection
-          productId={product.id}
-          reviews={reviews}
-          setReviews={setReviews}
-        />
+        <div className="rounded-[24px] lg:rounded-[30px] bg-white dark:bg-[#101818] border border-slate-200/80 dark:border-neutral-800 p-5 sm:p-6 shadow-xs h-fit">
+          <ProductReviewsSection
+            productId={product.id}
+            reviews={reviews}
+            setReviews={setReviews}
+          />
+        </div>
       </div>
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <div className="pt-12 border-t border-neutral-200 dark:border-neutral-800 space-y-6">
-          <h2 className="text-2xl font-extrabold text-foreground">{t.relatedProducts}</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
+        <div className="pt-4 space-y-5">
+          <h2 className="text-xl sm:text-2xl font-black tekzo-gradient-text">{t.relatedProducts}</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
             {relatedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

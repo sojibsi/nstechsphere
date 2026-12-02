@@ -408,10 +408,10 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 rounded-b-[20px] sm:rounded-b-[24px] ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
           isScrolled
-            ? 'bg-white/85 dark:bg-neutral-950/85 backdrop-blur-2xl border-b border-x border-white/80 dark:border-neutral-800/90 shadow-[0_10px_35px_rgba(0,0,0,0.07)] dark:shadow-[0_10px_35px_rgba(0,0,0,0.45)]'
-            : 'bg-white/75 dark:bg-neutral-950/75 backdrop-blur-2xl border-b border-x border-white/60 dark:border-neutral-800/80 shadow-[0_8px_25px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_25px_rgba(0,0,0,0.25)]'
+            ? 'bg-white/92 dark:bg-[#0d1414]/92 backdrop-blur-2xl border-b border-teal-900/10 dark:border-teal-500/15 shadow-[0_8px_30px_rgba(0,38,32,0.08)] dark:shadow-[0_10px_35px_rgba(0,0,0,0.45)]'
+            : 'bg-[#EFF4F4]/90 dark:bg-[#090d0d]/90 backdrop-blur-xl border-b border-teal-900/8 dark:border-neutral-800/80'
         }`}
       >
         {/* Top Header Row */}
@@ -451,14 +451,14 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                   >
                     <Link
                       href={item.url}
-                      className={`relative rounded-xl font-bold tracking-tight transition-all duration-200 whitespace-nowrap flex items-center gap-1 ${
+                      className={`relative rounded-full font-bold tracking-tight transition-all duration-200 whitespace-nowrap flex items-center gap-1 ${
                         isScrolled
-                          ? 'px-2.5 py-1 text-xs xl:text-xs'
-                          : 'px-3 py-1.5 text-xs xl:text-sm'
+                          ? 'px-3 py-1.5 text-xs'
+                          : 'px-3.5 py-1.5 text-xs xl:text-[13.5px]'
                       } ${
                         isActive || isCategoriesHovered
-                          ? 'liquid-glass-primary shadow-sm'
-                          : 'text-neutral-700 dark:text-neutral-300 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
+                          ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
+                          : 'text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] dark:hover:text-teal-300 hover:bg-white/80 dark:hover:bg-neutral-800/80'
                       }`}
                     >
                       <span>{label}</span>
@@ -469,18 +469,18 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                       />
                     </Link>
 
-                    {/* Round Shape Liquid Glass Categories Popup Mega-Menu */}
+                    {/* Round Shape Categories Popup Mega-Menu */}
                     {isCategoriesHovered && categoriesList.length > 0 && (
                       <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                        <div className="w-[580px] p-4 rounded-3xl liquid-glass-elevated border border-neutral-200/90 dark:border-neutral-800/90 backdrop-blur-2xl shadow-2xl">
-                          <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-neutral-100 dark:border-neutral-800/80 px-1">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-neutral-400">
+                        <div className="w-[600px] p-4 rounded-3xl bg-white/98 dark:bg-[#0f1717]/98 border border-teal-900/10 dark:border-teal-500/20 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,38,32,0.16)]">
+                          <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 dark:border-neutral-800/80 px-1">
+                            <span className="text-[11px] font-black uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
                               {language === 'bn' ? 'ক্যাটাগরি সমূহ' : 'Browse All Categories'}
                             </span>
                             <Link
                               href="/products"
                               onClick={() => setIsCategoriesHovered(false)}
-                              className="text-[11px] font-bold text-neutral-500 hover:text-foreground flex items-center gap-1 transition-colors"
+                              className="text-[11px] font-bold text-[#e55a40] hover:underline flex items-center gap-1 transition-colors"
                             >
                               <span>{language === 'bn' ? 'সব পণ্য দেখুন' : 'View All Products'}</span>
                               <ArrowRight className="w-3 h-3" />
@@ -491,11 +491,11 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                             {categoriesList.map((cat) => (
                               <Link
                                 key={cat.id}
-                                href={`/products?category=${cat.slug}`}
+                                href={`/category/${cat.slug}`}
                                 onClick={() => setIsCategoriesHovered(false)}
-                                className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-all group border border-transparent hover:border-neutral-200 dark:hover:border-neutral-700"
+                                className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 transition-all group border border-transparent hover:border-[#0e7a80]/25"
                               >
-                                <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-neutral-200 dark:bg-neutral-800 shrink-0 border border-neutral-200/60 dark:border-neutral-700">
+                                <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-800 shrink-0 border border-slate-200/70 dark:border-neutral-700">
                                   <img
                                     src={cat.image_url || '/placeholder.png'}
                                     alt={cat.name}
@@ -503,10 +503,10 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                                   />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-bold text-foreground group-hover:underline truncate">
+                                  <div className="text-xs font-bold text-slate-800 dark:text-white group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 truncate">
                                     {language === 'bn' && cat.name_bn ? cat.name_bn : cat.name}
                                   </div>
-                                  <div className="text-[10px] text-neutral-400 truncate">
+                                  <div className="text-[10px] text-slate-400 truncate">
                                     {cat.subcategories?.length
                                       ? language === 'bn'
                                         ? `${cat.subcategories.length}টি সাব-ক্যাটাগরি`
@@ -530,14 +530,14 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                 <Link
                   key={item.url}
                   href={item.url}
-                  className={`relative rounded-xl font-bold tracking-tight transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 ${
+                  className={`relative rounded-full font-bold tracking-tight transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 ${
                     isScrolled
-                      ? 'px-2.5 py-1 text-xs xl:text-xs'
-                      : 'px-3 py-1.5 text-xs xl:text-sm'
+                      ? 'px-3 py-1.5 text-xs'
+                      : 'px-3.5 py-1.5 text-xs xl:text-[13.5px]'
                   } ${
                     isActive
-                      ? 'liquid-glass-primary shadow-sm'
-                      : 'text-neutral-700 dark:text-neutral-300 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
+                      ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
+                      : 'text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] dark:hover:text-teal-300 hover:bg-white/80 dark:hover:bg-neutral-800/80'
                   }`}
                 >
                   <span>{label}</span>
@@ -552,15 +552,15 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             ref={mobileSearchRef}
           >
             <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full">
-              <Search className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-800 absolute left-3 pointer-events-none shrink-0" />
+              <Search className="w-3.5 h-3.5 text-[#0e7a80] absolute left-3 pointer-events-none shrink-0" />
               <input
                 ref={mobileInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setIsSearchFocused(true)}
-                placeholder={language === 'bn' ? 'খুঁজুন...' : 'Search...'}
-                className="w-full text-xs pl-8 pr-7 py-1.5 rounded-full bg-neutral-200/90 text-black border border-neutral-300/80 dark:bg-white dark:text-black dark:border-white focus:border-black dark:focus:border-black focus:outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-500 font-medium transition-all shadow-sm"
+                placeholder={language === 'bn' ? 'পণ্য খুঁজুন...' : 'Search products...'}
+                className="w-full text-xs pl-8 pr-7 py-2 rounded-full bg-white text-slate-900 border border-teal-900/15 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 focus:border-[#0e7a80] focus:ring-2 focus:ring-[#0e7a80]/15 focus:outline-none placeholder:text-slate-400 font-medium transition-all shadow-xs"
               />
               {searchQuery && (
                 <button
@@ -570,7 +570,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                     mobileInputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="absolute right-2 p-0.5 text-neutral-600 dark:text-neutral-800 hover:text-black rounded-full"
+                  className="absolute right-2 p-0.5 text-slate-500 hover:text-[#e55a40] rounded-full"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -579,7 +579,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
 
             {/* Mobile Live Dropdown */}
             {isSearchFocused && (
-              <div className="fixed inset-x-3 top-[58px] sm:top-[66px] rounded-2xl liquid-glass-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[70vh] overflow-y-auto no-scrollbar">
+              <div className="fixed inset-x-3 top-[60px] sm:top-[68px] rounded-2xl bg-white/98 dark:bg-[#0f1717]/98 border border-teal-900/15 dark:border-neutral-800 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[70vh] overflow-y-auto no-scrollbar">
                 {renderSearchDropdown()}
               </div>
             )}
@@ -590,16 +590,16 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             {/* Integrated Inline Search Bar (Desktop md+ only) */}
             <div className="relative" ref={desktopSearchRef}>
               <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                <div className="relative flex items-center w-36 lg:w-44 xl:w-52 focus-within:w-48 lg:focus-within:w-56 xl:focus-within:w-64 transition-all duration-300">
-                  <Search className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-800 absolute left-3 pointer-events-none shrink-0 transition-colors" />
+                <div className="relative flex items-center w-40 lg:w-48 xl:w-56 focus-within:w-52 lg:focus-within:w-60 xl:focus-within:w-68 transition-all duration-300">
+                  <Search className="w-3.5 h-3.5 text-[#0e7a80] absolute left-3.5 pointer-events-none shrink-0 transition-colors" />
                   <input
                     ref={desktopInputRef}
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setIsSearchFocused(true)}
-                    placeholder={language === 'bn' ? 'খুঁজুন...' : 'Search...'}
-                    className="w-full text-xs pl-8 pr-7 py-1.5 rounded-full bg-neutral-200/90 text-black border border-neutral-300/80 dark:bg-white dark:text-black dark:border-white focus:border-black dark:focus:border-black focus:outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-500 font-medium transition-all shadow-sm"
+                    placeholder={language === 'bn' ? 'গ্যাজেট খুঁজুন...' : 'Search gadgets...'}
+                    className="w-full text-xs pl-9 pr-7 py-2 rounded-full bg-white text-slate-900 border border-teal-900/15 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 focus:border-[#0e7a80] focus:ring-2 focus:ring-[#0e7a80]/15 focus:outline-none placeholder:text-slate-400 font-medium transition-all shadow-xs"
                   />
                   {searchQuery && (
                     <button
@@ -609,7 +609,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                         desktopInputRef.current?.focus();
                       }}
                       aria-label="Clear search"
-                      className="absolute right-2 p-0.5 text-neutral-600 dark:text-neutral-800 hover:text-black rounded-full transition-colors"
+                      className="absolute right-2.5 p-0.5 text-slate-500 hover:text-[#e55a40] rounded-full transition-colors"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -619,7 +619,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
 
               {/* Desktop Live Dropdown */}
               {isSearchFocused && (
-                <div className="absolute right-0 top-full mt-2 w-[340px] md:w-[380px] rounded-2xl liquid-glass-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[75vh] overflow-y-auto no-scrollbar">
+                <div className="absolute right-0 top-full mt-2 w-[340px] md:w-[390px] rounded-2xl bg-white/98 dark:bg-[#0f1717]/98 border border-teal-900/15 dark:border-neutral-800 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[75vh] overflow-y-auto no-scrollbar">
                   {renderSearchDropdown()}
                 </div>
               )}
@@ -629,11 +629,11 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <Link
               href="/account/wishlist"
               aria-label="Wishlist"
-              className="relative p-2 sm:p-2.5 rounded-full liquid-glass-btn text-neutral-700 dark:text-neutral-300"
+              className="relative p-2 sm:p-2.5 rounded-full bg-white dark:bg-neutral-900 border border-teal-900/12 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:border-[#0e7a80] hover:text-[#0e7a80] transition-all shadow-xs"
             >
               <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
               {wishlist.length > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-black dark:bg-white ring-2 ring-background" />
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#e55a40] ring-2 ring-white dark:ring-neutral-900" />
               )}
             </Link>
 
@@ -641,11 +641,11 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <button
               onClick={() => setIsCartDrawerOpen(true)}
               aria-label="Shopping Cart"
-              className="relative p-2 sm:p-2.5 rounded-full liquid-glass-btn text-neutral-700 dark:text-neutral-300"
+              className="relative p-2 sm:p-2.5 rounded-full bg-white dark:bg-neutral-900 border border-teal-900/12 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:border-[#0e7a80] hover:text-[#0e7a80] transition-all shadow-xs"
             >
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               {cart.items.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-[20px] px-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] sm:text-[11px] font-black flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-[19px] sm:min-w-[20px] h-[19px] sm:h-[20px] px-1 rounded-full bg-[#e55a40] text-white text-[10px] sm:text-[11px] font-black flex items-center justify-center shadow-sm">
                   {cart.items.reduce((sum, item) => sum + item.quantity, 0)}
                 </span>
               )}
@@ -656,7 +656,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
               <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 aria-label="Customer Profile"
-                className="p-2 sm:p-2.5 rounded-full liquid-glass-btn text-neutral-700 dark:text-neutral-300"
+                className="p-2 sm:p-2.5 rounded-full bg-[#002620] text-white hover:bg-[#0e7a80] transition-all shadow-xs"
               >
                 <User className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -753,8 +753,8 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                       onClick={() => setIsMobileMenuOpen(false)}
                       className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
                         isActive
-                          ? 'liquid-glass-primary shadow-sm'
-                          : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
+                          ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
+                          : 'text-slate-700 dark:text-neutral-300 hover:bg-[#EFF4F4] dark:hover:bg-neutral-900'
                       }`}
                     >
                       <span>{label}</span>
@@ -806,10 +806,10 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
         )}
       </header>
 
-      {/* Mobile Bottom Navigation Bar with Premium Light Liquid Glass & Rounded Top Corners */}
+      {/* Mobile Bottom Navigation Bar — Tekzo Deep Forest-Teal (#002620) Floating Pill */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-white/85 dark:bg-neutral-950/85 backdrop-blur-2xl rounded-t-[26px] border-t border-white/80 dark:border-neutral-800/80 shadow-[0_-8px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_25px_rgba(0,0,0,0.4)] px-2 pt-2 pb-2.5 transition-all duration-300"
+        className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-[#002620]/96 dark:bg-[#001d18]/96 backdrop-blur-2xl rounded-t-[24px] border-t border-teal-400/20 shadow-[0_-10px_30px_rgba(0,38,32,0.28)] px-2 pt-2 pb-2.5 transition-all duration-300"
       >
         <div className="grid grid-cols-5 items-center justify-items-center max-w-md mx-auto">
           {/* 1. Menu Button */}
@@ -822,8 +822,8 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <div
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
                 isMobileMenuOpen
-                  ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm scale-105'
-                  : 'bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-800 dark:text-neutral-200 border border-neutral-200/60 dark:border-neutral-800/80 hover:bg-neutral-200/80 dark:hover:bg-neutral-800/80'
+                  ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm scale-105'
+                  : 'bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20'
               }`}
             >
               {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -831,8 +831,8 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <span
               className={`text-[11px] leading-tight mt-1.5 whitespace-nowrap transition-colors ${
                 isMobileMenuOpen
-                  ? 'font-bold text-foreground'
-                  : 'font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-foreground'
+                  ? 'font-bold text-[#ff9d7e]'
+                  : 'font-semibold text-teal-100/90 group-hover:text-white'
               }`}
             >
               {language === 'bn' ? 'মেনু' : 'Menu'}
@@ -848,8 +848,8 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <div
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
                 pathname === '/products'
-                  ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm scale-105'
-                  : 'bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-800 dark:text-neutral-200 border border-neutral-200/60 dark:border-neutral-800/80 hover:bg-neutral-200/80 dark:hover:bg-neutral-800/80'
+                  ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm scale-105'
+                  : 'bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20'
               }`}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -857,8 +857,8 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <span
               className={`text-[11px] leading-tight mt-1.5 whitespace-nowrap transition-colors ${
                 pathname === '/products'
-                  ? 'font-bold text-foreground'
-                  : 'font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-foreground'
+                  ? 'font-bold text-[#ff9d7e]'
+                  : 'font-semibold text-teal-100/90 group-hover:text-white'
               }`}
             >
               {language === 'bn' ? 'শপ' : 'Shop'}
@@ -872,15 +872,15 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             aria-label="Shopping Cart"
             className="flex flex-col items-center justify-center group w-full py-0.5 focus:outline-none"
           >
-            <div className="relative w-9 h-9 rounded-full flex items-center justify-center bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-800 dark:text-neutral-200 border border-neutral-200/60 dark:border-neutral-800/80 hover:bg-neutral-200/80 dark:hover:bg-neutral-800/80 transition-all duration-200 active:scale-95">
+            <div className="relative w-9 h-9 rounded-full flex items-center justify-center bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20 transition-all duration-200 active:scale-95">
               <ShoppingBag className="w-4 h-4" />
               {cart.items.length > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-black text-white dark:bg-white dark:text-black text-[9px] font-black flex items-center justify-center shadow-sm">
+                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#e55a40] text-white text-[9.5px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#002620]">
                   {cart.items.reduce((sum, item) => sum + item.quantity, 0)}
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-semibold leading-tight text-neutral-700 dark:text-neutral-300 mt-1.5 whitespace-nowrap transition-colors group-hover:text-foreground">
+            <span className="text-[11px] font-semibold leading-tight text-teal-100/90 mt-1.5 whitespace-nowrap transition-colors group-hover:text-white">
               {language === 'bn' ? 'কার্ট' : 'Cart'}
             </span>
           </button>
@@ -894,20 +894,20 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
             <div
               className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
                 pathname === '/account/wishlist'
-                  ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm scale-105'
-                  : 'bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-800 dark:text-neutral-200 border border-neutral-200/60 dark:border-neutral-800/80 hover:bg-neutral-200/80 dark:hover:bg-neutral-800/80'
+                  ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm scale-105'
+                  : 'bg-white/10 text-teal-50 border border-white/15 hover:bg-white/20'
               }`}
             >
               <Heart className="w-4 h-4" />
               {wishlist.length > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-rose-500 ring-1.5 ring-white dark:ring-black" />
+                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#e55a40] ring-1.5 ring-[#002620]" />
               )}
             </div>
             <span
               className={`text-[11px] leading-tight mt-1.5 whitespace-nowrap transition-colors ${
                 pathname === '/account/wishlist'
-                  ? 'font-bold text-foreground'
-                  : 'font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-foreground'
+                  ? 'font-bold text-[#ff9d7e]'
+                  : 'font-semibold text-teal-100/90 group-hover:text-white'
               }`}
             >
               {language === 'bn' ? 'উইশলিস্ট' : 'Wishlist'}
@@ -931,7 +931,7 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
               </svg>
             </div>
-            <span className="text-[11px] font-bold leading-tight text-[#25D366] mt-1.5 whitespace-nowrap">
+            <span className="text-[11px] font-bold leading-tight text-[#4ade80] mt-1.5 whitespace-nowrap">
               WhatsApp
             </span>
           </a>
