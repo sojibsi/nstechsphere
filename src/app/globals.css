@@ -46,6 +46,22 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Pro Bengali Typography Pairing: Anek Bangla for Headings, Menus & Buttons + Noto Sans Bengali for Body Copy */
+  .font-bengali body {
+    font-family: var(--font-inter), var(--font-bengali), "Noto Sans Bengali", system-ui, sans-serif;
+  }
+
+  .font-bengali h1,
+  .font-bengali h2,
+  .font-bengali h3,
+  .font-bengali h4,
+  .font-bengali h5,
+  .font-bengali h6,
+  .font-bengali nav,
+  .font-bengali button {
+    font-family: var(--font-inter), var(--font-bengali-display), "Anek Bangla", system-ui, sans-serif;
+  }
 }
 
 /* Liquid Glass UI Surfaces - Strict Deep Black and White */

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Hind_Siliguri } from 'next/font/google';
+import { Inter, Anek_Bangla, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/lib/context/app-context';
 import { ToastContainer } from '@/components/layout/ToastContainer';
@@ -15,7 +15,14 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
-const hindSiliguri = Hind_Siliguri({
+const anekBangla = Anek_Bangla({
+  subsets: ['bengali', 'latin'],
+  weight: ['500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-bengali-display',
+});
+
+const notoSansBengali = Noto_Sans_Bengali({
   subsets: ['bengali', 'latin'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
@@ -116,7 +123,11 @@ export default async function RootLayout({
   const brands = db.getBrands();
 
   return (
-    <html lang="bn" className={`${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
+    <html
+      lang="bn"
+      className={`${inter.variable} ${notoSansBengali.variable} ${anekBangla.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <OrganizationJsonLd settings={settings} url={siteUrl} />
         <WebSiteJsonLd url={siteUrl} name={settings.general.brand_name} />

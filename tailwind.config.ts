@@ -40,8 +40,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "system-ui", "-apple-system", "sans-serif"],
-        bengali: ["var(--font-bengali)", "Hind Siliguri", "Noto Sans Bengali", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "var(--font-bengali)", "Noto Sans Bengali", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        bengali: ["var(--font-inter)", "var(--font-bengali)", "Noto Sans Bengali", "system-ui", "sans-serif"],
+        "bengali-display": ["var(--font-inter)", "var(--font-bengali-display)", "Anek Bangla", "system-ui", "sans-serif"],
       },
       borderRadius: {
         DEFAULT: "0.375rem",
