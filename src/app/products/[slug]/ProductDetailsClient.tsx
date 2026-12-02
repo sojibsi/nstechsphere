@@ -383,21 +383,21 @@ export function ProductDetailsClient({
         </div>
       </div>
 
-      {/* Sticky Bottom Action Bar on Scroll (Floats cleanly above the Tekzo Floating Bottom Dock on ALL screens) */}
+      {/* Sticky Bottom Action Bar on Scroll (Positioned left of WhatsApp on mobile/tablet, centered above dock on desktop) */}
       {showStickyBar && (
-        <div className="fixed bottom-[86px] sm:bottom-[92px] left-2.5 right-2.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[92%] sm:max-w-[760px] z-40 p-2 sm:p-2.5 rounded-full bg-white/96 dark:bg-[#0f1717]/96 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_32px_rgba(0,38,32,0.18)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)] animate-in slide-in-from-bottom duration-200">
-          <div className="w-full px-1 sm:px-2 flex items-center justify-between gap-2 sm:gap-4">
-            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div className="fixed bottom-[84px] lg:bottom-[92px] left-2.5 right-[64px] sm:left-4 sm:right-[72px] lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[92%] lg:max-w-[760px] z-40 p-1.5 sm:p-2.5 rounded-full bg-white/96 dark:bg-[#0f1717]/96 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_32px_rgba(0,38,32,0.18)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)] animate-in slide-in-from-bottom duration-200">
+          <div className="w-full px-1 sm:px-2 flex items-center justify-between gap-1.5 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
               <img
                 src={selectedImage}
                 alt=""
-                className="w-9 h-9 sm:w-11 sm:h-11 object-cover rounded-xl md:rounded-lg border border-neutral-200 dark:border-neutral-800 shrink-0"
+                className="w-8 h-8 sm:w-11 sm:h-11 object-cover rounded-full sm:rounded-xl border border-neutral-200 dark:border-neutral-800 shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-bold text-foreground truncate max-w-[100px] sm:max-w-xs">
+                <div className="text-[10.5px] sm:text-xs font-bold text-foreground truncate max-w-[76px] sm:max-w-xs">
                   {displayName}
                 </div>
-                <div className="text-xs font-black text-foreground">
+                <div className="text-[11.5px] sm:text-xs font-black text-foreground">
                   {formatPrice(currentPrice, settings.general.currency_symbol)}
                 </div>
               </div>
@@ -409,7 +409,8 @@ export function ProductDetailsClient({
                 disabled={currentStock <= 0}
                 className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-[#0e7a80] text-[#0e7a80] dark:text-teal-300 text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-[#0e7a80] hover:text-white transition-colors disabled:opacity-40"
               >
-                {t.addToCart}
+                <span className="sm:hidden">{isBn ? 'কার্ট' : 'Cart'}</span>
+                <span className="hidden sm:inline">{t.addToCart}</span>
               </button>
               <button
                 onClick={handleBuyNow}
