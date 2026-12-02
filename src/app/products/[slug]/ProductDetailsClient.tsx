@@ -376,36 +376,38 @@ export function ProductDetailsClient({
         </div>
       </div>
 
-      {/* Sticky Bottom Action Bar on Scroll */}
+      {/* Sticky Bottom Action Bar on Scroll (Floats cleanly above Mobile Bottom Nav) */}
       {showStickyBar && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 p-2.5 sm:p-3 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-neutral-200 dark:border-neutral-800 shadow-2xl animate-in slide-in-from-bottom duration-200">
-          <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 flex items-center justify-between gap-2.5 sm:gap-4">
-            <div className="flex items-center gap-2.5 min-w-0">
+        <div className="fixed bottom-[84px] left-2.5 right-2.5 md:bottom-0 md:left-0 md:right-0 z-30 p-2 sm:p-2.5 md:p-3 rounded-2xl md:rounded-none bg-white/95 dark:bg-neutral-950/95 backdrop-blur-xl border border-neutral-200/90 dark:border-neutral-800/90 md:border-x-0 md:border-b-0 shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] md:shadow-2xl animate-in slide-in-from-bottom duration-200">
+          <div className="w-full px-1 sm:px-4 lg:px-8 xl:px-12 2xl:px-16 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <img
                 src={selectedImage}
                 alt=""
-                className="w-9 h-9 sm:w-11 sm:h-11 object-cover rounded-lg border border-neutral-200 dark:border-neutral-800 shrink-0"
+                className="w-9 h-9 sm:w-11 sm:h-11 object-cover rounded-xl md:rounded-lg border border-neutral-200 dark:border-neutral-800 shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-xs font-bold text-foreground truncate max-w-[110px] sm:max-w-xs">{displayName}</div>
-                <div className="text-[11px] font-extrabold text-foreground">
+                <div className="text-[11px] sm:text-xs font-bold text-foreground truncate max-w-[100px] sm:max-w-xs">
+                  {displayName}
+                </div>
+                <div className="text-xs font-black text-foreground">
                   {formatPrice(currentPrice, settings.general.currency_symbol)}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="px-3 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black dark:border-white text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors"
+                className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black dark:border-white text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors disabled:opacity-40"
               >
                 {t.addToCart}
               </button>
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 shadow-md"
+                className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-bold whitespace-nowrap hover:opacity-90 shadow-md disabled:opacity-40"
               >
                 {t.buyNow}
               </button>
