@@ -273,24 +273,24 @@ export function Header({
       : `Hello ${brandName}, I would like to inquire about a product.`
   )}`;
 
-  // Live Search Dropdown Body
+  // Live Search Dropdown Body (Dark Obsidian Liquid Glass: White text default -> Black text on White hover!)
   const renderSearchDropdown = () => (
-    <div className="p-3 sm:p-4">
+    <div className="p-3 sm:p-4 text-white">
       {isSearching ? (
-        <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-          <div className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-[#0e7a80] animate-spin" />
+        <div className="py-8 text-center text-xs text-white/80 flex items-center justify-center gap-2">
+          <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
           <span>{isBn ? 'খোঁজা হচ্ছে...' : 'Searching catalog...'}</span>
         </div>
       ) : searchQuery.trim() ? (
         searchResults.length > 0 ? (
           <div>
-            <div className="flex items-center justify-between px-2 py-1.5 text-[11px] font-extrabold text-neutral-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-neutral-800 mb-2">
+            <div className="flex items-center justify-between px-2 py-1.5 text-[11px] font-extrabold text-white uppercase tracking-wider border-b border-white/15 mb-2">
               <span>
                 {isBn
                   ? `ফলাফল (${searchResults.length}টি)`
                   : `Products Found (${searchResults.length})`}
               </span>
-              <span className="text-[10px] text-slate-400">{brandName}</span>
+              <span className="text-[10px] text-white/70">{brandName}</span>
             </div>
             <div className="space-y-1">
               {searchResults.map((product) => {
@@ -305,9 +305,9 @@ export function Header({
                     key={product.id}
                     href={`/products/${product.slug}`}
                     onClick={() => setIsSearchFocused(false)}
-                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group"
+                    className="flex items-center gap-3 p-2 rounded-xl text-white hover:bg-white hover:text-black transition-colors group"
                   >
-                    <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-white dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 shrink-0">
+                    <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-white border border-white/20 shrink-0">
                       <img
                         src={img}
                         alt={displayName}
@@ -315,10 +315,10 @@ export function Header({
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#B91C1C]">
+                      <div className="text-xs font-bold text-white group-hover:text-black truncate transition-colors">
                         {displayName}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-medium">
+                      <div className="text-[10px] text-white/70 group-hover:text-neutral-600 font-medium transition-colors">
                         {product.brand?.name || (isBn ? 'গ্যাজেট' : 'Gadgets')} •{' '}
                         {(isBn && product.categories?.[0]?.name_bn
                           ? product.categories[0].name_bn
@@ -326,11 +326,11 @@ export function Header({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-xs font-black text-slate-900 dark:text-white">
+                      <div className="text-xs font-black text-white group-hover:text-black transition-colors">
                         {formatPrice(currentPrice, settings.general.currency_symbol)}
                       </div>
                       {hasDiscount && (
-                        <div className="text-[10px] text-slate-400 line-through">
+                        <div className="text-[10px] text-white/60 group-hover:text-neutral-500 line-through transition-colors">
                           {formatPrice(product.regular_price, settings.general.currency_symbol)}
                         </div>
                       )}
@@ -343,7 +343,7 @@ export function Header({
             <Link
               href={`/products?q=${encodeURIComponent(searchQuery.trim())}`}
               onClick={() => setIsSearchFocused(false)}
-              className="mt-3 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-xs font-extrabold shadow-sm hover:brightness-110 transition-all"
+              className="mt-3 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-white text-black hover:bg-[#B91C1C] hover:text-white text-xs font-extrabold shadow-sm transition-all"
             >
               <span>
                 {isBn
@@ -355,14 +355,14 @@ export function Header({
           </div>
         ) : (
           <div className="p-2 text-center">
-            <p className="text-xs text-slate-500 mb-3">
+            <p className="text-xs text-white/80 mb-3">
               {isBn
                 ? `"${searchQuery}" এর জন্য কোনো পণ্য পাওয়া যায়নি।`
                 : `No products found for "${searchQuery}".`}
             </p>
             {suggestedProducts.length > 0 && (
-              <div className="text-left border-t border-slate-100 dark:border-neutral-800 pt-2.5">
-                <div className="text-[10px] font-extrabold text-neutral-900 dark:text-white uppercase tracking-wider mb-2 px-1">
+              <div className="text-left border-t border-white/15 pt-2.5">
+                <div className="text-[10px] font-extrabold text-white uppercase tracking-wider mb-2 px-1">
                   {isBn ? 'সাজেস্টেড পণ্যসমূহ' : 'Suggested Products'}
                 </div>
                 <div className="space-y-1">
@@ -375,22 +375,22 @@ export function Header({
                         key={product.id}
                         href={`/products/${product.slug}`}
                         onClick={() => setIsSearchFocused(false)}
-                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors"
+                        className="flex items-center gap-3 p-2 rounded-xl text-white hover:bg-white hover:text-black transition-colors group"
                       >
                         <img
                           src={img}
                           alt={displayName}
-                          className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-neutral-800 shrink-0"
+                          className="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <div className="text-xs font-bold text-white group-hover:text-black truncate transition-colors">
                             {displayName}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-white/70 group-hover:text-neutral-600 transition-colors">
                             {product.brand?.name || 'Gadgets'}
                           </div>
                         </div>
-                        <div className="text-xs font-black text-slate-900 dark:text-white shrink-0">
+                        <div className="text-xs font-black text-white group-hover:text-black shrink-0 transition-colors">
                           {formatPrice(currentPrice, settings.general.currency_symbol)}
                         </div>
                       </Link>
@@ -404,7 +404,7 @@ export function Header({
       ) : (
         <div>
           <div className="mb-3">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-900 dark:text-white mb-2 px-1">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-2 px-1">
               {isBn ? 'জনপ্রিয় অনুসন্ধান' : 'Trending Searches'}
             </div>
             <div className="flex flex-wrap gap-1.5 px-1">
@@ -417,7 +417,7 @@ export function Header({
                       setSearchQuery(tag);
                       searchInputRef.current?.focus();
                     }}
-                    className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#B91C1C] hover:text-white transition-colors"
+                    className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-white/20 text-white hover:bg-white hover:text-black transition-colors"
                   >
                     {tag}
                   </button>
@@ -428,7 +428,7 @@ export function Header({
 
           {suggestedProducts.length > 0 && (
             <div>
-              <div className="px-1 py-1.5 text-[10px] font-extrabold text-neutral-900 dark:text-white uppercase tracking-wider border-t border-slate-100 dark:border-neutral-800 mb-1.5 mt-2">
+              <div className="px-1 py-1.5 text-[11px] font-extrabold text-white uppercase tracking-wider border-t border-white/15 mb-1.5 mt-2">
                 {isBn ? 'জনপ্রিয় গ্যাজেটসমূহ' : 'Popular Picks'}
               </div>
               <div className="space-y-1">
@@ -441,22 +441,22 @@ export function Header({
                       key={product.id}
                       href={`/products/${product.slug}`}
                       onClick={() => setIsSearchFocused(false)}
-                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group"
+                      className="flex items-center gap-3 p-2 rounded-xl text-white hover:bg-white hover:text-black transition-colors group"
                     >
                       <img
                         src={img}
                         alt={displayName}
-                        className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-neutral-800 shrink-0"
+                        className="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#B91C1C]">
+                        <div className="text-xs font-bold text-white group-hover:text-black truncate transition-colors">
                           {displayName}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-white/70 group-hover:text-neutral-600 transition-colors">
                           {product.brand?.name || 'Gadgets'}
                         </div>
                       </div>
-                      <div className="text-xs font-black text-slate-900 dark:text-white shrink-0">
+                      <div className="text-xs font-black text-white group-hover:text-black shrink-0 transition-colors">
                         {formatPrice(currentPrice, settings.general.currency_symbol)}
                       </div>
                     </Link>
@@ -555,7 +555,7 @@ export function Header({
           </div>
         ) : (
           /* Floating Rounded Liquid Glass Search Pill (On Scroll & Inner Pages) */
-          <div className="relative flex items-center mt-2 rounded-full bg-white/92 dark:bg-neutral-950/92 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_8px_24px_rgba(0,0,0,0.08)] px-4 h-[40px] sm:h-[42px] transition-all duration-300">
+          <div className="relative flex items-center mt-2 rounded-full bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_8px_24px_rgba(0,0,0,0.08)] px-4 h-[40px] sm:h-[42px] transition-all duration-300">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full gap-2">
               <Search className="w-4 h-4 text-neutral-500 shrink-0" />
               <input
@@ -597,9 +597,9 @@ export function Header({
           </div>
         )}
 
-        {/* Live Search Results Dropdown */}
+        {/* Live Search Results Dropdown (Obsidian Black Liquid Glass) */}
         {isSearchFocused && (
-          <div className="mt-2 rounded-[22px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,38,32,0.18)] max-h-[70vh] overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-150">
+          <div className="mt-2 rounded-[22px] bg-black/80 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.45)] max-h-[70vh] overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-150">
             {renderSearchDropdown()}
           </div>
         )}
@@ -633,7 +633,7 @@ export function Header({
             onMouseLeave={scheduleCloseHoverMenu}
             className="absolute bottom-full left-0 right-0 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            <div className="w-full max-h-[62vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/97 dark:bg-[#0f1717]/97 backdrop-blur-2xl border border-slate-200/80 dark:border-teal-500/20 shadow-[0_24px_65px_rgba(0,25,20,0.22)] p-5 sm:p-7 xl:p-9">
+            <div className="w-full max-h-[62vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-slate-200/80 dark:border-teal-500/20 shadow-[0_24px_65px_rgba(0,25,20,0.22)] p-5 sm:p-7 xl:p-9">
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-4 sm:gap-6">
                 {categoriesList.map((cat) => (
                   <Link
@@ -666,7 +666,7 @@ export function Header({
             onMouseLeave={scheduleCloseHoverMenu}
             className="absolute bottom-full left-0 right-0 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            <div className="w-full max-h-[60vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/97 dark:bg-[#0f1717]/97 backdrop-blur-2xl border border-slate-200/80 dark:border-teal-500/20 shadow-[0_24px_65px_rgba(0,25,20,0.22)] p-6 sm:p-8 xl:p-10">
+            <div className="w-full max-h-[60vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-slate-200/80 dark:border-teal-500/20 shadow-[0_24px_65px_rgba(0,25,20,0.22)] p-6 sm:p-8 xl:p-10">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5 sm:gap-7">
                 {brandsList.map((brand) => (
                   <Link
@@ -700,7 +700,7 @@ export function Header({
             onMouseLeave={scheduleCloseHoverMenu}
             className="absolute bottom-full right-32 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            <div className="w-60 rounded-[24px] bg-white/98 dark:bg-neutral-950/98 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] p-2.5 space-y-1">
+            <div className="w-60 rounded-[24px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] p-2.5 space-y-1">
               <Link
                 href="/new-arrivals"
                 onClick={() => setActiveMenu(null)}
@@ -736,7 +736,7 @@ export function Header({
             onMouseLeave={scheduleCloseHoverMenu}
             className="absolute bottom-full right-14 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            <div className="w-64 rounded-[24px] bg-white/98 dark:bg-neutral-950/98 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] p-2.5 space-y-1">
+            <div className="w-64 rounded-[24px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] p-2.5 space-y-1">
               <Link
                 href="/about-us"
                 onClick={() => setActiveMenu(null)}
@@ -780,7 +780,7 @@ export function Header({
             onMouseLeave={scheduleCloseHoverMenu}
             className="absolute bottom-full right-0 sm:right-2 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            <div className="w-64 rounded-[24px] bg-white/98 dark:bg-neutral-950/98 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] py-3">
+            <div className="w-64 rounded-[24px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] py-3">
               <div className="px-4 pb-2 mb-1 border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-neutral-300 dark:ring-neutral-700 shrink-0">
                   <Image src={logoUrl} alt={brandName} width={32} height={32} className="w-full h-full object-cover" />
@@ -867,7 +867,7 @@ export function Header({
 
         {/* F. Mobile Full Upward Navigation Drawer (< lg — Clean Pills with ZERO Side Arrow Icons) */}
         {activeMenu === 'mobile-menu' && (
-          <div className="lg:hidden absolute bottom-full left-0 right-0 mb-3 max-h-[72vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_55px_rgba(0,38,32,0.32)] p-4 space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <div className="lg:hidden absolute bottom-full left-0 right-0 mb-3 max-h-[72vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_55px_rgba(0,38,32,0.32)] p-4 space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
             {/* Brand Header inside Drawer */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800">
               <Link
