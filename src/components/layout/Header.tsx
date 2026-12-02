@@ -625,18 +625,6 @@ export function Header({ initialCategories }: { initialCategories?: Category[] }
               )}
             </div>
 
-            {/* Quick 1-Click Language Switcher Pill */}
-            <button
-              type="button"
-              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-              title={language === 'en' ? 'বাংলায় দেখুন' : 'Switch to English'}
-              aria-label="Toggle Language"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full liquid-glass-btn text-neutral-700 dark:text-neutral-300 text-xs font-bold hover:text-foreground transition-all"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              <span>{language === 'en' ? 'বাংলা' : 'EN'}</span>
-            </button>
-
             {/* Wishlist Link */}
             <Link
               href="/account/wishlist"
