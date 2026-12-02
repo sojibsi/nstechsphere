@@ -185,3 +185,33 @@
 .whatsapp-glow {
   animation: whatsappPulse 2.8s infinite ease-out;
 }
+
+/* Smooth Colorful Footer Water Wave Motion */
+@keyframes footerWaveSlide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.footer-wave-slow {
+  animation: footerWaveSlide 22s linear infinite;
+}
+
+.footer-wave-medium {
+  animation: footerWaveSlide 16s linear infinite reverse;
+}
+
+.footer-wave-fast {
+  animation: footerWaveSlide 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-wave-slow,
+  .footer-wave-medium,
+  .footer-wave-fast {
+    animation: none;
+  }
+}
