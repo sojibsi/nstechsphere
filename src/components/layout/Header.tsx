@@ -898,17 +898,17 @@ export function Header({
         {/* ==================== DESKTOP FLOATING BOTTOM DOCK (lg+) ==================== */}
         <nav
           aria-label="Main Bottom Navigation"
-          className="hidden lg:flex items-center justify-between bg-[#002620] text-white rounded-full h-[64px] px-6 xl:px-8 shadow-[0_14px_42px_rgba(0,25,20,0.48)] border border-teal-400/20 relative"
+          className="hidden lg:flex items-center justify-between bg-[#002620] text-white rounded-full h-[66px] px-4 xl:px-6 shadow-[0_14px_42px_rgba(0,25,20,0.48)] border border-teal-400/20 relative"
         >
-          {/* Left Menu Group: Categories ^ | Brands ^ | Shop */}
-          <div className="flex items-center gap-5 xl:gap-7 flex-1">
+          {/* Left Menu Group: Evenly Distributed across Left Half */}
+          <div className="flex items-center justify-evenly flex-1 min-w-0 pr-2 xl:pr-4">
             <button
               type="button"
               onClick={() => toggleDockMenu('categories')}
-              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'categories' || pathname.startsWith('/category')
-                  ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#5eead4]'
+                  ? 'text-[#5eead4] bg-white/10'
+                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
               }`}
             >
               <span>{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
@@ -922,10 +922,10 @@ export function Header({
             <button
               type="button"
               onClick={() => toggleDockMenu('brands')}
-              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'brands' || pathname.startsWith('/brand')
-                  ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#5eead4]'
+                  ? 'text-[#5eead4] bg-white/10'
+                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
               }`}
             >
               <span>{isBn ? 'ব্র্যান্ড' : 'Brands'}</span>
@@ -938,8 +938,10 @@ export function Header({
 
             <Link
               href="/products"
-              className={`text-[13.5px] font-bold transition-colors ${
-                pathname === '/products' ? 'text-[#5eead4]' : 'text-white/90 hover:text-[#5eead4]'
+              className={`px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+                pathname === '/products'
+                  ? 'text-[#5eead4] bg-white/10'
+                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
               }`}
             >
               {isBn ? 'শপ' : 'Shop'}
@@ -950,7 +952,7 @@ export function Header({
           <Link
             href="/"
             onClick={() => setActiveMenu(null)}
-            className="group relative flex flex-col items-center justify-center shrink-0 mx-4 -mt-5 focus:outline-none"
+            className="group relative flex flex-col items-center justify-center shrink-0 mx-2 xl:mx-3 -mt-4 focus:outline-none"
             aria-label={`${brandName} Home`}
           >
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#002620] border-2 border-[#0e7a80] ring-[5px] ring-[#002620] shadow-[0_6px_22px_rgba(14,122,128,0.45)] group-hover:border-[#e55a40] group-hover:scale-105 transition-all duration-200">
@@ -979,27 +981,29 @@ export function Header({
             </span>
           </Link>
 
-          {/* Right Menu Group: Offers 🎁 | Collections ^ | Support ^ | Profile | Wishlist(0) | Cart(0) */}
-          <div className="flex items-center justify-end gap-4 xl:gap-6 flex-1">
+          {/* Right Menu Group: Evenly Distributed across Right Half */}
+          <div className="flex items-center justify-evenly flex-1 min-w-0 pl-2 xl:pl-4">
             <Link
               href="/deals"
-              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors ${
-                pathname === '/deals' ? 'text-[#ff9d7e]' : 'text-white/90 hover:text-[#ff9d7e]'
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+                pathname === '/deals'
+                  ? 'text-[#ff9d7e] bg-white/10'
+                  : 'text-white/90 hover:text-[#ff9d7e] hover:bg-white/5'
               }`}
             >
               <span>{isBn ? 'অফার' : 'Offers'}</span>
-              <Gift className="w-4 h-4 text-[#ff9d7e]" />
+              <Gift className="w-4 h-4 text-[#ff9d7e] shrink-0" />
             </Link>
 
             <button
               type="button"
               onClick={() => toggleDockMenu('collections')}
-              className={`inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'collections' ||
                 pathname === '/new-arrivals' ||
                 pathname === '/best-sellers'
-                  ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#5eead4]'
+                  ? 'text-[#5eead4] bg-white/10'
+                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
               }`}
             >
               <span>{isBn ? 'কালেকশন' : 'Collections'}</span>
@@ -1013,8 +1017,10 @@ export function Header({
             <button
               type="button"
               onClick={() => toggleDockMenu('discovery')}
-              className={`hidden xl:inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors ${
-                activeMenu === 'discovery' ? 'text-[#5eead4]' : 'text-white/90 hover:text-[#5eead4]'
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+                activeMenu === 'discovery'
+                  ? 'text-[#5eead4] bg-white/10'
+                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
               }`}
             >
               <span>{isBn ? 'সাপোর্ট' : 'Discovery'}</span>
@@ -1026,7 +1032,7 @@ export function Header({
             </button>
 
             {/* Right Utility Icons (Profile, Wishlist with White Pill Count, Cart with White Pill Count) */}
-            <div className="flex items-center gap-3.5 pl-2 border-l border-white/15">
+            <div className="flex items-center gap-2.5 xl:gap-3.5 shrink-0">
               {/* Profile Trigger */}
               <button
                 type="button"
