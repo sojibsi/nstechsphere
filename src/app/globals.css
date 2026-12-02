@@ -321,15 +321,26 @@
 .liquid-glass-brand-pill {
   background: linear-gradient(
     180deg,
-    rgba(16, 92, 86, 0.72) 0%,
-    rgba(0, 42, 36, 0.80) 55%,
-    rgba(0, 28, 24, 0.88) 100%
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 100%
   );
-  backdrop-filter: blur(22px) saturate(195%);
-  -webkit-backdrop-filter: blur(22px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 10px 26px rgba(0, 25, 20, 0.34),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
-    inset 0 -1px 1px rgba(94, 234, 212, 0.26);
+    0 8px 24px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+}
+
+.dark .liquid-glass-brand-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 34, 38, 0.78) 0%,
+    rgba(16, 18, 22, 0.72) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }

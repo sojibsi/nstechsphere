@@ -1027,8 +1027,8 @@ export function Header({
                 />
               </div>
               <span className="text-[12.5px] font-black tracking-tight uppercase whitespace-nowrap leading-none">
-                <span className="text-[#0e9aa0]">NS</span>{' '}
-                <span className="text-[#2dd4bf]">Tech</span>
+                <span className="text-[#0e7a80] dark:text-[#2dd4bf]">NS</span>{' '}
+                <span className="text-slate-900 dark:text-white">Tech</span>
                 <span className="text-[#e55a40]">Sphere</span>
               </span>
             </div>
@@ -1237,7 +1237,7 @@ export function Header({
                 />
               </div>
               <span className="text-[11px] font-black tracking-tight uppercase leading-none">
-                <span className="text-[#2dd4bf]">NS</span>
+                <span className="text-[#0e7a80] dark:text-[#2dd4bf]">NS</span>
               </span>
             </div>
             <span
