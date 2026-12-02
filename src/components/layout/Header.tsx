@@ -614,7 +614,7 @@ export function Header({
         ref={dockWrapperRef}
         onMouseLeave={scheduleCloseHoverMenu}
         onMouseEnter={cancelCloseHoverMenu}
-        className="fixed bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[1140px]"
+        className="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1040px]"
       >
         {/* Soft Backdrop only for Mobile Drawer */}
         {activeMenu === 'mobile-menu' && (
@@ -997,12 +997,12 @@ export function Header({
         {/* ==================== DESKTOP FLOATING LIQUID GLASS BOTTOM DOCK (lg+) ==================== */}
         <nav
           aria-label="Main Bottom Navigation"
-          className="hidden lg:flex items-center justify-between text-white h-[66px] px-4 xl:px-6 relative"
+          className="hidden lg:flex items-center justify-between text-white h-[52px] px-3 xl:px-4 relative"
         >
           {/* Soft Ambient Floating Shadow Layer (Separate sibling so backdrop-filter stays unisolated!) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-3 -bottom-1 rounded-full bg-black/35 blur-xl"
+            className="pointer-events-none absolute inset-x-6 top-2 -bottom-1 rounded-full bg-black/35 blur-xl"
           />
 
           {/* Unified Black Liquid Glass Background Layer with Real Concave Transparent Center Cutout */}
@@ -1023,10 +1023,10 @@ export function Header({
           {/* Luminous Glass Specular Rim Highlight Tracing the Center Concave Curve */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 256 66"
-            width="256"
-            height="66"
-            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[256px] h-[66px]"
+            viewBox="0 0 248 52"
+            width="248"
+            height="52"
+            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[248px] h-[52px]"
             preserveAspectRatio="none"
           >
             <defs>
@@ -1039,20 +1039,20 @@ export function Header({
               </linearGradient>
             </defs>
             <path
-              d="M 0 0.75 L 8 0.75 C 32 0.75, 38 38.5, 64 38.5 L 192 38.5 C 218 38.5, 224 0.75, 248 0.75 L 256 0.75"
+              d="M 0 0.75 L 8 0.75 C 30 0.75, 36 29.5, 60 29.5 L 188 29.5 C 212 29.5, 218 0.75, 240 0.75 L 248 0.75"
               fill="none"
               stroke="url(#dockGlassRimDesktop)"
-              strokeWidth="1.35"
+              strokeWidth="1.3"
             />
           </svg>
 
           {/* Left Menu Group: Hover-to-Open Mega Menus + Direct Links */}
-          <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pr-2">
+          <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pr-1.5">
             <button
               type="button"
               onMouseEnter={() => openHoverMenu('categories')}
               onClick={() => toggleDockMenu('categories')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'categories'
                   ? 'text-[#ff856d]'
                   : pathname.startsWith('/category')
@@ -1072,7 +1072,7 @@ export function Header({
               type="button"
               onMouseEnter={() => openHoverMenu('brands')}
               onClick={() => toggleDockMenu('brands')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'brands'
                   ? 'text-[#ff856d]'
                   : pathname.startsWith('/brand')
@@ -1091,7 +1091,7 @@ export function Header({
             <Link
               href="/products"
               onMouseEnter={() => openHoverMenu(null)}
-              className={`px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+              className={`px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 pathname === '/products'
                   ? 'text-[#5eead4]'
                   : 'text-white/90 hover:text-[#5eead4]'
@@ -1103,7 +1103,7 @@ export function Header({
             <Link
               href="/deals"
               onMouseEnter={() => openHoverMenu(null)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 pathname === '/deals'
                   ? 'text-[#ff856d]'
                   : 'text-white/90 hover:text-[#ff856d]'
@@ -1119,11 +1119,11 @@ export function Header({
             href="/"
             onMouseEnter={() => openHoverMenu(null)}
             onClick={() => setActiveMenu(null)}
-            className="group relative z-10 w-[216px] h-full shrink-0 flex flex-col items-center justify-end pb-[6px] focus:outline-none"
+            className="group relative z-10 w-[206px] h-full shrink-0 flex flex-col items-center justify-end pb-[4px] focus:outline-none"
             aria-label={`${brandName} Home`}
           >
             {/* Floating Liquid Glass Brand Pill suspended cleanly inside the curved cutout */}
-            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[37px] px-3.5 rounded-full liquid-glass-brand-pill flex items-center justify-center gap-2 group-hover:scale-105 transition-transform duration-200">
+            <div className="absolute -top-[7px] left-1/2 -translate-x-1/2 h-[31px] px-3 rounded-full liquid-glass-brand-pill flex items-center justify-center gap-1.5 group-hover:scale-105 transition-transform duration-200">
               <div className="w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
                 <Image
                   src={logoUrl}
@@ -1144,7 +1144,7 @@ export function Header({
             {/* Clean Home Label seated directly beneath the curved dip */}
             <span
               className={`text-[12px] font-bold tracking-wide leading-none transition-colors ${
-                pathname === '/' ? 'text-white' : 'text-teal-100/80 group-hover:text-white'
+                pathname === '/' ? 'text-white' : 'text-white/80 group-hover:text-white'
               }`}
             >
               {isBn ? 'হোম' : 'Home'}
@@ -1152,12 +1152,12 @@ export function Header({
           </Link>
 
           {/* Right Menu Group: Hover-to-Open Menus + Utility Icons */}
-          <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pl-2">
+          <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pl-1.5">
             <button
               type="button"
               onMouseEnter={() => openHoverMenu('collections')}
               onClick={() => toggleDockMenu('collections')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'collections'
                   ? 'text-[#ff856d]'
                   : pathname === '/new-arrivals' || pathname === '/best-sellers'
@@ -1177,7 +1177,7 @@ export function Header({
               type="button"
               onMouseEnter={() => openHoverMenu('discovery')}
               onClick={() => toggleDockMenu('discovery')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'discovery'
                   ? 'text-[#ff856d]'
                   : 'text-white/90 hover:text-[#ff856d]'
@@ -1192,7 +1192,7 @@ export function Header({
             </button>
 
             {/* Right Utility Icons (Profile Hover/Click, Wishlist with White Pill Count, Cart with White Pill Count) */}
-            <div className="flex items-center gap-2.5 xl:gap-3.5 shrink-0">
+            <div className="flex items-center gap-2 xl:gap-3 shrink-0">
               {/* Profile Trigger */}
               <button
                 type="button"
@@ -1242,12 +1242,12 @@ export function Header({
         {/* ==================== MOBILE / TABLET FLOATING LIQUID GLASS BOTTOM DOCK (< lg) ==================== */}
         <nav
           aria-label="Mobile Bottom Navigation"
-          className="lg:hidden grid grid-cols-5 items-center justify-items-center text-white h-[64px] px-2 relative"
+          className="lg:hidden grid grid-cols-5 items-center justify-items-center text-white h-[54px] px-1.5 relative"
         >
           {/* Soft Ambient Mobile Floating Shadow Layer */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-3 -bottom-1 rounded-full bg-black/35 blur-xl"
+            className="pointer-events-none absolute inset-x-4 top-2 -bottom-1 rounded-full bg-black/35 blur-xl"
           />
 
           {/* Unified Mobile Black Liquid Glass Background with Transparent Concave Center Cutout */}
@@ -1267,24 +1267,24 @@ export function Header({
           {/* Luminous Glass Specular Rim Highlight Tracing Mobile Center Concave Curve */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 130 64"
-            width="130"
-            height="64"
-            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[130px] h-[64px]"
+            viewBox="0 0 124 54"
+            width="124"
+            height="54"
+            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[124px] h-[54px]"
             preserveAspectRatio="none"
           >
             <defs>
               <linearGradient id="dockGlassRimMobile" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
-                <stop offset="50%" stopColor="rgba(255,255,255,0.72)" />
-                <stop offset="100%" stopColor="rgba(255,255,255,0.38)" />
+                <stop offset="0%" stopColor="rgba(255,255,255,0.34)" />
+                <stop offset="50%" stopColor="rgba(255,255,255,0.75)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0.34)" />
               </linearGradient>
             </defs>
             <path
-              d="M 0 0.75 L 6 0.75 C 26 0.75, 28 36.5, 48 36.5 L 82 36.5 C 102 36.5, 104 0.75, 124 0.75 L 130 0.75"
+              d="M 0 0.75 L 6 0.75 C 24 0.75, 26 29.5, 45 29.5 L 79 29.5 C 98 29.5, 100 0.75, 118 0.75 L 124 0.75"
               fill="none"
               stroke="url(#dockGlassRimMobile)"
-              strokeWidth="1.3"
+              strokeWidth="1.25"
             />
           </svg>
 
@@ -1293,16 +1293,16 @@ export function Header({
             type="button"
             onClick={() => toggleDockMenu('mobile-menu')}
             aria-label="Open Menu"
-            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-0.5 focus:outline-none"
           >
             {activeMenu === 'mobile-menu' ? (
-              <X className="w-5 h-5 text-[#ff9d7e]" />
+              <X className="w-4.5 h-4.5 text-[#ff9d7e]" />
             ) : (
-              <Menu className="w-5 h-5 text-white/90" />
+              <Menu className="w-4.5 h-4.5 text-white/90" />
             )}
             <span
-              className={`text-[11px] leading-tight mt-1 font-bold ${
-                activeMenu === 'mobile-menu' ? 'text-[#ff9d7e]' : 'text-teal-100/90'
+              className={`text-[11px] leading-tight mt-0.5 font-bold ${
+                activeMenu === 'mobile-menu' ? 'text-[#ff9d7e]' : 'text-white/90'
               }`}
             >
               {isBn ? 'মেনু' : 'Menu'}
@@ -1313,16 +1313,16 @@ export function Header({
           <Link
             href="/products"
             aria-label="Browse Shop"
-            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-0.5 focus:outline-none"
           >
             <LayoutGrid
-              className={`w-5 h-5 ${
+              className={`w-4.5 h-4.5 ${
                 pathname === '/products' ? 'text-[#5eead4]' : 'text-white/90'
               }`}
             />
             <span
-              className={`text-[11px] leading-tight mt-1 font-bold ${
-                pathname === '/products' ? 'text-[#5eead4]' : 'text-teal-100/90'
+              className={`text-[11px] leading-tight mt-0.5 font-bold ${
+                pathname === '/products' ? 'text-[#5eead4]' : 'text-white/90'
               }`}
             >
               {isBn ? 'শপ' : 'Shop'}
@@ -1334,15 +1334,15 @@ export function Header({
             href="/"
             onClick={() => setActiveMenu(null)}
             aria-label={`${brandName} Home`}
-            className="relative z-10 h-full w-full flex flex-col items-center justify-end pb-[6px] focus:outline-none"
+            className="relative z-10 h-full w-full flex flex-col items-center justify-end pb-[4px] focus:outline-none"
           >
-            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[35px] px-2.5 rounded-full liquid-glass-brand-pill flex items-center justify-center gap-1.5">
-              <div className="w-6 h-6 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
+            <div className="absolute -top-[6px] left-1/2 -translate-x-1/2 h-[30px] px-2.5 rounded-full liquid-glass-brand-pill flex items-center justify-center gap-1.5">
+              <div className="w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
                 <Image
                   src={logoUrl}
                   alt={brandName}
-                  width={32}
-                  height={32}
+                  width={28}
+                  height={28}
                   className="w-full h-full object-cover"
                   priority
                 />
@@ -1353,7 +1353,7 @@ export function Header({
             </div>
             <span
               className={`text-[11px] leading-none font-bold ${
-                pathname === '/' ? 'text-white' : 'text-teal-100/85'
+                pathname === '/' ? 'text-white' : 'text-white/85'
               }`}
             >
               {isBn ? 'হোম' : 'Home'}
@@ -1368,15 +1368,15 @@ export function Header({
               setIsCartDrawerOpen(true);
             }}
             aria-label="Shopping Cart"
-            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-0.5 focus:outline-none"
           >
             <div className="relative">
-              <ShoppingBag className="w-5 h-5 text-white/90" />
-              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#002620] text-[9.5px] font-black flex items-center justify-center shadow-sm">
+              <ShoppingBag className="w-4.5 h-4.5 text-white/90" />
+              <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-white text-[#002620] text-[9px] font-black flex items-center justify-center shadow-sm">
                 {totalCartItems}
               </span>
             </div>
-            <span className="text-[11px] leading-tight mt-1 font-bold text-teal-100/90">
+            <span className="text-[11px] leading-tight mt-0.5 font-bold text-white/90">
               {isBn ? 'কার্ট' : 'Cart'}
             </span>
           </button>
@@ -1386,21 +1386,21 @@ export function Header({
             type="button"
             onClick={() => toggleDockMenu('profile')}
             aria-label="Customer Profile"
-            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-0.5 focus:outline-none"
           >
             <div className="relative">
               <User
-                className={`w-5 h-5 ${
+                className={`w-4.5 h-4.5 ${
                   activeMenu === 'profile' ? 'text-[#5eead4]' : 'text-white/90'
                 }`}
               />
               {wishlist.length > 0 && (
-                <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#e55a40] ring-1 ring-[#002620]" />
+                <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#e55a40] ring-1 ring-black" />
               )}
             </div>
             <span
-              className={`text-[11px] leading-tight mt-1 font-bold ${
-                activeMenu === 'profile' ? 'text-[#5eead4]' : 'text-teal-100/90'
+              className={`text-[11px] leading-tight mt-0.5 font-bold ${
+                activeMenu === 'profile' ? 'text-[#5eead4]' : 'text-white/90'
               }`}
             >
               {isBn ? 'প্রোফাইল' : 'Profile'}

@@ -385,7 +385,7 @@ export function ProductDetailsClient({
 
       {/* Sticky Bottom Action Bar on Scroll (Positioned left of WhatsApp on mobile/tablet, centered above dock on desktop) */}
       {showStickyBar && (
-        <div className="fixed bottom-[84px] lg:bottom-[92px] left-2.5 right-[64px] sm:left-4 sm:right-[72px] lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[92%] lg:max-w-[760px] z-40 p-1.5 sm:p-2.5 rounded-full bg-white/96 dark:bg-[#0f1717]/96 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_32px_rgba(0,38,32,0.18)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)] animate-in slide-in-from-bottom duration-200">
+        <div className="fixed bottom-[72px] lg:bottom-[76px] left-2.5 right-[64px] sm:left-4 sm:right-[72px] lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[92%] lg:max-w-[760px] z-40 p-1.5 sm:p-2.5 rounded-full bg-white/96 dark:bg-[#0f1717]/96 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_32px_rgba(0,38,32,0.18)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)] animate-in slide-in-from-bottom duration-200">
           <div className="w-full px-1 sm:px-2 flex items-center justify-between gap-1.5 sm:gap-4">
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
               <img

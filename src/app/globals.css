@@ -283,16 +283,16 @@
 .liquid-glass-dock-desktop {
   -webkit-mask-image:
     linear-gradient(#000, #000),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 66' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 8 0 C 32 0, 38 38, 64 38 L 192 38 C 218 38, 224 0, 248 0 L 256 0 L 256 66 L 0 66 Z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248 52' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 8 0 C 30 0, 36 29, 60 29 L 188 29 C 212 29, 218 0, 240 0 L 248 0 L 248 52 L 0 52 Z' fill='%23000'/%3E%3C/svg%3E"),
     linear-gradient(#000, #000);
   mask-image:
     linear-gradient(#000, #000),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 66' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 8 0 C 32 0, 38 38, 64 38 L 192 38 C 218 38, 224 0, 248 0 L 256 0 L 256 66 L 0 66 Z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248 52' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 8 0 C 30 0, 36 29, 60 29 L 188 29 C 212 29, 218 0, 240 0 L 248 0 L 248 52 L 0 52 Z' fill='%23000'/%3E%3C/svg%3E"),
     linear-gradient(#000, #000);
   -webkit-mask-position: left top, center top, right top;
   mask-position: left top, center top, right top;
-  -webkit-mask-size: calc(50% - 127px) 100%, 256px 100%, calc(50% - 127px) 100%;
-  mask-size: calc(50% - 127px) 100%, 256px 100%, calc(50% - 127px) 100%;
+  -webkit-mask-size: calc(50% - 123px) 100%, 248px 100%, calc(50% - 123px) 100%;
+  mask-size: calc(50% - 123px) 100%, 248px 100%, calc(50% - 123px) 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-over;
@@ -302,16 +302,16 @@
 .liquid-glass-dock-mobile {
   -webkit-mask-image:
     linear-gradient(#000, #000),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 64' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 6 0 C 26 0, 28 36, 48 36 L 82 36 C 102 36, 104 0, 124 0 L 130 0 L 130 64 L 0 64 Z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 54' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 6 0 C 24 0, 26 29, 45 29 L 79 29 C 98 29, 100 0, 118 0 L 124 0 L 124 54 L 0 54 Z' fill='%23000'/%3E%3C/svg%3E"),
     linear-gradient(#000, #000);
   mask-image:
     linear-gradient(#000, #000),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 64' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 6 0 C 26 0, 28 36, 48 36 L 82 36 C 102 36, 104 0, 124 0 L 130 0 L 130 64 L 0 64 Z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 54' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 6 0 C 24 0, 26 29, 45 29 L 79 29 C 98 29, 100 0, 118 0 L 124 0 L 124 54 L 0 54 Z' fill='%23000'/%3E%3C/svg%3E"),
     linear-gradient(#000, #000);
   -webkit-mask-position: left top, center top, right top;
   mask-position: left top, center top, right top;
-  -webkit-mask-size: calc(50% - 64px) 100%, 130px 100%, calc(50% - 64px) 100%;
-  mask-size: calc(50% - 64px) 100%, 130px 100%, calc(50% - 64px) 100%;
+  -webkit-mask-size: calc(50% - 61px) 100%, 124px 100%, calc(50% - 61px) 100%;
+  mask-size: calc(50% - 61px) 100%, 124px 100%, calc(50% - 61px) 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-over;
