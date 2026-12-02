@@ -85,6 +85,7 @@ export function Header({
   const searchWrapperRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dockWrapperRef = useRef<HTMLDivElement>(null);
+  const hoverCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Categories & Brands (SSR hydrated with safe client fallback)
   const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories || []);
@@ -232,7 +233,27 @@ export function Header({
     }
   };
 
+  const cancelCloseHoverMenu = () => {
+    if (hoverCloseTimerRef.current) {
+      clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  };
+
+  const openHoverMenu = (menu: ActiveDockMenu) => {
+    cancelCloseHoverMenu();
+    setActiveMenu(menu);
+  };
+
+  const scheduleCloseHoverMenu = () => {
+    cancelCloseHoverMenu();
+    hoverCloseTimerRef.current = setTimeout(() => {
+      setActiveMenu(null);
+    }, 180);
+  };
+
   const toggleDockMenu = (menu: ActiveDockMenu) => {
+    cancelCloseHoverMenu();
     setActiveMenu((prev) => (prev === menu ? null : menu));
   };
 
@@ -591,251 +612,260 @@ export function Header({
       ====================================================================== */}
       <div
         ref={dockWrapperRef}
+        onMouseLeave={scheduleCloseHoverMenu}
+        onMouseEnter={cancelCloseHoverMenu}
         className="fixed bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[1140px]"
       >
-        {/* Backdrop when any upward popup is open */}
-        {activeMenu && (
+        {/* Soft Backdrop only for Mobile Drawer */}
+        {activeMenu === 'mobile-menu' && (
           <div
-            className="fixed inset-0 bg-black/30 backdrop-blur-[2px] -z-10 animate-in fade-in duration-150"
+            className="lg:hidden fixed inset-0 bg-black/35 backdrop-blur-[2px] -z-10 animate-in fade-in duration-150"
             onClick={() => setActiveMenu(null)}
           />
         )}
 
-        {/* ==================== UPWARD POPUP PANELS ==================== */}
+        {/* ==================== UPWARD HOVER & CLICK MEGA-PANELS ==================== */}
 
-        {/* A. Categories Upward Mega-Popup */}
+        {/* A. Categories Full-Width Tekzo Visual Grid Mega-Popup */}
         {activeMenu === 'categories' && (
-          <div className="absolute bottom-full left-0 right-0 sm:left-4 sm:right-auto mb-3.5 sm:w-[640px] max-h-[68vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_60px_rgba(0,38,32,0.28)] p-4 sm:p-5 animate-in fade-in slide-in-from-bottom-3 duration-200">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-neutral-800">
-              <span className="text-xs font-black uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
-                {isBn ? 'সকল ক্যাটাগরি সমূহ' : 'Browse All Categories'}
-              </span>
-              <Link
-                href="/category"
-                onClick={() => setActiveMenu(null)}
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e55a40] hover:underline"
-              >
-                <span>{isBn ? 'সব দেখুন' : 'See All'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {categoriesList.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/category/${cat.slug}`}
-                  onClick={() => setActiveMenu(null)}
-                  className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/80 border border-transparent hover:border-[#0e7a80]/30 transition-all group"
-                >
-                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-700 shrink-0">
-                    <img
-                      src={cat.image_url || '/placeholder.png'}
-                      alt={cat.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#0e7a80] truncate">
+          <div
+            onMouseEnter={cancelCloseHoverMenu}
+            onMouseLeave={scheduleCloseHoverMenu}
+            className="absolute bottom-full left-0 right-0 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="w-full max-h-[62vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/97 dark:bg-[#0f1717]/97 backdrop-blur-2xl border border-slate-200/80 dark:border-teal-500/20 shadow-[0_24px_65px_rgba(0,25,20,0.22)] p-5 sm:p-7 xl:p-9">
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-4 sm:gap-6">
+                {categoriesList.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/category/${cat.slug}`}
+                    onClick={() => setActiveMenu(null)}
+                    className="group flex flex-col items-center text-center gap-2.5 p-2 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/70 transition-all duration-200"
+                  >
+                    <div className="w-16 h-16 xl:w-[74px] xl:h-[74px] rounded-2xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/60 dark:border-neutral-800 p-1.5 flex items-center justify-center shadow-xs group-hover:shadow-md group-hover:-translate-y-0.5 transition-all duration-200">
+                      <img
+                        src={cat.image_url || '/placeholder.png'}
+                        alt={cat.name}
+                        className="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <span className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-neutral-100 group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 leading-snug line-clamp-2">
                       {isBn && cat.name_bn ? cat.name_bn : cat.name}
-                    </div>
-                    <div className="text-[10px] text-slate-400 truncate">
-                      {isBn ? 'পণ্য দেখুন' : 'Explore items'}
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
-        {/* B. Brands Upward Popup */}
+        {/* B. Brands Full-Width Tekzo Visual Showcase Mega-Popup */}
         {activeMenu === 'brands' && (
-          <div className="absolute bottom-full left-0 right-0 sm:left-24 sm:right-auto mb-3.5 sm:w-[540px] max-h-[65vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_60px_rgba(0,38,32,0.28)] p-4 sm:p-5 animate-in fade-in slide-in-from-bottom-3 duration-200">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-neutral-800">
-              <span className="text-xs font-black uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
-                {isBn ? 'জনপ্রিয় ব্র্যান্ড সমূহ' : 'Shop By Official Brands'}
-              </span>
+          <div
+            onMouseEnter={cancelCloseHoverMenu}
+            onMouseLeave={scheduleCloseHoverMenu}
+            className="absolute bottom-full left-0 right-0 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="w-full max-h-[60vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/97 dark:bg-[#0f1717]/97 backdrop-blur-2xl border border-slate-200/80 dark:border-teal-500/20 shadow-[0_24px_65px_rgba(0,25,20,0.22)] p-6 sm:p-8 xl:p-10">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5 sm:gap-7">
+                {brandsList.map((brand) => (
+                  <Link
+                    key={brand.id}
+                    href={`/brand/${brand.slug}`}
+                    onClick={() => setActiveMenu(null)}
+                    className="group flex flex-col items-center justify-center min-h-[76px] px-4 py-4 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/70 border border-transparent hover:border-[#0e7a80]/25 transition-all duration-200"
+                  >
+                    {brand.logo_url ? (
+                      <img
+                        src={brand.logo_url}
+                        alt={brand.name}
+                        className="max-h-10 max-w-[130px] object-contain group-hover:scale-105 transition-transform duration-200"
+                      />
+                    ) : (
+                      <span className="text-base sm:text-lg font-black tracking-wider uppercase text-slate-800 dark:text-white group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 transition-colors text-center">
+                        {brand.name}
+                      </span>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* C. Collections Upward Hover Popup */}
+        {activeMenu === 'collections' && (
+          <div
+            onMouseEnter={cancelCloseHoverMenu}
+            onMouseLeave={scheduleCloseHoverMenu}
+            className="absolute bottom-full right-32 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.25)] p-2.5 space-y-1">
               <Link
-                href="/products"
+                href="/new-arrivals"
                 onClick={() => setActiveMenu(null)}
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e55a40] hover:underline"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
               >
-                <span>{isBn ? 'সব পণ্য' : 'All Products'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <Layers className="w-4 h-4 text-[#0e7a80]" />
+                <span>{isBn ? 'নতুন গ্যাজেট' : 'New Arrivals'}</span>
+              </Link>
+              <Link
+                href="/best-sellers"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Tag className="w-4 h-4 text-[#e55a40]" />
+                <span>{isBn ? 'সেরা বিক্রিত পণ্য' : 'Best Sellers'}</span>
+              </Link>
+              <Link
+                href="/deals"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Gift className="w-4 h-4 text-[#e55a40]" />
+                <span>{isBn ? 'ডিলস ও ডিসকাউন্ট' : 'Deals & Discounts'}</span>
+              </Link>
+              <Link
+                href="/track-order"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Truck className="w-4 h-4 text-[#0e7a80]" />
+                <span>{isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track My Order'}</span>
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {brandsList.map((brand) => (
-                <Link
-                  key={brand.id}
-                  href={`/brand/${brand.slug}`}
-                  onClick={() => setActiveMenu(null)}
-                  className="flex items-center justify-center py-3 px-3 rounded-2xl bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-800 hover:border-[#0e7a80] hover:bg-white dark:hover:bg-neutral-800 transition-all group"
-                >
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-white group-hover:text-[#0e7a80] truncate">
-                    {brand.name}
-                  </span>
-                </Link>
-              ))}
+          </div>
+        )}
+
+        {/* D. Discovery / Support Upward Hover Popup */}
+        {activeMenu === 'discovery' && (
+          <div
+            onMouseEnter={cancelCloseHoverMenu}
+            onMouseLeave={scheduleCloseHoverMenu}
+            className="absolute bottom-full right-14 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.25)] p-2.5 space-y-1">
+              <Link
+                href="/about-us"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Info className="w-4 h-4 text-[#0e7a80]" />
+                <span>{isBn ? 'আমাদের সম্পর্কে' : 'About NS TechSphere'}</span>
+              </Link>
+              <Link
+                href="/contact"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#e55a40]" />
+                <span>{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & Support'}</span>
+              </Link>
+              <Link
+                href="/shipping-policy"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#0e7a80]" />
+                <span>{isBn ? 'ডেলিভারি নীতিমালা' : 'Delivery Policy'}</span>
+              </Link>
+              <Link
+                href="/return-policy"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <RotateCcw className="w-4 h-4 text-[#e55a40]" />
+                <span>{isBn ? 'রিটার্ন ও ওয়ারেন্টি' : 'Return & Warranty'}</span>
+              </Link>
             </div>
           </div>
         )}
 
-        {/* C. Collections Upward Popup (Marketplace equivalent) */}
-        {activeMenu === 'collections' && (
-          <div className="absolute bottom-full right-32 mb-3.5 w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.28)] p-2.5 space-y-1 animate-in fade-in slide-in-from-bottom-3 duration-200">
-            <Link
-              href="/new-arrivals"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Layers className="w-4 h-4 text-[#0e7a80]" />
-              <span>{isBn ? 'নতুন গ্যাজেট' : 'New Arrivals'}</span>
-            </Link>
-            <Link
-              href="/best-sellers"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Tag className="w-4 h-4 text-[#e55a40]" />
-              <span>{isBn ? 'সেরা বিক্রিত পণ্য' : 'Best Sellers'}</span>
-            </Link>
-            <Link
-              href="/deals"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Gift className="w-4 h-4 text-[#e55a40]" />
-              <span>{isBn ? 'ডিলস ও ডিসকাউন্ট' : 'Deals & Discounts'}</span>
-            </Link>
-            <Link
-              href="/track-order"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Truck className="w-4 h-4 text-[#0e7a80]" />
-              <span>{isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track My Order'}</span>
-            </Link>
-          </div>
-        )}
-
-        {/* D. Discovery / Support Upward Popup */}
-        {activeMenu === 'discovery' && (
-          <div className="absolute bottom-full right-14 mb-3.5 w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.28)] p-2.5 space-y-1 animate-in fade-in slide-in-from-bottom-3 duration-200">
-            <Link
-              href="/about-us"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Info className="w-4 h-4 text-[#0e7a80]" />
-              <span>{isBn ? 'আমাদের সম্পর্কে' : 'About NS TechSphere'}</span>
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Phone className="w-4 h-4 text-[#e55a40]" />
-              <span>{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & Support'}</span>
-            </Link>
-            <Link
-              href="/shipping-policy"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <ShieldCheck className="w-4 h-4 text-[#0e7a80]" />
-              <span>{isBn ? 'ডেলিভারি নীতিমালা' : 'Delivery Policy'}</span>
-            </Link>
-            <Link
-              href="/return-policy"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <RotateCcw className="w-4 h-4 text-[#e55a40]" />
-              <span>{isBn ? 'রিটার্ন ও ওয়ারেন্টি' : 'Return & Warranty'}</span>
-            </Link>
-          </div>
-        )}
-
-        {/* E. Profile Upward Popup (Contains Theme & Language Switcher per user preference!) */}
+        {/* E. Profile Upward Hover/Click Popup (Theme & Language Switcher inside!) */}
         {activeMenu === 'profile' && (
-          <div className="absolute bottom-full right-0 sm:right-2 mb-3.5 w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.28)] py-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
-            <div className="px-4 pb-2 mb-1 border-b border-slate-100 dark:border-neutral-800 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-[#0e7a80]/40 shrink-0">
-                <Image src={logoUrl} alt={brandName} width={32} height={32} className="w-full h-full object-cover" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-black text-slate-900 dark:text-white truncate">{brandName}</div>
-                <div className="text-[10px] text-[#0e7a80] font-bold">
-                  {isBn ? 'কাস্টমার প্রোফাইল' : 'Customer Account'}
+          <div
+            onMouseEnter={cancelCloseHoverMenu}
+            onMouseLeave={scheduleCloseHoverMenu}
+            className="absolute bottom-full right-0 sm:right-2 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="w-64 rounded-[24px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_50px_rgba(0,38,32,0.25)] py-3">
+              <div className="px-4 pb-2 mb-1 border-b border-slate-100 dark:border-neutral-800 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-[#0e7a80]/40 shrink-0">
+                  <Image src={logoUrl} alt={brandName} width={32} height={32} className="w-full h-full object-cover" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-slate-900 dark:text-white truncate">{brandName}</div>
+                  <div className="text-[10px] text-[#0e7a80] font-bold">
+                    {isBn ? 'কাস্টমার প্রোফাইল' : 'Customer Account'}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <Link
-              href="/account"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <User className="w-4 h-4 text-[#0e7a80]" />
-              <span>{t.myAccount}</span>
-            </Link>
-            <Link
-              href="/account/orders"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Package className="w-4 h-4 text-[#0e7a80]" />
-              <span>{t.myOrders}</span>
-            </Link>
-            <Link
-              href="/account/wishlist"
-              onClick={() => setActiveMenu(null)}
-              className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
-            >
-              <Heart className="w-4 h-4 text-[#e55a40]" />
-              <span>
-                {t.wishlist} ({wishlist.length})
-              </span>
-            </Link>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setActiveMenu(null)}
-              className="flex lg:hidden items-center gap-3 px-4 py-2.5 text-xs font-bold text-[#16a34a] hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
-            >
-              <Phone className="w-4 h-4" />
-              <span>WhatsApp ({rawNumber})</span>
-            </a>
+              <Link
+                href="/account"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <User className="w-4 h-4 text-[#0e7a80]" />
+                <span>{t.myAccount}</span>
+              </Link>
+              <Link
+                href="/account/orders"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Package className="w-4 h-4 text-[#0e7a80]" />
+                <span>{t.myOrders}</span>
+              </Link>
+              <Link
+                href="/account/wishlist"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+              >
+                <Heart className="w-4 h-4 text-[#e55a40]" />
+                <span>
+                  {t.wishlist} ({wishlist.length})
+                </span>
+              </Link>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setActiveMenu(null)}
+                className="flex lg:hidden items-center gap-3 px-4 py-2.5 text-xs font-bold text-[#16a34a] hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
+              >
+                <Phone className="w-4 h-4" />
+                <span>WhatsApp ({rawNumber})</span>
+              </a>
 
-            <div className="my-2 border-t border-slate-100 dark:border-neutral-800" />
-            <div className="px-3 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                aria-label="Toggle Theme"
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] text-xs font-bold transition-colors"
-              >
-                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-                title="Change Language"
-                aria-label="Toggle Language"
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs font-extrabold shadow-xs hover:brightness-110 transition-all"
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <span>{language === 'en' ? 'বাংলা' : 'ENG'}</span>
-              </button>
+              <div className="my-2 border-t border-slate-100 dark:border-neutral-800" />
+              <div className="px-3 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  aria-label="Toggle Theme"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] text-xs font-bold transition-colors"
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+                  title="Change Language"
+                  aria-label="Toggle Language"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs font-extrabold shadow-xs hover:brightness-110 transition-all"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{language === 'en' ? 'বাংলা' : 'ENG'}</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
 
-        {/* F. Mobile Full Upward Navigation Drawer (< lg) */}
+        {/* F. Mobile Full Upward Navigation Drawer (< lg — Clean Pills with ZERO Side Arrow Icons) */}
         {activeMenu === 'mobile-menu' && (
           <div className="lg:hidden absolute bottom-full left-0 right-0 mb-3 max-h-[72vh] overflow-y-auto no-scrollbar rounded-[26px] bg-white/98 dark:bg-[#0f1717]/98 backdrop-blur-2xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_20px_55px_rgba(0,38,32,0.32)] p-4 space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
             {/* Brand Header inside Drawer */}
@@ -866,7 +896,7 @@ export function Header({
               </button>
             </div>
 
-            {/* Primary Links */}
+            {/* Clean Primary Links (NO side arrow icons on mobile!) */}
             <div className="grid grid-cols-2 gap-2">
               {[
                 { href: '/products', label: isBn ? 'সকল পণ্য (শপ)' : 'All Products' },
@@ -882,45 +912,67 @@ export function Header({
                   key={item.href}
                   href={item.href}
                   onClick={() => setActiveMenu(null)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex items-center justify-center text-center px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     pathname === item.href
                       ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-xs'
                       : 'bg-[#EFF4F4] dark:bg-neutral-900 text-slate-800 dark:text-neutral-200 hover:text-[#0e7a80]'
                   }`}
                 >
                   <span className="truncate">{item.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-70" />
                 </Link>
               ))}
             </div>
 
-            {/* Quick Categories Grid */}
+            {/* Quick Categories Grid (Visual Tiles, Zero Arrows) */}
             {categoriesList.length > 0 && (
               <div>
                 <div className="text-[10px] font-black uppercase tracking-wider text-[#0e7a80] mb-2">
                   {isBn ? 'জনপ্রিয় ক্যাটাগরি' : 'Popular Categories'}
                 </div>
-                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <div className="grid grid-cols-4 gap-2">
                   {categoriesList.slice(0, 8).map((cat) => (
                     <Link
                       key={cat.id}
                       href={`/category/${cat.slug}`}
                       onClick={() => setActiveMenu(null)}
-                      className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-[11px] font-bold text-slate-700 dark:text-neutral-200"
+                      className="flex flex-col items-center text-center gap-1.5 p-2 rounded-2xl bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-800"
                     >
                       <img
                         src={cat.image_url || '/placeholder.png'}
                         alt={cat.name}
-                        className="w-5 h-5 rounded-full object-cover"
+                        className="w-10 h-10 rounded-xl object-cover"
                       />
-                      <span>{isBn && cat.name_bn ? cat.name_bn : cat.name}</span>
+                      <span className="text-[10px] font-bold text-slate-700 dark:text-neutral-200 leading-tight line-clamp-2">
+                        {isBn && cat.name_bn ? cat.name_bn : cat.name}
+                      </span>
                     </Link>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Theme + Language + WhatsApp Footer */}
+            {/* Quick Brands Strip (Zero Arrows) */}
+            {brandsList.length > 0 && (
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-wider text-[#0e7a80] mb-2">
+                  {isBn ? 'জনপ্রিয় ব্র্যান্ড' : 'Popular Brands'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {brandsList.slice(0, 8).map((brand) => (
+                    <Link
+                      key={brand.id}
+                      href={`/brand/${brand.slug}`}
+                      onClick={() => setActiveMenu(null)}
+                      className="px-3 py-1.5 rounded-full bg-[#EFF4F4] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-neutral-200"
+                    >
+                      {brand.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Theme + Language Footer */}
             <div className="pt-2 border-t border-slate-100 dark:border-neutral-800 flex items-center gap-2">
               <button
                 type="button"
@@ -994,48 +1046,55 @@ export function Header({
             />
           </svg>
 
-          {/* Left Menu Group: Evenly Distributed across Left Half */}
+          {/* Left Menu Group: Hover-to-Open Mega Menus + Direct Links */}
           <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pr-2">
             <button
               type="button"
+              onMouseEnter={() => openHoverMenu('categories')}
               onClick={() => toggleDockMenu('categories')}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
-                activeMenu === 'categories' || pathname.startsWith('/category')
-                  ? 'text-[#5eead4] bg-white/10'
-                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
+                activeMenu === 'categories'
+                  ? 'text-[#ff856d]'
+                  : pathname.startsWith('/category')
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#ff856d]'
               }`}
             >
               <span>{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'categories' ? 'rotate-180 text-[#ff9d7e]' : ''
+                  activeMenu === 'categories' ? 'rotate-180 text-[#ff856d]' : ''
                 }`}
               />
             </button>
 
             <button
               type="button"
+              onMouseEnter={() => openHoverMenu('brands')}
               onClick={() => toggleDockMenu('brands')}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
-                activeMenu === 'brands' || pathname.startsWith('/brand')
-                  ? 'text-[#5eead4] bg-white/10'
-                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
+                activeMenu === 'brands'
+                  ? 'text-[#ff856d]'
+                  : pathname.startsWith('/brand')
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#ff856d]'
               }`}
             >
               <span>{isBn ? 'ব্র্যান্ড' : 'Brands'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'brands' ? 'rotate-180 text-[#ff9d7e]' : ''
+                  activeMenu === 'brands' ? 'rotate-180 text-[#ff856d]' : ''
                 }`}
               />
             </button>
 
             <Link
               href="/products"
+              onMouseEnter={() => openHoverMenu(null)}
               className={`px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 pathname === '/products'
-                  ? 'text-[#5eead4] bg-white/10'
-                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#5eead4]'
               }`}
             >
               {isBn ? 'শপ' : 'Shop'}
@@ -1043,10 +1102,11 @@ export function Header({
 
             <Link
               href="/deals"
+              onMouseEnter={() => openHoverMenu(null)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 pathname === '/deals'
-                  ? 'text-[#ff9d7e] bg-white/10'
-                  : 'text-white/90 hover:text-[#ff9d7e] hover:bg-white/5'
+                  ? 'text-[#ff856d]'
+                  : 'text-white/90 hover:text-[#ff856d]'
               }`}
             >
               <span>{isBn ? 'অফার' : 'Offers'}</span>
@@ -1057,6 +1117,7 @@ export function Header({
           {/* Center Signature Floating Pill Nestled Inside the Transparent Concave Cradle */}
           <Link
             href="/"
+            onMouseEnter={() => openHoverMenu(null)}
             onClick={() => setActiveMenu(null)}
             className="group relative z-10 w-[216px] h-full shrink-0 flex flex-col items-center justify-end pb-[6px] focus:outline-none"
             aria-label={`${brandName} Home`}
@@ -1090,55 +1151,58 @@ export function Header({
             </span>
           </Link>
 
-          {/* Right Menu Group: Evenly Distributed across Right Half */}
+          {/* Right Menu Group: Hover-to-Open Menus + Utility Icons */}
           <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pl-2">
             <button
               type="button"
+              onMouseEnter={() => openHoverMenu('collections')}
               onClick={() => toggleDockMenu('collections')}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
-                activeMenu === 'collections' ||
-                pathname === '/new-arrivals' ||
-                pathname === '/best-sellers'
-                  ? 'text-[#5eead4] bg-white/10'
-                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
+                activeMenu === 'collections'
+                  ? 'text-[#ff856d]'
+                  : pathname === '/new-arrivals' || pathname === '/best-sellers'
+                  ? 'text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#ff856d]'
               }`}
             >
               <span>{isBn ? 'কালেকশন' : 'Collections'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'collections' ? 'rotate-180 text-[#ff9d7e]' : ''
+                  activeMenu === 'collections' ? 'rotate-180 text-[#ff856d]' : ''
                 }`}
               />
             </button>
 
             <button
               type="button"
+              onMouseEnter={() => openHoverMenu('discovery')}
               onClick={() => toggleDockMenu('discovery')}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'discovery'
-                  ? 'text-[#5eead4] bg-white/10'
-                  : 'text-white/90 hover:text-[#5eead4] hover:bg-white/5'
+                  ? 'text-[#ff856d]'
+                  : 'text-white/90 hover:text-[#ff856d]'
               }`}
             >
               <span>{isBn ? 'সাপোর্ট' : 'Discovery'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'discovery' ? 'rotate-180 text-[#ff9d7e]' : ''
+                  activeMenu === 'discovery' ? 'rotate-180 text-[#ff856d]' : ''
                 }`}
               />
             </button>
 
-            {/* Right Utility Icons (Profile, Wishlist with White Pill Count, Cart with White Pill Count) */}
+            {/* Right Utility Icons (Profile Hover/Click, Wishlist with White Pill Count, Cart with White Pill Count) */}
             <div className="flex items-center gap-2.5 xl:gap-3.5 shrink-0">
               {/* Profile Trigger */}
               <button
                 type="button"
+                onMouseEnter={() => openHoverMenu('profile')}
                 onClick={() => toggleDockMenu('profile')}
                 aria-label="Customer Profile"
                 className={`p-1.5 rounded-full transition-colors ${
                   activeMenu === 'profile'
-                    ? 'bg-white/15 text-[#5eead4]'
-                    : 'text-white/90 hover:text-[#5eead4] hover:bg-white/10'
+                    ? 'bg-white/15 text-[#ff856d]'
+                    : 'text-white/90 hover:text-[#ff856d] hover:bg-white/10'
                 }`}
               >
                 <User className="w-5 h-5 stroke-[1.8]" />
