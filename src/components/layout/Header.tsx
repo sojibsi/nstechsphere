@@ -898,10 +898,31 @@ export function Header({
         {/* ==================== DESKTOP FLOATING BOTTOM DOCK (lg+) ==================== */}
         <nav
           aria-label="Main Bottom Navigation"
-          className="hidden lg:flex items-center justify-between bg-[#002620] text-white rounded-full h-[66px] px-4 xl:px-6 shadow-[0_14px_42px_rgba(0,25,20,0.48)] border border-teal-400/20 relative"
+          className="hidden lg:flex items-center justify-between text-white h-[66px] px-4 xl:px-6 relative"
         >
+          {/* Seamless 3-Piece #002620 Background with Genuine Transparent Concave Center Cutout */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-stretch drop-shadow-[0_14px_32px_rgba(0,25,20,0.42)]"
+          >
+            <div className="flex-1 bg-[#002620] rounded-l-full -mr-[1px]" />
+            <svg
+              viewBox="0 0 256 66"
+              width="256"
+              height="66"
+              className="w-[256px] h-[66px] shrink-0 block"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M 0 0 L 8 0 C 32 0, 38 38, 64 38 L 192 38 C 218 38, 224 0, 248 0 L 256 0 L 256 66 L 0 66 Z"
+                fill="#002620"
+              />
+            </svg>
+            <div className="flex-1 bg-[#002620] rounded-r-full -ml-[1px]" />
+          </div>
+
           {/* Left Menu Group: Evenly Distributed across Left Half */}
-          <div className="flex items-center justify-evenly flex-1 min-w-0 pr-2 xl:pr-4">
+          <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pr-2">
             <button
               type="button"
               onClick={() => toggleDockMenu('categories')}
@@ -948,33 +969,36 @@ export function Header({
             </Link>
           </div>
 
-          {/* Center Signature Raised Brand Emblem + Home (Exact Tekzo Center Notch Style!) */}
+          {/* Center Signature Floating Pill Nestled Inside the Transparent Concave Cradle */}
           <Link
             href="/"
             onClick={() => setActiveMenu(null)}
-            className="group relative flex flex-col items-center justify-center shrink-0 mx-2 xl:mx-3 -mt-4 focus:outline-none"
+            className="group relative z-10 w-[216px] h-full shrink-0 flex flex-col items-center justify-end pb-[6px] focus:outline-none"
             aria-label={`${brandName} Home`}
           >
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#002620] border-2 border-[#0e7a80] ring-[5px] ring-[#002620] shadow-[0_6px_22px_rgba(14,122,128,0.45)] group-hover:border-[#e55a40] group-hover:scale-105 transition-all duration-200">
-              <div className="w-6 h-6 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/40">
+            {/* Floating #002620 Brand Pill suspended cleanly inside the curved cutout */}
+            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[37px] px-3.5 rounded-full bg-[#002620] shadow-[0_6px_18px_rgba(0,25,20,0.32)] flex items-center justify-center gap-2 group-hover:scale-105 transition-transform duration-200">
+              <div className="w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
                 <Image
                   src={logoUrl}
                   alt={brandName}
-                  width={32}
-                  height={32}
+                  width={28}
+                  height={28}
                   className="w-full h-full object-cover"
                   priority
                 />
               </div>
-              <span className="text-xs xl:text-[13px] font-black tracking-tight uppercase whitespace-nowrap">
-                <span className="text-[#2dd4bf]">NS</span>{' '}
-                <span className="text-white">Tech</span>
-                <span className="text-[#ff856d]">Sphere</span>
+              <span className="text-[12.5px] font-black tracking-tight uppercase whitespace-nowrap leading-none">
+                <span className="text-[#0e9aa0]">NS</span>{' '}
+                <span className="text-[#2dd4bf]">Tech</span>
+                <span className="text-[#e55a40]">Sphere</span>
               </span>
             </div>
+
+            {/* Clean Home Label seated directly beneath the curved dip */}
             <span
-              className={`mt-1 text-[11.5px] font-bold tracking-wide transition-colors ${
-                pathname === '/' ? 'text-[#5eead4]' : 'text-teal-100/85 group-hover:text-white'
+              className={`text-[12px] font-bold tracking-wide leading-none transition-colors ${
+                pathname === '/' ? 'text-white' : 'text-teal-100/80 group-hover:text-white'
               }`}
             >
               {isBn ? 'হোম' : 'Home'}
@@ -982,7 +1006,7 @@ export function Header({
           </Link>
 
           {/* Right Menu Group: Evenly Distributed across Right Half */}
-          <div className="flex items-center justify-evenly flex-1 min-w-0 pl-2 xl:pl-4">
+          <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pl-2">
             <Link
               href="/deals"
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
@@ -1081,14 +1105,35 @@ export function Header({
         {/* ==================== MOBILE / TABLET FLOATING BOTTOM DOCK (< lg) ==================== */}
         <nav
           aria-label="Mobile Bottom Navigation"
-          className="lg:hidden grid grid-cols-5 items-center justify-items-center bg-[#002620] text-white rounded-full h-[64px] px-2 shadow-[0_12px_36px_rgba(0,25,20,0.5)] border border-teal-400/20 relative"
+          className="lg:hidden grid grid-cols-5 items-center justify-items-center text-white h-[64px] px-2 relative"
         >
+          {/* Seamless 3-Piece #002620 Mobile Background with Transparent Concave Center Cutout */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-stretch drop-shadow-[0_12px_28px_rgba(0,25,20,0.45)]"
+          >
+            <div className="flex-1 bg-[#002620] rounded-l-full -mr-[1px]" />
+            <svg
+              viewBox="0 0 130 64"
+              width="130"
+              height="64"
+              className="w-[120px] sm:w-[130px] h-[64px] shrink-0 block"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M 0 0 L 6 0 C 26 0, 28 36, 48 36 L 82 36 C 102 36, 104 0, 124 0 L 130 0 L 130 64 L 0 64 Z"
+                fill="#002620"
+              />
+            </svg>
+            <div className="flex-1 bg-[#002620] rounded-r-full -ml-[1px]" />
+          </div>
+
           {/* 1. Menu Drawer Trigger */}
           <button
             type="button"
             onClick={() => toggleDockMenu('mobile-menu')}
             aria-label="Open Menu"
-            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
             {activeMenu === 'mobile-menu' ? (
               <X className="w-5 h-5 text-[#ff9d7e]" />
@@ -1108,7 +1153,7 @@ export function Header({
           <Link
             href="/products"
             aria-label="Browse Shop"
-            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
             <LayoutGrid
               className={`w-5 h-5 ${
@@ -1124,26 +1169,31 @@ export function Header({
             </span>
           </Link>
 
-          {/* 3. Center Raised NS TechSphere Logo + Home */}
+          {/* 3. Center Floating NS Pill Nestled Inside Mobile Concave Cradle */}
           <Link
             href="/"
             onClick={() => setActiveMenu(null)}
             aria-label={`${brandName} Home`}
-            className="flex flex-col items-center justify-center -mt-6 focus:outline-none"
+            className="relative z-10 h-full w-full flex flex-col items-center justify-end pb-[6px] focus:outline-none"
           >
-            <div className="w-12 h-12 rounded-full bg-[#002620] border-2 border-[#0e7a80] ring-[4px] ring-[#002620] shadow-[0_6px_18px_rgba(14,122,128,0.5)] p-1 flex items-center justify-center overflow-hidden">
-              <Image
-                src={logoUrl}
-                alt={brandName}
-                width={44}
-                height={44}
-                className="w-full h-full object-cover rounded-full"
-                priority
-              />
+            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[35px] px-2.5 rounded-full bg-[#002620] shadow-[0_6px_16px_rgba(0,25,20,0.34)] flex items-center justify-center gap-1.5">
+              <div className="w-6 h-6 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
+                <Image
+                  src={logoUrl}
+                  alt={brandName}
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-cover"
+                  priority
+                />
+              </div>
+              <span className="text-[11px] font-black tracking-tight uppercase leading-none">
+                <span className="text-[#2dd4bf]">NS</span>
+              </span>
             </div>
             <span
-              className={`text-[11px] leading-tight mt-0.5 font-extrabold ${
-                pathname === '/' ? 'text-[#5eead4]' : 'text-white'
+              className={`text-[11px] leading-none font-bold ${
+                pathname === '/' ? 'text-white' : 'text-teal-100/85'
               }`}
             >
               {isBn ? 'হোম' : 'Home'}
@@ -1158,7 +1208,7 @@ export function Header({
               setIsCartDrawerOpen(true);
             }}
             aria-label="Shopping Cart"
-            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
             <div className="relative">
               <ShoppingBag className="w-5 h-5 text-white/90" />
@@ -1176,7 +1226,7 @@ export function Header({
             type="button"
             onClick={() => toggleDockMenu('profile')}
             aria-label="Customer Profile"
-            className="flex flex-col items-center justify-center w-full py-1 focus:outline-none"
+            className="relative z-10 flex flex-col items-center justify-center w-full py-1 focus:outline-none"
           >
             <div className="relative">
               <User
