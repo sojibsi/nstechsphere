@@ -260,3 +260,76 @@
 .dark .tekzo-soft-surface {
   background: linear-gradient(135deg, rgba(14, 122, 128, 0.22) 0%, rgba(14, 122, 128, 0.08) 100%);
 }
+
+/* ============================================================================
+   Liquid Glass Floating Bottom Dock (Seamless Frosted Glass + Concave Cutout)
+   ============================================================================ */
+.liquid-glass-dock-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 74, 70, 0.64) 0%,
+    rgba(0, 38, 32, 0.74) 48%,
+    rgba(0, 26, 22, 0.82) 100%
+  );
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(94, 234, 212, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+.liquid-glass-dock-desktop {
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 66' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 8 0 C 32 0, 38 38, 64 38 L 192 38 C 218 38, 224 0, 248 0 L 256 0 L 256 66 L 0 66 Z' fill='%23000'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000);
+  mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 66' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 8 0 C 32 0, 38 38, 64 38 L 192 38 C 218 38, 224 0, 248 0 L 256 0 L 256 66 L 0 66 Z' fill='%23000'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000);
+  -webkit-mask-position: left top, center top, right top;
+  mask-position: left top, center top, right top;
+  -webkit-mask-size: calc(50% - 127px) 100%, 256px 100%, calc(50% - 127px) 100%;
+  mask-size: calc(50% - 127px) 100%, 256px 100%, calc(50% - 127px) 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
+.liquid-glass-dock-mobile {
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 64' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 6 0 C 26 0, 28 36, 48 36 L 82 36 C 102 36, 104 0, 124 0 L 130 0 L 130 64 L 0 64 Z' fill='%23000'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000);
+  mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 64' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 L 6 0 C 26 0, 28 36, 48 36 L 82 36 C 102 36, 104 0, 124 0 L 130 0 L 130 64 L 0 64 Z' fill='%23000'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000);
+  -webkit-mask-position: left top, center top, right top;
+  mask-position: left top, center top, right top;
+  -webkit-mask-size: calc(50% - 64px) 100%, 130px 100%, calc(50% - 64px) 100%;
+  mask-size: calc(50% - 64px) 100%, 130px 100%, calc(50% - 64px) 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
+.liquid-glass-brand-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 92, 86, 0.72) 0%,
+    rgba(0, 42, 36, 0.80) 55%,
+    rgba(0, 28, 24, 0.88) 100%
+  );
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 10px 26px rgba(0, 25, 20, 0.34),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(94, 234, 212, 0.26);
+}

@@ -895,31 +895,57 @@ export function Header({
           </div>
         )}
 
-        {/* ==================== DESKTOP FLOATING BOTTOM DOCK (lg+) ==================== */}
+        {/* ==================== DESKTOP FLOATING LIQUID GLASS BOTTOM DOCK (lg+) ==================== */}
         <nav
           aria-label="Main Bottom Navigation"
           className="hidden lg:flex items-center justify-between text-white h-[66px] px-4 xl:px-6 relative"
         >
-          {/* Seamless 3-Piece #002620 Background with Genuine Transparent Concave Center Cutout */}
+          {/* Soft Ambient Floating Shadow Layer (Separate sibling so backdrop-filter stays unisolated!) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-stretch drop-shadow-[0_14px_32px_rgba(0,25,20,0.42)]"
+            className="pointer-events-none absolute inset-x-6 top-3 -bottom-1 rounded-full bg-[#002620]/30 blur-xl"
+          />
+
+          {/* Unified Liquid Glass Background Layer with Real Concave Transparent Center Cutout */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-full overflow-hidden liquid-glass-dock-surface liquid-glass-dock-desktop"
           >
-            <div className="flex-1 bg-[#002620] rounded-l-full -mr-[1px]" />
-            <svg
-              viewBox="0 0 256 66"
-              width="256"
-              height="66"
-              className="w-[256px] h-[66px] shrink-0 block"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M 0 0 L 8 0 C 32 0, 38 38, 64 38 L 192 38 C 218 38, 224 0, 248 0 L 256 0 L 256 66 L 0 66 Z"
-                fill="#002620"
-              />
-            </svg>
-            <div className="flex-1 bg-[#002620] rounded-r-full -ml-[1px]" />
+            {/* Soft Specular Liquid Glass Sheen Sweep */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 32%, transparent 56%, rgba(94,234,212,0.16) 100%)',
+              }}
+            />
           </div>
+
+          {/* Luminous Glass Specular Rim Highlight Tracing the Center Concave Curve */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 256 66"
+            width="256"
+            height="66"
+            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[256px] h-[66px]"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="dockGlassRimDesktop" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
+                <stop offset="30%" stopColor="rgba(153,246,228,0.60)" />
+                <stop offset="50%" stopColor="rgba(255,255,255,0.72)" />
+                <stop offset="70%" stopColor="rgba(153,246,228,0.60)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0.38)" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 0 0.75 L 8 0.75 C 32 0.75, 38 38.5, 64 38.5 L 192 38.5 C 218 38.5, 224 0.75, 248 0.75 L 256 0.75"
+              fill="none"
+              stroke="url(#dockGlassRimDesktop)"
+              strokeWidth="1.35"
+            />
+          </svg>
 
           {/* Left Menu Group: Evenly Distributed across Left Half */}
           <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pr-2">
@@ -976,8 +1002,8 @@ export function Header({
             className="group relative z-10 w-[216px] h-full shrink-0 flex flex-col items-center justify-end pb-[6px] focus:outline-none"
             aria-label={`${brandName} Home`}
           >
-            {/* Floating #002620 Brand Pill suspended cleanly inside the curved cutout */}
-            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[37px] px-3.5 rounded-full bg-[#002620] shadow-[0_6px_18px_rgba(0,25,20,0.32)] flex items-center justify-center gap-2 group-hover:scale-105 transition-transform duration-200">
+            {/* Floating Liquid Glass Brand Pill suspended cleanly inside the curved cutout */}
+            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[37px] px-3.5 rounded-full liquid-glass-brand-pill flex items-center justify-center gap-2 group-hover:scale-105 transition-transform duration-200">
               <div className="w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
                 <Image
                   src={logoUrl}
@@ -1102,31 +1128,54 @@ export function Header({
           </div>
         </nav>
 
-        {/* ==================== MOBILE / TABLET FLOATING BOTTOM DOCK (< lg) ==================== */}
+        {/* ==================== MOBILE / TABLET FLOATING LIQUID GLASS BOTTOM DOCK (< lg) ==================== */}
         <nav
           aria-label="Mobile Bottom Navigation"
           className="lg:hidden grid grid-cols-5 items-center justify-items-center text-white h-[64px] px-2 relative"
         >
-          {/* Seamless 3-Piece #002620 Mobile Background with Transparent Concave Center Cutout */}
+          {/* Soft Ambient Mobile Floating Shadow Layer */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-stretch drop-shadow-[0_12px_28px_rgba(0,25,20,0.45)]"
+            className="pointer-events-none absolute inset-x-4 top-3 -bottom-1 rounded-full bg-[#002620]/30 blur-xl"
+          />
+
+          {/* Unified Mobile Liquid Glass Background with Transparent Concave Center Cutout */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-full overflow-hidden liquid-glass-dock-surface liquid-glass-dock-mobile"
           >
-            <div className="flex-1 bg-[#002620] rounded-l-full -mr-[1px]" />
-            <svg
-              viewBox="0 0 130 64"
-              width="130"
-              height="64"
-              className="w-[120px] sm:w-[130px] h-[64px] shrink-0 block"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M 0 0 L 6 0 C 26 0, 28 36, 48 36 L 82 36 C 102 36, 104 0, 124 0 L 130 0 L 130 64 L 0 64 Z"
-                fill="#002620"
-              />
-            </svg>
-            <div className="flex-1 bg-[#002620] rounded-r-full -ml-[1px]" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 36%, transparent 60%, rgba(94,234,212,0.16) 100%)',
+              }}
+            />
           </div>
+
+          {/* Luminous Glass Specular Rim Highlight Tracing Mobile Center Concave Curve */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 130 64"
+            width="130"
+            height="64"
+            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[130px] h-[64px]"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="dockGlassRimMobile" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
+                <stop offset="50%" stopColor="rgba(255,255,255,0.72)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0.38)" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 0 0.75 L 6 0.75 C 26 0.75, 28 36.5, 48 36.5 L 82 36.5 C 102 36.5, 104 0.75, 124 0.75 L 130 0.75"
+              fill="none"
+              stroke="url(#dockGlassRimMobile)"
+              strokeWidth="1.3"
+            />
+          </svg>
 
           {/* 1. Menu Drawer Trigger */}
           <button
@@ -1176,7 +1225,7 @@ export function Header({
             aria-label={`${brandName} Home`}
             className="relative z-10 h-full w-full flex flex-col items-center justify-end pb-[6px] focus:outline-none"
           >
-            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[35px] px-2.5 rounded-full bg-[#002620] shadow-[0_6px_16px_rgba(0,25,20,0.34)] flex items-center justify-center gap-1.5">
+            <div className="absolute -top-[5px] left-1/2 -translate-x-1/2 h-[35px] px-2.5 rounded-full liquid-glass-brand-pill flex items-center justify-center gap-1.5">
               <div className="w-6 h-6 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/30">
                 <Image
                   src={logoUrl}
