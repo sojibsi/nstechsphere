@@ -115,11 +115,11 @@ export default async function RootLayout({
   const categories = db.getCategories();
 
   return (
-    <html lang="en" className={`${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
+    <html lang="bn" className={`${inter.variable} ${hindSiliguri.variable}`} suppressHydrationWarning>
       <head>
         <OrganizationJsonLd settings={settings} url={siteUrl} />
         <WebSiteJsonLd url={siteUrl} name={settings.general.brand_name} />
-        {/* Anti-FOUC script: Guarantees default theme is ALWAYS Light for first-time visitors */}
+        {/* Anti-FOUC script: Light theme & Bengali default on storefront; Admin Panel stays English */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -130,13 +130,14 @@ export default async function RootLayout({
                 } else {
                   document.documentElement.classList.remove('dark');
                 }
+                var isAdmin = window.location.pathname.indexOf('/control-room-x7k9') === 0;
                 var savedLang = localStorage.getItem('gng_lang');
-                if (savedLang === 'bn') {
-                  document.documentElement.lang = 'bn';
-                  document.documentElement.classList.add('font-bengali');
-                } else {
+                if (isAdmin || savedLang === 'en') {
                   document.documentElement.lang = 'en';
                   document.documentElement.classList.remove('font-bengali');
+                } else {
+                  document.documentElement.lang = 'bn';
+                  document.documentElement.classList.add('font-bengali');
                 }
               } catch (e) {
                 document.documentElement.classList.remove('dark');

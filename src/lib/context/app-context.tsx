@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import { usePathname } from 'next/navigation';
 import { Language, Theme, Cart, CartItem, Product, ProductVariant, WebsiteSettings } from '@/types';
 import { translations } from '@/lib/i18n/translations';
 
@@ -79,7 +80,10 @@ export function AppProvider({
   children: React.ReactNode;
   initialSettings?: WebsiteSettings;
 }) {
-  const [language, setLanguageState] = useState<Language>('en');
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith('/control-room-x7k9') ?? false;
+
+  const [language, setLanguageState] = useState<Language>('bn');
   const [theme, setThemeState] = useState<Theme>('light');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
@@ -94,15 +98,12 @@ export function AppProvider({
 
   // Load persisted client preferences safely
   useEffect(() => {
-    // 1. Language
+    // 1. Language - Default is ALWAYS 'bn' (Bengali) on storefront for first-time visitors
     const savedLang = localStorage.getItem('gng_lang') as Language;
     if (savedLang === 'en' || savedLang === 'bn') {
       setLanguageState(savedLang);
-      document.documentElement.lang = savedLang;
-      document.documentElement.classList.toggle('font-bengali', savedLang === 'bn');
     } else {
-      document.documentElement.lang = 'en';
-      document.documentElement.classList.remove('font-bengali');
+      setLanguageState('bn');
     }
 
     // 2. Theme - Default is ALWAYS 'light' for first-time visitors
@@ -146,12 +147,21 @@ export function AppProvider({
     }
   }, [initialSettings]);
 
+  // Keep document lang & Bengali font synced; Admin Panel always stays English
+  useEffect(() => {
+    const effectiveLang: Language = isAdminRoute ? 'en' : language;
+    document.documentElement.lang = effectiveLang;
+    document.documentElement.classList.toggle('font-bengali', effectiveLang === 'bn');
+  }, [language, isAdminRoute]);
+
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem('gng_lang', lang);
     document.cookie = `gng_lang=${lang}; path=/; max-age=31536000`;
-    document.documentElement.lang = lang;
-    document.documentElement.classList.toggle('font-bengali', lang === 'bn');
+    if (!isAdminRoute) {
+      document.documentElement.lang = lang;
+      document.documentElement.classList.toggle('font-bengali', lang === 'bn');
+    }
   };
 
   const setTheme = (newTheme: Theme) => {
