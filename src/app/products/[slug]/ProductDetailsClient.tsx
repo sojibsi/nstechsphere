@@ -141,7 +141,7 @@ export function ProductDetailsClient({
             {!showVideo && (
               <button
                 onClick={handleShare}
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full bg-white/95 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:border-[#0e7a80] transition-all shadow-sm"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full bg-white/95 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] hover:border-[#B91C1C] transition-all shadow-sm"
                 title={isBn ? 'শেয়ার করুন' : 'Share Device'}
               >
                 <Share2 className="w-4 h-4" />
@@ -291,8 +291,8 @@ export function ProductDetailsClient({
                       onClick={() => setSelectedVariant(variant)}
                       className={`px-4 py-2.5 rounded-full text-xs font-bold border transition-all ${
                         isSelected
-                          ? 'border-transparent bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-sm'
-                          : 'border-slate-200 dark:border-neutral-700 hover:border-[#0e7a80] text-slate-700 dark:text-neutral-300 bg-[#F4F5F6] dark:bg-neutral-900'
+                          ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
+                          : 'border-slate-200 dark:border-neutral-700 hover:border-[#B91C1C] hover:text-[#B91C1C] text-slate-700 dark:text-neutral-300 bg-[#F4F5F6] dark:bg-neutral-900'
                       }`}
                     >
                       {variant.name}
@@ -309,7 +309,7 @@ export function ProductDetailsClient({
               <div className="flex items-center border border-slate-300 dark:border-neutral-700 rounded-full overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] transition-colors"
+                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
                 >
                   -
                 </button>
@@ -318,7 +318,7 @@ export function ProductDetailsClient({
                 </span>
                 <button
                   onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] transition-colors"
+                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
                 >
                   +
                 </button>
@@ -328,8 +328,8 @@ export function ProductDetailsClient({
                 onClick={() => toggleWishlist(product.id)}
                 className={`p-3.5 rounded-full border transition-colors ${
                   isWishlisted
-                    ? 'bg-[#e55a40] border-[#e55a40] text-white'
-                    : 'border-slate-300 dark:border-neutral-700 text-slate-500 hover:text-[#e55a40] hover:border-[#e55a40]'
+                    ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                    : 'border-slate-300 dark:border-neutral-700 text-slate-500 hover:text-[#B91C1C] hover:border-[#B91C1C]'
                 }`}
                 title="Save to Wishlist"
               >
@@ -341,7 +341,7 @@ export function ProductDetailsClient({
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full border-2 border-[#0e7a80] text-[#0e7a80] dark:text-teal-300 hover:bg-[#0e7a80] hover:text-white text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 active:scale-[0.99]"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full border-2 border-black dark:border-white bg-white dark:bg-neutral-950 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 active:scale-[0.99]"
               >
                 <ShoppingBag className="w-5 h-5 shrink-0" />
                 <span>{t.addToCart}</span>
@@ -350,7 +350,7 @@ export function ProductDetailsClient({
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white hover:brightness-110 text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(14,122,128,0.28)] disabled:opacity-40 active:scale-[0.99]"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40 active:scale-[0.99]"
               >
                 <span>{t.buyNow}</span>
               </button>
@@ -407,7 +407,7 @@ export function ProductDetailsClient({
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-[#0e7a80] text-[#0e7a80] dark:text-teal-300 text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-[#0e7a80] hover:text-white transition-colors disabled:opacity-40"
+                className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black dark:border-white bg-white dark:bg-neutral-950 text-black dark:text-white text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-colors disabled:opacity-40"
               >
                 <span className="sm:hidden">{isBn ? 'কার্ট' : 'Cart'}</span>
                 <span className="hidden sm:inline">{t.addToCart}</span>
@@ -415,7 +415,7 @@ export function ProductDetailsClient({
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-[11px] sm:text-xs font-extrabold whitespace-nowrap hover:brightness-110 shadow-md disabled:opacity-40"
+                className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-extrabold whitespace-nowrap hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white shadow-md transition-colors disabled:opacity-40"
               >
                 {t.buyNow}
               </button>

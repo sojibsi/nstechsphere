@@ -242,7 +242,7 @@ export default function CheckoutPage() {
                     className={`py-3 px-4 rounded-xl text-xs font-bold border text-left transition-all ${
                       deliveryZone === 'inside_dhaka'
                         ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-sm'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#0e7a80]/50'
+                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     <div>
@@ -261,7 +261,7 @@ export default function CheckoutPage() {
                     className={`py-3 px-4 rounded-xl text-xs font-bold border text-left transition-all ${
                       deliveryZone === 'outside_dhaka'
                         ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-sm'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#0e7a80]/50'
+                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     <div>
@@ -478,7 +478,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(14,122,128,0.28)] disabled:opacity-50"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
               >
                 <span>
                   {isSubmitting

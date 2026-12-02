@@ -153,7 +153,7 @@ export function CartDrawer() {
             <Link
               href="/checkout"
               onClick={() => setIsCartDrawerOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white font-extrabold text-xs tracking-wider uppercase mt-4 shadow-md hover:brightness-110 transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white font-extrabold text-xs tracking-wider uppercase mt-4 shadow-md transition-all"
             >
               <span>{t.checkout}</span>
               <ArrowRight className="w-4 h-4" />

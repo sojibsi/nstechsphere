@@ -168,7 +168,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   className="group snap-start shrink-0 w-[34%] min-w-[112px] sm:w-[23%] md:w-[18.4%] lg:w-[15.2%] xl:w-[13.1%] flex flex-col items-center text-center focus:outline-none"
                 >
                   {/* Pure White Rounded Square Image Tile */}
-                  <div className="w-full aspect-square rounded-[22px] sm:rounded-[24px] bg-white dark:bg-neutral-900 border border-slate-200/75 dark:border-neutral-800 shadow-[0_4px_16px_rgba(15,23,42,0.04)] group-hover:shadow-[0_12px_28px_rgba(15,118,110,0.13)] group-hover:border-[#0d9488]/45 group-hover:-translate-y-1 transition-all duration-300 overflow-hidden p-2.5 sm:p-3.5 flex items-center justify-center">
+                  <div className="w-full aspect-square rounded-[22px] sm:rounded-[24px] bg-white dark:bg-neutral-900 border border-slate-200/75 dark:border-neutral-800 shadow-[0_4px_16px_rgba(15,23,42,0.04)] group-hover:shadow-[0_12px_28px_rgba(185,28,28,0.16)] group-hover:border-[#B91C1C]/50 group-hover:-translate-y-1 transition-all duration-300 overflow-hidden p-2.5 sm:p-3.5 flex items-center justify-center">
                     <img
                       src={imgSrc}
                       alt={displayName}
@@ -184,7 +184,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   </div>
 
                   {/* Clean Label Directly Below Tile */}
-                  <h3 className="mt-2.5 px-1 text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-700 dark:text-neutral-200 group-hover:text-[#0f766e] dark:group-hover:text-teal-400 transition-colors leading-snug line-clamp-2">
+                  <h3 className="mt-2.5 px-1 text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-700 dark:text-neutral-200 group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171] transition-colors leading-snug line-clamp-2">
                     {displayName}
                   </h3>
                 </Link>

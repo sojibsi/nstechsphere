@@ -299,7 +299,7 @@ export function Footer() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="hover:text-[#0f766e] dark:hover:text-teal-400 transition-colors font-medium"
+                        className="hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors font-medium"
                       >
                         {item.label}
                       </Link>
@@ -318,7 +318,7 @@ export function Footer() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="hover:text-[#0f766e] dark:hover:text-teal-400 transition-colors font-medium"
+                        className="hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors font-medium"
                       >
                         {item.label}
                       </Link>

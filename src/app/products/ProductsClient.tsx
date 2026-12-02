@@ -110,7 +110,7 @@ function ProductsContent({
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           <button
             onClick={() => setIsFilterDrawerOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#101818] border border-teal-900/15 dark:border-neutral-700 text-xs font-bold text-slate-800 dark:text-white hover:border-[#0e7a80] transition-all active:scale-95 shadow-xs"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#101818] border border-slate-200 dark:border-neutral-700 text-xs font-bold text-slate-800 dark:text-white hover:border-[#B91C1C] hover:text-[#B91C1C] transition-all active:scale-95 shadow-xs"
           >
             <Filter className="w-3.5 h-3.5 text-[#0e7a80]" />
             <span>{language === 'bn' ? 'ফিল্টার' : 'Filters'}</span>

@@ -164,7 +164,7 @@ export default function CartPage() {
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border text-center transition-all ${
                       deliveryZone === 'inside_dhaka'
                         ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-xs'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#0e7a80]/50'
+                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     {isBn
@@ -176,7 +176,7 @@ export default function CartPage() {
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border text-center transition-all ${
                       deliveryZone === 'outside_dhaka'
                         ? 'border-[#0e7a80] bg-[#0e7a80] text-white shadow-xs'
-                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#0e7a80]/50'
+                        : 'border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
                     }`}
                   >
                     {isBn
@@ -265,7 +265,7 @@ export default function CartPage() {
 
               <Link
                 href="/checkout"
-                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-md block text-center"
+                className="w-full py-3.5 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md block text-center"
               >
                 <span>{t.checkout}</span>
                 <ArrowRight className="w-4 h-4" />

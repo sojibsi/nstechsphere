@@ -110,7 +110,7 @@ export function PromoBannerTrio() {
                   isDarkCard
                     ? 'border-white/15'
                     : 'border-slate-200/80 dark:border-neutral-800'
-                } p-4 sm:p-5 flex items-center justify-between gap-3 shadow-[0_4px_18px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(14,122,128,0.14)] hover:-translate-y-0.5 transition-all duration-300`}
+                } p-4 sm:p-5 flex items-center justify-between gap-3 shadow-[0_4px_18px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(185,28,28,0.16)] hover:border-[#B91C1C]/45 hover:-translate-y-0.5 transition-all duration-300`}
               >
                 <div className="space-y-1.5 flex-1 min-w-0 z-10">
                   <span
@@ -209,7 +209,7 @@ export function BentoShowcaseGrid() {
             {/* Top Mini Promo */}
             <Link
               href="/category"
-              className="group relative overflow-hidden rounded-[22px] lg:rounded-[28px] bg-white dark:bg-[#111a1a] border border-slate-200/80 dark:border-neutral-800 p-5 flex items-center justify-between gap-3 shadow-xs hover:shadow-[0_12px_28px_rgba(14,122,128,0.12)] hover:border-[#0e7a80]/40 transition-all"
+              className="group relative overflow-hidden rounded-[22px] lg:rounded-[28px] bg-white dark:bg-[#111a1a] border border-slate-200/80 dark:border-neutral-800 p-5 flex items-center justify-between gap-3 shadow-xs hover:shadow-[0_12px_28px_rgba(185,28,28,0.15)] hover:border-[#B91C1C]/45 transition-all"
             >
               <div className="space-y-1 min-w-0">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0e7a80] dark:text-teal-400">
@@ -297,7 +297,7 @@ export function ExpressDeliveryBanner() {
           <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#002620] hover:bg-teal-50 text-xs sm:text-sm font-black shadow-md active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-black text-white hover:bg-[#B91C1C] text-xs sm:text-sm font-black shadow-md active:scale-[0.98] transition-all"
             >
               <span>{isBn ? 'এখনই অর্ডার করুন' : 'Order Now'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -485,7 +485,7 @@ export function WhyChooseUsBento() {
               return (
                 <div
                   key={idx}
-                  className="rounded-[22px] lg:rounded-[26px] tekzo-soft-surface border border-[#0e7a80]/15 dark:border-[#0e7a80]/30 p-4 sm:p-5 flex items-start gap-4 hover:border-[#0e7a80]/40 transition-colors"
+                  className="rounded-[22px] lg:rounded-[26px] tekzo-soft-surface border border-[#0e7a80]/15 dark:border-[#0e7a80]/30 p-4 sm:p-5 flex items-start gap-4 hover:border-[#B91C1C]/45 transition-colors"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-white dark:bg-[#0d1616] border border-[#0e7a80]/20 text-[#0e7a80] dark:text-teal-400 flex items-center justify-center shrink-0 shadow-xs">
                     <Icon className="w-5 h-5" />
@@ -612,7 +612,7 @@ export function HomeFaqSection() {
                 className={`rounded-2xl md:rounded-[22px] tekzo-soft-surface border transition-all duration-200 ${
                   isOpen
                     ? 'border-[#0e7a80]/45 shadow-[0_8px_24px_rgba(14,122,128,0.10)]'
-                    : 'border-[#0e7a80]/15 dark:border-[#0e7a80]/25 hover:border-[#0e7a80]/35'
+                    : 'border-[#0e7a80]/15 dark:border-[#0e7a80]/25 hover:border-[#B91C1C]/45'
                 }`}
               >
                 <button
@@ -667,7 +667,7 @@ export function CollapsibleSeoAbout() {
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] dark:hover:text-teal-400 transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-neutral-200 hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors"
         >
           <span>{isBn ? 'NS TechSphere সম্পর্কে আরও জানুন' : 'More About NS TechSphere'}</span>
           <ChevronDown

@@ -44,7 +44,7 @@ export function CategoriesClient({ categories }: { categories: Category[] }) {
           <Link
             key={cat.id}
             href={`/category/${cat.slug}`}
-            className="group rounded-[22px] sm:rounded-[26px] border border-slate-200/80 dark:border-neutral-800 bg-white dark:bg-[#101818] hover:border-[#0e7a80]/60 transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between overflow-hidden shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(14,122,128,0.13)] hover:-translate-y-0.5"
+            className="group rounded-[22px] sm:rounded-[26px] border border-slate-200/80 dark:border-neutral-800 bg-white dark:bg-[#101818] hover:border-[#B91C1C]/60 transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between overflow-hidden shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(185,28,28,0.16)] hover:-translate-y-0.5"
           >
             <div className="space-y-3">
               <div className="relative aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800">

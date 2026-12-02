@@ -315,7 +315,7 @@ export function Header({
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0e7a80]">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#B91C1C]">
                         {displayName}
                       </div>
                       <div className="text-[10px] text-slate-400 font-medium">
@@ -417,7 +417,7 @@ export function Header({
                       setSearchQuery(tag);
                       searchInputRef.current?.focus();
                     }}
-                    className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#0e7a80] hover:text-white transition-colors"
+                    className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#B91C1C] hover:text-white transition-colors"
                   >
                     {tag}
                   </button>
@@ -449,7 +449,7 @@ export function Header({
                         className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-neutral-800 shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0e7a80]">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#B91C1C]">
                           {displayName}
                         </div>
                         <div className="text-[10px] text-slate-400">
@@ -532,7 +532,7 @@ export function Header({
                   className={`p-1.5 rounded-full transition-colors shrink-0 ${
                     isListening
                       ? 'bg-[#e55a40] text-white animate-pulse'
-                      : 'text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:bg-black/5 dark:hover:bg-white/10'
+                      : 'text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] hover:bg-black/5 dark:hover:bg-white/10'
                   }`}
                 >
                   {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-[18px] h-[18px]" />}
@@ -588,7 +588,7 @@ export function Header({
                 className={`p-1.5 rounded-full transition-colors shrink-0 ${
                   isListening
                     ? 'bg-[#e55a40] text-white animate-pulse'
-                    : 'text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:bg-black/5 dark:hover:bg-white/10'
+                    : 'text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] hover:bg-black/5 dark:hover:bg-white/10'
                 }`}
               >
                 {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -649,7 +649,7 @@ export function Header({
                         className="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
-                    <span className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-neutral-100 group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 leading-snug line-clamp-2">
+                    <span className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-neutral-100 group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171] leading-snug line-clamp-2">
                       {isBn && cat.name_bn ? cat.name_bn : cat.name}
                     </span>
                   </Link>
@@ -673,7 +673,7 @@ export function Header({
                     key={brand.id}
                     href={`/brand/${brand.slug}`}
                     onClick={() => setActiveMenu(null)}
-                    className="group flex flex-col items-center justify-center min-h-[76px] px-4 py-4 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/70 border border-transparent hover:border-[#0e7a80]/25 transition-all duration-200"
+                    className="group flex flex-col items-center justify-center min-h-[76px] px-4 py-4 rounded-2xl hover:bg-[#EFF4F4] dark:hover:bg-neutral-800/70 border border-transparent hover:border-[#B91C1C]/35 transition-all duration-200"
                   >
                     {brand.logo_url ? (
                       <img
@@ -682,7 +682,7 @@ export function Header({
                         className="max-h-10 max-w-[130px] object-contain group-hover:scale-105 transition-transform duration-200"
                       />
                     ) : (
-                      <span className="text-base sm:text-lg font-black tracking-wider uppercase text-slate-800 dark:text-white group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 transition-colors text-center">
+                      <span className="text-base sm:text-lg font-black tracking-wider uppercase text-slate-800 dark:text-white group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171] transition-colors text-center">
                         {brand.name}
                       </span>
                     )}
@@ -704,7 +704,7 @@ export function Header({
               <Link
                 href="/new-arrivals"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Layers className="w-4 h-4 text-[#0e7a80]" />
                 <span>{isBn ? 'নতুন গ্যাজেট' : 'New Arrivals'}</span>
@@ -712,7 +712,7 @@ export function Header({
               <Link
                 href="/best-sellers"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Tag className="w-4 h-4 text-[#e55a40]" />
                 <span>{isBn ? 'সেরা বিক্রিত পণ্য' : 'Best Sellers'}</span>
@@ -720,7 +720,7 @@ export function Header({
               <Link
                 href="/deals"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Gift className="w-4 h-4 text-[#e55a40]" />
                 <span>{isBn ? 'ডিলস ও ডিসকাউন্ট' : 'Deals & Discounts'}</span>
@@ -728,7 +728,7 @@ export function Header({
               <Link
                 href="/track-order"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Truck className="w-4 h-4 text-[#0e7a80]" />
                 <span>{isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track My Order'}</span>
@@ -748,7 +748,7 @@ export function Header({
               <Link
                 href="/about-us"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Info className="w-4 h-4 text-[#0e7a80]" />
                 <span>{isBn ? 'আমাদের সম্পর্কে' : 'About NS TechSphere'}</span>
@@ -756,7 +756,7 @@ export function Header({
               <Link
                 href="/contact"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Phone className="w-4 h-4 text-[#e55a40]" />
                 <span>{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & Support'}</span>
@@ -764,7 +764,7 @@ export function Header({
               <Link
                 href="/shipping-policy"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <ShieldCheck className="w-4 h-4 text-[#0e7a80]" />
                 <span>{isBn ? 'ডেলিভারি নীতিমালা' : 'Delivery Policy'}</span>
@@ -772,7 +772,7 @@ export function Header({
               <Link
                 href="/return-policy"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <RotateCcw className="w-4 h-4 text-[#e55a40]" />
                 <span>{isBn ? 'রিটার্ন ও ওয়ারেন্টি' : 'Return & Warranty'}</span>
@@ -804,7 +804,7 @@ export function Header({
               <Link
                 href="/account"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <User className="w-4 h-4 text-[#0e7a80]" />
                 <span>{t.myAccount}</span>
@@ -812,7 +812,7 @@ export function Header({
               <Link
                 href="/account/orders"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Package className="w-4 h-4 text-[#0e7a80]" />
                 <span>{t.myOrders}</span>
@@ -820,7 +820,7 @@ export function Header({
               <Link
                 href="/account/wishlist"
                 onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#0e7a80] transition-colors"
+                className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-neutral-200 hover:bg-[#EFF4F4] dark:hover:bg-neutral-800 hover:text-[#B91C1C] transition-colors"
               >
                 <Heart className="w-4 h-4 text-[#e55a40]" />
                 <span>
@@ -832,7 +832,7 @@ export function Header({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setActiveMenu(null)}
-                className="flex lg:hidden items-center gap-3 px-4 py-2.5 text-xs font-bold text-[#16a34a] hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
+                className="flex lg:hidden items-center gap-3 px-4 py-2.5 text-xs font-bold text-[#16a34a] hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
               >
                 <Phone className="w-4 h-4" />
                 <span>WhatsApp ({rawNumber})</span>
@@ -845,7 +845,7 @@ export function Header({
                   onClick={toggleTheme}
                   title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                   aria-label="Toggle Theme"
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:text-[#0e7a80] text-xs font-bold transition-colors"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EFF4F4] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:text-[#B91C1C] text-xs font-bold transition-colors"
                 >
                   {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                   <span>{theme === 'dark' ? t.lightMode : t.darkMode}</span>
@@ -915,7 +915,7 @@ export function Header({
                   className={`flex items-center justify-center text-center px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     pathname === item.href
                       ? 'bg-gradient-to-r from-[#0e7a80] to-[#e55a40] text-white shadow-xs'
-                      : 'bg-[#EFF4F4] dark:bg-neutral-900 text-slate-800 dark:text-neutral-200 hover:text-[#0e7a80]'
+                      : 'bg-[#EFF4F4] dark:bg-neutral-900 text-slate-800 dark:text-neutral-200 hover:text-[#B91C1C]'
                   }`}
                 >
                   <span className="truncate">{item.label}</span>
@@ -1054,16 +1054,16 @@ export function Header({
               onClick={() => toggleDockMenu('categories')}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'categories'
-                  ? 'text-[#ff856d]'
+                  ? 'text-[#EF4444]'
                   : pathname.startsWith('/category')
                   ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#ff856d]'
+                  : 'text-white/90 hover:text-[#EF4444]'
               }`}
             >
               <span>{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'categories' ? 'rotate-180 text-[#ff856d]' : ''
+                  activeMenu === 'categories' ? 'rotate-180 text-[#EF4444]' : ''
                 }`}
               />
             </button>
@@ -1074,16 +1074,16 @@ export function Header({
               onClick={() => toggleDockMenu('brands')}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'brands'
-                  ? 'text-[#ff856d]'
+                  ? 'text-[#EF4444]'
                   : pathname.startsWith('/brand')
                   ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#ff856d]'
+                  : 'text-white/90 hover:text-[#EF4444]'
               }`}
             >
               <span>{isBn ? 'ব্র্যান্ড' : 'Brands'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'brands' ? 'rotate-180 text-[#ff856d]' : ''
+                  activeMenu === 'brands' ? 'rotate-180 text-[#EF4444]' : ''
                 }`}
               />
             </button>
@@ -1094,7 +1094,7 @@ export function Header({
               className={`px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 pathname === '/products'
                   ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#5eead4]'
+                  : 'text-white/90 hover:text-[#EF4444]'
               }`}
             >
               {isBn ? 'শপ' : 'Shop'}
@@ -1105,8 +1105,8 @@ export function Header({
               onMouseEnter={() => openHoverMenu(null)}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 pathname === '/deals'
-                  ? 'text-[#ff856d]'
-                  : 'text-white/90 hover:text-[#ff856d]'
+                  ? 'text-[#EF4444]'
+                  : 'text-white/90 hover:text-[#EF4444]'
               }`}
             >
               <span>{isBn ? 'অফার' : 'Offers'}</span>
@@ -1159,16 +1159,16 @@ export function Header({
               onClick={() => toggleDockMenu('collections')}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'collections'
-                  ? 'text-[#ff856d]'
+                  ? 'text-[#EF4444]'
                   : pathname === '/new-arrivals' || pathname === '/best-sellers'
                   ? 'text-[#5eead4]'
-                  : 'text-white/90 hover:text-[#ff856d]'
+                  : 'text-white/90 hover:text-[#EF4444]'
               }`}
             >
               <span>{isBn ? 'কালেকশন' : 'Collections'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'collections' ? 'rotate-180 text-[#ff856d]' : ''
+                  activeMenu === 'collections' ? 'rotate-180 text-[#EF4444]' : ''
                 }`}
               />
             </button>
@@ -1179,14 +1179,14 @@ export function Header({
               onClick={() => toggleDockMenu('discovery')}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
                 activeMenu === 'discovery'
-                  ? 'text-[#ff856d]'
-                  : 'text-white/90 hover:text-[#ff856d]'
+                  ? 'text-[#EF4444]'
+                  : 'text-white/90 hover:text-[#EF4444]'
               }`}
             >
               <span>{isBn ? 'সাপোর্ট' : 'Discovery'}</span>
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  activeMenu === 'discovery' ? 'rotate-180 text-[#ff856d]' : ''
+                  activeMenu === 'discovery' ? 'rotate-180 text-[#EF4444]' : ''
                 }`}
               />
             </button>
@@ -1201,8 +1201,8 @@ export function Header({
                 aria-label="Customer Profile"
                 className={`p-1.5 rounded-full transition-colors ${
                   activeMenu === 'profile'
-                    ? 'bg-white/15 text-[#ff856d]'
-                    : 'text-white/90 hover:text-[#ff856d] hover:bg-white/10'
+                    ? 'bg-white/15 text-[#EF4444]'
+                    : 'text-white/90 hover:text-[#EF4444] hover:bg-white/10'
                 }`}
               >
                 <User className="w-5 h-5 stroke-[1.8]" />
@@ -1212,7 +1212,7 @@ export function Header({
               <Link
                 href="/account/wishlist"
                 aria-label="Wishlist"
-                className="relative p-1.5 rounded-full text-white/90 hover:text-[#ff9d7e] hover:bg-white/10 transition-colors"
+                className="relative p-1.5 rounded-full text-white/90 hover:text-[#EF4444] hover:bg-white/10 transition-colors"
               >
                 <Heart className="w-5 h-5 stroke-[1.8]" />
                 <span className="absolute -bottom-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-white text-[#002620] text-[10px] font-black flex items-center justify-center shadow-sm">
@@ -1228,7 +1228,7 @@ export function Header({
                   setIsCartDrawerOpen(true);
                 }}
                 aria-label="Shopping Cart"
-                className="relative p-1.5 rounded-full text-white/90 hover:text-[#5eead4] hover:bg-white/10 transition-colors"
+                className="relative p-1.5 rounded-full text-white/90 hover:text-[#EF4444] hover:bg-white/10 transition-colors"
               >
                 <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
                 <span className="absolute -bottom-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-white text-[#002620] text-[10px] font-black flex items-center justify-center shadow-sm">

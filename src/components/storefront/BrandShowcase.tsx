@@ -94,7 +94,7 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
               type="button"
               onClick={() => handleStep(-1)}
               aria-label="Previous brands"
-              className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-lg items-center justify-center text-slate-700 dark:text-neutral-200 hover:bg-[#0e7a80] hover:text-white hover:border-[#0e7a80] transition-all opacity-0 group-hover/brands:opacity-100"
+              className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-lg items-center justify-center text-slate-700 dark:text-neutral-200 hover:bg-[#B91C1C] hover:text-white hover:border-[#B91C1C] transition-all opacity-0 group-hover/brands:opacity-100"
             >
               <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -104,7 +104,7 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
               type="button"
               onClick={() => handleStep(1)}
               aria-label="Next brands"
-              className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-lg items-center justify-center text-slate-700 dark:text-neutral-200 hover:bg-[#0e7a80] hover:text-white hover:border-[#0e7a80] transition-all opacity-0 group-hover/brands:opacity-100"
+              className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-700 shadow-lg items-center justify-center text-slate-700 dark:text-neutral-200 hover:bg-[#B91C1C] hover:text-white hover:border-[#B91C1C] transition-all opacity-0 group-hover/brands:opacity-100"
             >
               <ChevronRight className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -118,7 +118,7 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
               <Link
                 key={brand.id}
                 href={`/brand/${brand.slug}`}
-                className="group snap-start shrink-0 w-[40%] min-w-[132px] sm:w-[24%] md:w-[19%] lg:w-[15.5%] xl:w-[13.5%] h-[88px] sm:h-[104px] rounded-[20px] sm:rounded-[22px] bg-white dark:bg-[#111a1a] border border-slate-200/80 dark:border-neutral-800 shadow-[0_3px_14px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_26px_rgba(14,122,128,0.13)] hover:border-[#0e7a80]/50 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center justify-center px-3 text-center"
+                className="group snap-start shrink-0 w-[40%] min-w-[132px] sm:w-[24%] md:w-[19%] lg:w-[15.5%] xl:w-[13.5%] h-[88px] sm:h-[104px] rounded-[20px] sm:rounded-[22px] bg-white dark:bg-[#111a1a] border border-slate-200/80 dark:border-neutral-800 shadow-[0_3px_14px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_26px_rgba(185,28,28,0.16)] hover:border-[#B91C1C]/50 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center justify-center px-3 text-center"
               >
                 {brand.logo_url ? (
                   <img
@@ -129,10 +129,10 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
                   />
                 ) : (
                   <>
-                    <span className="font-black text-sm sm:text-base md:text-[17px] tracking-wider text-slate-800 dark:text-white group-hover:text-[#0e7a80] dark:group-hover:text-teal-400 transition-colors uppercase">
+                    <span className="font-black text-sm sm:text-base md:text-[17px] tracking-wider text-slate-800 dark:text-white group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171] transition-colors uppercase">
                       {brand.name}
                     </span>
-                    <span className="mt-1 text-[9.5px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-[#e55a40] transition-colors">
+                    <span className="mt-1 text-[9.5px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-[#B91C1C] transition-colors">
                       {isBn ? 'অফিশিয়াল' : 'Official'}
                     </span>
                   </>
