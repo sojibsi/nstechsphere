@@ -334,16 +334,16 @@ export function ProductDetailsClient({
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="w-full py-4 px-6 rounded-full border-2 border-black dark:border-white text-foreground hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-40"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full border-2 border-black dark:border-white text-foreground hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 active:scale-[0.99]"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-5 h-5 shrink-0" />
                 <span>{t.addToCart}</span>
               </button>
 
               <button
                 onClick={handleBuyNow}
                 disabled={currentStock <= 0}
-                className="w-full py-4 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:opacity-90 text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40"
+                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:opacity-90 text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40 active:scale-[0.99]"
               >
                 <span>{t.buyNow}</span>
               </button>
