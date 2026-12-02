@@ -993,6 +993,18 @@ export function Header({
             >
               {isBn ? 'শপ' : 'Shop'}
             </Link>
+
+            <Link
+              href="/deals"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+                pathname === '/deals'
+                  ? 'text-[#ff9d7e] bg-white/10'
+                  : 'text-white/90 hover:text-[#ff9d7e] hover:bg-white/5'
+              }`}
+            >
+              <span>{isBn ? 'অফার' : 'Offers'}</span>
+              <Gift className="w-4 h-4 text-[#ff9d7e] shrink-0" />
+            </Link>
           </div>
 
           {/* Center Signature Floating Pill Nestled Inside the Transparent Concave Cradle */}
@@ -1033,18 +1045,6 @@ export function Header({
 
           {/* Right Menu Group: Evenly Distributed across Right Half */}
           <div className="relative z-10 flex items-center justify-evenly flex-1 min-w-0 pl-2">
-            <Link
-              href="/deals"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13.5px] font-bold whitespace-nowrap transition-colors ${
-                pathname === '/deals'
-                  ? 'text-[#ff9d7e] bg-white/10'
-                  : 'text-white/90 hover:text-[#ff9d7e] hover:bg-white/5'
-              }`}
-            >
-              <span>{isBn ? 'অফার' : 'Offers'}</span>
-              <Gift className="w-4 h-4 text-[#ff9d7e] shrink-0" />
-            </Link>
-
             <button
               type="button"
               onClick={() => toggleDockMenu('collections')}
