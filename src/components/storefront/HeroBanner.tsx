@@ -134,13 +134,13 @@ export function HeroBanner() {
 
   return (
     <section
-      className="relative w-full pt-2 sm:pt-2.5 pb-2"
+      className="relative w-full pt-[10px] pb-2"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="w-full px-2.5 sm:px-5 lg:px-7 xl:px-10 2xl:px-14">
         <div
-          className={`relative rounded-[26px] lg:rounded-[36px] overflow-hidden bg-gradient-to-br ${slide.bgGradient} text-white shadow-[0_14px_40px_rgba(0,38,32,0.16)] border border-white/15 transition-all duration-500`}
+          className={`relative rounded-[26px] lg:rounded-[36px] overflow-hidden bg-gradient-to-br ${slide.bgGradient} text-white shadow-[0_14px_40px_rgba(0,38,32,0.16)] transition-all duration-500`}
         >
           {/* Decorative Soft Mesh Glows */}
           <div

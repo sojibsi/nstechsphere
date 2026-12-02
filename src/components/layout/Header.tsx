@@ -456,78 +456,125 @@ export function Header({
       ====================================================================== */}
       <div
         ref={searchWrapperRef}
-        className="fixed top-0 left-1/2 -translate-x-1/2 z-40 w-[86%] max-w-[540px] sm:max-w-[560px] pointer-events-auto"
+        className={`fixed top-0 left-1/2 -translate-x-1/2 z-40 pointer-events-auto transition-all duration-300 ${
+          isHomePage && !isScrolled
+            ? 'w-[92%] max-w-[660px]'
+            : 'w-[86%] max-w-[560px]'
+        }`}
       >
-        <div
-          className={`relative flex items-center transition-all duration-300 ${
-            isScrolled
-              ? 'mt-2 rounded-full bg-white/95 dark:bg-[#0f1717]/95 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_30px_rgba(0,38,32,0.14)] px-4 h-[44px] sm:h-[46px]'
-              : isHomePage
-              ? 'bg-[#EFF4F4] dark:bg-[#090d0d] rounded-b-[24px] sm:rounded-b-[28px] px-4 sm:px-6 h-[44px] sm:h-[48px]'
-              : 'mt-2.5 rounded-full bg-white dark:bg-[#101818] border border-teal-900/12 dark:border-neutral-800 shadow-[0_4px_18px_rgba(0,38,32,0.06)] px-4 sm:px-5 h-[44px] sm:h-[46px]'
-          }`}
-        >
-          {/* Left Concave Wing (Seamless Hero Top Notch Blend on Homepage at top) */}
-          {isHomePage && !isScrolled && (
+        {isHomePage && !isScrolled ? (
+          /* Exact Tekzo Smooth S-Curve Flared Top Notch Carving Into Hero Banner */
+          <div className="relative flex items-stretch w-full h-[54px]">
+            {/* Left Smooth S-Curve Flared Shoulder */}
             <svg
-              viewBox="0 0 24 24"
+              viewBox="0 0 50 54"
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 -left-[23px] w-6 h-6 text-[#EFF4F4] dark:text-[#090d0d]"
+              className="pointer-events-none w-[44px] sm:w-[50px] h-[54px] shrink-0 -mr-[1px] text-[#EFF4F4] dark:text-[#090d0d]"
+              preserveAspectRatio="none"
             >
-              <path d="M 0 0 L 24 0 L 24 24 C 24 10.745 13.255 0 0 0 Z" fill="currentColor" />
+              <path
+                d="M 0 0 L 50 0 L 50 54 C 24 54, 22 10, 0 10 Z"
+                fill="currentColor"
+              />
             </svg>
-          )}
 
-          {/* Right Concave Wing (Seamless Hero Top Notch Blend on Homepage at top) */}
-          {isHomePage && !isScrolled && (
+            {/* Center Flat Search Body Seamlessly Fused with Top #EFF4F4 Margin */}
+            <div className="flex-1 h-[54px] bg-[#EFF4F4] dark:bg-[#090d0d] pt-[8px] px-1 sm:px-2 flex items-center min-w-0">
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full gap-2">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  placeholder={isBn ? 'পণ্য খুঁজুন...' : 'Search for products...'}
+                  className="w-full bg-transparent text-xs sm:text-[14px] font-medium text-slate-800 dark:text-white placeholder:text-slate-500 dark:placeholder:text-neutral-400 focus:outline-none py-1"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="Clear search"
+                    className="p-1 text-slate-400 hover:text-[#e55a40] rounded-full transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleVoiceSearch}
+                  aria-label={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
+                  title={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
+                  className={`p-1.5 rounded-full transition-colors shrink-0 ${
+                    isListening
+                      ? 'bg-[#e55a40] text-white animate-pulse'
+                      : 'text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:bg-black/5 dark:hover:bg-white/10'
+                  }`}
+                >
+                  {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-[18px] h-[18px]" />}
+                </button>
+              </form>
+            </div>
+
+            {/* Right Smooth S-Curve Flared Shoulder */}
             <svg
-              viewBox="0 0 24 24"
+              viewBox="0 0 50 54"
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 -right-[23px] w-6 h-6 text-[#EFF4F4] dark:text-[#090d0d]"
+              className="pointer-events-none w-[44px] sm:w-[50px] h-[54px] shrink-0 -ml-[1px] text-[#EFF4F4] dark:text-[#090d0d]"
+              preserveAspectRatio="none"
             >
-              <path d="M 0 0 L 24 0 C 10.745 0 0 10.745 0 24 L 0 0 Z" fill="currentColor" />
+              <path
+                d="M 0 0 L 50 0 L 50 10 C 28 10, 26 54, 0 54 Z"
+                fill="currentColor"
+              />
             </svg>
-          )}
-
-          <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full gap-2">
-            <Search className="w-4 h-4 text-slate-400 shrink-0" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setIsSearchFocused(true)}
-              placeholder={isBn ? 'পণ্য খুঁজুন...' : 'Search for products...'}
-              className="w-full bg-transparent text-xs sm:text-[13.5px] font-medium text-slate-800 dark:text-white placeholder:text-slate-500 dark:placeholder:text-neutral-400 focus:outline-none py-1"
-            />
-            {searchQuery && (
+          </div>
+        ) : (
+          /* Floating Rounded Liquid Glass Search Pill (On Scroll & Inner Pages) */
+          <div className="relative flex items-center mt-2 rounded-full bg-white/88 dark:bg-[#0f1717]/88 backdrop-blur-2xl border border-white/80 dark:border-teal-500/20 shadow-[0_10px_30px_rgba(0,38,32,0.12)] px-4 sm:px-5 h-[44px] sm:h-[46px] transition-all duration-300">
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full gap-2">
+              <Search className="w-4 h-4 text-slate-400 shrink-0" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setIsSearchFocused(true)}
+                placeholder={isBn ? 'পণ্য খুঁজুন...' : 'Search for products...'}
+                className="w-full bg-transparent text-xs sm:text-[13.5px] font-medium text-slate-800 dark:text-white placeholder:text-slate-500 dark:placeholder:text-neutral-400 focus:outline-none py-1"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                  className="p-1 text-slate-400 hover:text-[#e55a40] rounded-full transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  searchInputRef.current?.focus();
-                }}
-                aria-label="Clear search"
-                className="p-1 text-slate-400 hover:text-[#e55a40] rounded-full transition-colors"
+                onClick={handleVoiceSearch}
+                aria-label={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
+                title={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
+                className={`p-1.5 rounded-full transition-colors shrink-0 ${
+                  isListening
+                    ? 'bg-[#e55a40] text-white animate-pulse'
+                    : 'text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:bg-black/5 dark:hover:bg-white/10'
+                }`}
               >
-                <X className="w-3.5 h-3.5" />
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={handleVoiceSearch}
-              aria-label={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
-              title={isBn ? 'ভয়েস সার্চ' : 'Voice Search'}
-              className={`p-1.5 rounded-full transition-colors shrink-0 ${
-                isListening
-                  ? 'bg-[#e55a40] text-white animate-pulse'
-                  : 'text-slate-600 dark:text-neutral-300 hover:text-[#0e7a80] hover:bg-black/5 dark:hover:bg-white/10'
-              }`}
-            >
-              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </button>
-          </form>
-        </div>
+            </form>
+          </div>
+        )}
 
         {/* Live Search Results Dropdown */}
         {isSearchFocused && (
