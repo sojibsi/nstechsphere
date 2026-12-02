@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Review, ReviewReactionType } from '@/types';
 import { useApp } from '@/lib/context/app-context';
 import {
@@ -11,6 +11,8 @@ import {
   MessageSquare,
   Send,
   BadgeCheck,
+  X,
+  ArrowUpRight,
 } from 'lucide-react';
 
 interface ProductReviewsSectionProps {
@@ -18,6 +20,8 @@ interface ProductReviewsSectionProps {
   reviews: Review[];
   setReviews: React.Dispatch<React.SetStateAction<Review[]>>;
 }
+
+const SIDEBAR_PREVIEW_COUNT = 3;
 
 const REACTION_META: {
   type: ReviewReactionType;
@@ -76,6 +80,11 @@ export function ProductReviewsSection({
   const [replyText, setReplyText] = useState('');
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
 
+  // All Reviews Modal State
+  const [isAllReviewsOpen, setIsAllReviewsOpen] = useState(false);
+  const [modalRatingFilter, setModalRatingFilter] = useState<number | 'all'>('all');
+  const [modalSort, setModalSort] = useState<'latest' | 'helpful'>('latest');
+
   useEffect(() => {
     try {
       const savedReactions = localStorage.getItem('ns_review_reactions');
@@ -89,6 +98,55 @@ export function ProductReviewsSection({
       }
     } catch {}
   }, []);
+
+  // Lock background scroll & support Escape key when All Reviews modal is open
+  useEffect(() => {
+    if (!isAllReviewsOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsAllReviewsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isAllReviewsOpen]);
+
+  const averageRating = useMemo(() => {
+    if (reviews.length === 0) return '5.0';
+    const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+    return (sum / reviews.length).toFixed(1);
+  }, [reviews]);
+
+  const modalFilteredReviews = useMemo(() => {
+    let list =
+      modalRatingFilter === 'all'
+        ? [...reviews]
+        : reviews.filter((r) => r.rating === modalRatingFilter);
+
+    if (modalSort === 'helpful') {
+      list.sort((a, b) => {
+        const scoreA =
+          (a.reactions?.like || 0) + (a.reactions?.love || 0) + (a.reactions?.helpful || 0);
+        const scoreB =
+          (b.reactions?.like || 0) + (b.reactions?.love || 0) + (b.reactions?.helpful || 0);
+        return scoreB - scoreA;
+      });
+    } else {
+      list.sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+    }
+    return list;
+  }, [reviews, modalRatingFilter, modalSort]);
+
+  const previewReviews = useMemo(
+    () => reviews.slice(0, SIDEBAR_PREVIEW_COUNT),
+    [reviews]
+  );
+  const remainingCount = Math.max(0, reviews.length - SIDEBAR_PREVIEW_COUNT);
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,7 +200,6 @@ export function ProductReviewsSection({
     const alreadyActive = existingForReview.includes(type);
     const delta: 1 | -1 = alreadyActive ? -1 : 1;
 
-    // Optimistic UI update
     const nextUserReactions: Record<string, ReviewReactionType[]> = {
       ...userReactions,
       [reviewId]: alreadyActive
@@ -180,7 +237,7 @@ export function ProductReviewsSection({
         setReviews((prev) => prev.map((rev) => (rev.id === reviewId ? updatedReview : rev)));
       }
     } catch {
-      // keep optimistic state or ignore transient error
+      // ignore transient error
     } finally {
       setReactingKey(null);
     }
@@ -258,19 +315,231 @@ export function ProductReviewsSection({
   const brandLogoUrl = settings?.general?.logo_url || '/images/ns-logo.jpg';
   const brandName = settings?.general?.brand_name || 'NS TechSphere';
 
+  const renderReviewCard = (r: Review) => {
+    const reactions = r.reactions || { like: 0, love: 0, helpful: 0, admin_reactions: [] };
+    const adminReactions = reactions.admin_reactions || [];
+    const myReactions = userReactions[r.id] || [];
+    const replies = r.replies || [];
+    const isReplying = openReplyId === r.id;
+
+    return (
+      <div
+        key={r.id}
+        className="p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950/60 space-y-3 transition-all flex flex-col"
+      >
+        {/* Review Header */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-xs font-black text-foreground shrink-0 uppercase">
+              {r.customer_name?.trim().charAt(0) || 'C'}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold text-foreground truncate">
+                {r.customer_name}
+              </div>
+              {r.created_at && (
+                <div className="text-[10px] text-neutral-400">{formatDate(r.created_at)}</div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-0.5 text-neutral-900 dark:text-neutral-100 shrink-0 pt-0.5">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className={`w-3.5 h-3.5 ${
+                  i < r.rating
+                    ? 'fill-current text-foreground'
+                    : 'text-neutral-300 dark:text-neutral-700'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Review Text */}
+        <p className="text-xs sm:text-[13px] text-neutral-600 dark:text-neutral-300 leading-relaxed font-bengali">
+          {r.comment}
+        </p>
+
+        {/* Official Store Reaction Badge */}
+        {adminReactions.length > 0 && (
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100/90 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 text-[10px] font-bold text-foreground w-fit">
+            <img
+              src={brandLogoUrl}
+              alt={brandName}
+              className="w-4 h-4 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-700"
+            />
+            <span className="flex items-center gap-0.5">
+              <span>{brandName}</span>
+              <BadgeCheck className="w-3 h-3 text-blue-500 shrink-0" />
+            </span>
+            <span className="text-neutral-400 font-normal">
+              {isBn ? 'রিঅ্যাক্ট করেছে' : 'reacted'}
+            </span>
+            <span className="flex items-center gap-0.5">
+              {adminReactions.map((ar) => {
+                const meta = REACTION_META.find((m) => m.type === ar);
+                return <span key={ar}>{meta?.emoji}</span>;
+              })}
+            </span>
+          </div>
+        )}
+
+        {/* Action Bar: Reactions + Reply Button */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 mt-auto border-t border-neutral-100 dark:border-neutral-900">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {REACTION_META.map((meta) => {
+              const count = reactions[meta.type] || 0;
+              const isActive = myReactions.includes(meta.type);
+
+              return (
+                <button
+                  key={meta.type}
+                  type="button"
+                  onClick={() => handleToggleReaction(r.id, meta.type)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-all active:scale-95 ${
+                    isActive
+                      ? meta.activeClass
+                      : 'border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
+                  }`}
+                  title={isBn ? meta.labelBn : meta.labelEn}
+                >
+                  {renderReactionIcon(meta.type, isActive)}
+                  {count > 0 && <span className="font-bold tabular-nums ml-0.5">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOpenReplyId(isReplying ? null : r.id);
+              setReplyText('');
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-all ${
+              isReplying
+                ? 'bg-black text-white dark:bg-white dark:text-black border-transparent'
+                : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-black dark:hover:border-white'
+            }`}
+          >
+            <MessageSquare className="w-3 h-3" />
+            <span>{isBn ? 'উত্তর দিন' : 'Reply'}</span>
+            {replies.length > 0 && <span className="text-[10px] opacity-80">({replies.length})</span>}
+          </button>
+        </div>
+
+        {/* Inline Reply Composer */}
+        {isReplying && (
+          <form
+            onSubmit={(e) => handleReplySubmit(e, r.id)}
+            className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-150"
+          >
+            <div className="text-[11px] font-bold text-neutral-500">
+              {isBn
+                ? `${r.customer_name}-এর রিভিউতে উত্তর লিখুন`
+                : `Replying to ${r.customer_name}`}
+            </div>
+            <input
+              type="text"
+              value={replyAuthorName}
+              onChange={(e) => setReplyAuthorName(e.target.value)}
+              placeholder={isBn ? 'আপনার নাম *' : 'Your Name *'}
+              className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white"
+              required
+            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder={isBn ? 'আপনার উত্তর লিখুন...' : 'Write your reply...'}
+                className="flex-1 text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white"
+                required
+              />
+              <button
+                type="submit"
+                disabled={isSubmittingReply}
+                className="px-3.5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 shrink-0"
+              >
+                <Send className="w-3 h-3" />
+                <span>{isSubmittingReply ? '...' : isBn ? 'পাঠান' : 'Send'}</span>
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Threaded Replies List */}
+        {replies.length > 0 && (
+          <div className="pl-3 sm:pl-4 border-l-2 border-neutral-200 dark:border-neutral-800 space-y-2.5 pt-1">
+            {replies.map((rep) => (
+              <div
+                key={rep.id}
+                className={`p-3 rounded-xl border text-xs space-y-1.5 ${
+                  rep.is_admin
+                    ? 'bg-neutral-50 dark:bg-neutral-900/80 border-neutral-300 dark:border-neutral-700 shadow-xs'
+                    : 'bg-neutral-50/40 dark:bg-neutral-900/30 border-neutral-200/70 dark:border-neutral-800/70'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {rep.is_admin ? (
+                      <img
+                        src={brandLogoUrl}
+                        alt={rep.author_name}
+                        className="w-5 h-5 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-700 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[10px] font-bold text-foreground shrink-0 uppercase">
+                        {rep.author_name?.trim().charAt(0) || 'U'}
+                      </div>
+                    )}
+
+                    <span className="font-bold text-foreground truncate">{rep.author_name}</span>
+
+                    {rep.is_admin && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[9px] font-extrabold uppercase tracking-wider shrink-0">
+                        <BadgeCheck className="w-2.5 h-2.5" />
+                        <span>{isBn ? 'অফিশিয়াল' : 'Official'}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {rep.created_at && (
+                    <span className="text-[10px] text-neutral-400 shrink-0">
+                      {formatDate(rep.created_at)}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed font-bengali pl-7">
+                  {rep.comment}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      {/* Header + Compact Rating Pill */}
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-xl font-bold text-foreground">{t.reviews}</h2>
-        <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-neutral-600 dark:text-neutral-300">
-          {reviews.length}
-        </span>
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-foreground">
+          <Star className="w-3.5 h-3.5 fill-current text-foreground" />
+          <span>{averageRating}</span>
+          <span className="text-neutral-400 font-medium">({reviews.length})</span>
+        </div>
       </div>
 
       {/* Submit Review Box */}
       <form
         onSubmit={handleReviewSubmit}
-        className="p-5 sm:p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 space-y-4 shadow-subtle"
+        className="p-5 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 space-y-3.5 shadow-subtle"
       >
         <h3 className="text-xs font-bold uppercase tracking-wider">
           {isBn ? 'মতামত লিখুন' : 'Leave a Review'}
@@ -341,242 +610,143 @@ export function ProductReviewsSection({
         </button>
       </form>
 
-      {/* Existing Reviews List with Reactions & Threaded Replies */}
-      <div className="space-y-3.5">
+      {/* Balanced Preview List (Top 3 Reviews Only beside Description) */}
+      <div className="space-y-3">
         {reviews.length === 0 ? (
           <p className="text-xs text-neutral-400">
             {isBn ? 'এই পণ্যটিতে প্রথম রিভিউ দিন!' : 'Be the first to review this product!'}
           </p>
         ) : (
-          reviews.map((r) => {
-            const reactions = r.reactions || { like: 0, love: 0, helpful: 0, admin_reactions: [] };
-            const adminReactions = reactions.admin_reactions || [];
-            const myReactions = userReactions[r.id] || [];
-            const replies = r.replies || [];
-            const isReplying = openReplyId === r.id;
+          <>
+            {previewReviews.map((r) => renderReviewCard(r))}
 
-            return (
-              <div
-                key={r.id}
-                className="p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950/60 space-y-3 transition-all"
+            {/* View All Reviews CTA Button */}
+            {remainingCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsAllReviewsOpen(true)}
+                className="w-full py-3 px-4 rounded-2xl border-2 border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white bg-neutral-50/80 dark:bg-neutral-900/60 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-200 flex items-center justify-between gap-2 group shadow-xs"
               >
-                {/* Review Header */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-xs font-black text-foreground shrink-0 uppercase">
-                      {r.customer_name?.trim().charAt(0) || 'C'}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-bold text-foreground truncate">
-                        {r.customer_name}
-                      </div>
-                      {r.created_at && (
-                        <div className="text-[10px] text-neutral-400">
-                          {formatDate(r.created_at)}
-                        </div>
-                      )}
-                    </div>
+                <div className="text-left">
+                  <div className="text-xs font-extrabold uppercase tracking-wider">
+                    {isBn
+                      ? `সকল রিভিউ দেখুন (${reviews.length})`
+                      : `View All Reviews (${reviews.length})`}
                   </div>
-
-                  <div className="flex items-center gap-0.5 text-neutral-900 dark:text-neutral-100 shrink-0 pt-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3.5 h-3.5 ${
-                          i < r.rating
-                            ? 'fill-current text-foreground'
-                            : 'text-neutral-300 dark:text-neutral-700'
-                        }`}
-                      />
-                    ))}
+                  <div className="text-[11px] opacity-70 font-medium">
+                    {isBn
+                      ? `আরও ${remainingCount}টি কাস্টমার রিভিউ পড়ুন`
+                      : `Read ${remainingCount} more customer reviews`}
                   </div>
                 </div>
-
-                {/* Review Text */}
-                <p className="text-xs sm:text-[13px] text-neutral-600 dark:text-neutral-300 leading-relaxed font-bengali">
-                  {r.comment}
-                </p>
-
-                {/* Official Store Reaction Badge (when NS TechSphere reacts from Admin Panel) */}
-                {adminReactions.length > 0 && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100/90 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 text-[10px] font-bold text-foreground">
-                    <img
-                      src={brandLogoUrl}
-                      alt={brandName}
-                      className="w-4 h-4 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-700"
-                    />
-                    <span className="flex items-center gap-0.5">
-                      <span>{brandName}</span>
-                      <BadgeCheck className="w-3 h-3 text-blue-500 shrink-0" />
-                    </span>
-                    <span className="text-neutral-400 font-normal">
-                      {isBn ? 'রিঅ্যাক্ট করেছে' : 'reacted'}
-                    </span>
-                    <span className="flex items-center gap-0.5">
-                      {adminReactions.map((ar) => {
-                        const meta = REACTION_META.find((m) => m.type === ar);
-                        return <span key={ar}>{meta?.emoji}</span>;
-                      })}
-                    </span>
-                  </div>
-                )}
-
-                {/* Action Bar: Reactions + Reply Button */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-900">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {REACTION_META.map((meta) => {
-                      const count = reactions[meta.type] || 0;
-                      const isActive = myReactions.includes(meta.type);
-
-                      return (
-                        <button
-                          key={meta.type}
-                          type="button"
-                          onClick={() => handleToggleReaction(r.id, meta.type)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-all active:scale-95 ${
-                            isActive
-                              ? meta.activeClass
-                              : 'border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
-                          }`}
-                          title={isBn ? meta.labelBn : meta.labelEn}
-                        >
-                          {renderReactionIcon(meta.type, isActive)}
-                          <span className="hidden xs:inline">
-                            {isBn ? meta.labelBn : meta.labelEn}
-                          </span>
-                          {count > 0 && (
-                            <span className="font-bold tabular-nums ml-0.5">{count}</span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpenReplyId(isReplying ? null : r.id);
-                      setReplyText('');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-all ${
-                      isReplying
-                        ? 'bg-black text-white dark:bg-white dark:text-black border-transparent'
-                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-black dark:hover:border-white'
-                    }`}
-                  >
-                    <MessageSquare className="w-3 h-3" />
-                    <span>{isBn ? 'উত্তর দিন' : 'Reply'}</span>
-                    {replies.length > 0 && (
-                      <span className="text-[10px] opacity-80">({replies.length})</span>
-                    )}
-                  </button>
-                </div>
-
-                {/* Inline Reply Composer */}
-                {isReplying && (
-                  <form
-                    onSubmit={(e) => handleReplySubmit(e, r.id)}
-                    className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-150"
-                  >
-                    <div className="text-[11px] font-bold text-neutral-500">
-                      {isBn
-                        ? `${r.customer_name}-এর রিভিউতে উত্তর লিখুন`
-                        : `Replying to ${r.customer_name}`}
-                    </div>
-                    <input
-                      type="text"
-                      value={replyAuthorName}
-                      onChange={(e) => setReplyAuthorName(e.target.value)}
-                      placeholder={isBn ? 'আপনার নাম *' : 'Your Name *'}
-                      className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white"
-                      required
-                    />
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        placeholder={isBn ? 'আপনার উত্তর লিখুন...' : 'Write your reply...'}
-                        className="flex-1 text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white"
-                        required
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmittingReply}
-                        className="px-3.5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 shrink-0"
-                      >
-                        <Send className="w-3 h-3" />
-                        <span>
-                          {isSubmittingReply
-                            ? isBn
-                              ? '...'
-                              : '...'
-                            : isBn
-                            ? 'পাঠান'
-                            : 'Send'}
-                        </span>
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {/* Threaded Replies List */}
-                {replies.length > 0 && (
-                  <div className="pl-3 sm:pl-4 border-l-2 border-neutral-200 dark:border-neutral-800 space-y-2.5 pt-1">
-                    {replies.map((rep) => (
-                      <div
-                        key={rep.id}
-                        className={`p-3 rounded-xl border text-xs space-y-1.5 ${
-                          rep.is_admin
-                            ? 'bg-neutral-50 dark:bg-neutral-900/80 border-neutral-300 dark:border-neutral-700 shadow-xs'
-                            : 'bg-neutral-50/40 dark:bg-neutral-900/30 border-neutral-200/70 dark:border-neutral-800/70'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {rep.is_admin ? (
-                              <img
-                                src={brandLogoUrl}
-                                alt={rep.author_name}
-                                className="w-5 h-5 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-700 shrink-0"
-                              />
-                            ) : (
-                              <div className="w-5 h-5 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[10px] font-bold text-foreground shrink-0 uppercase">
-                                {rep.author_name?.trim().charAt(0) || 'U'}
-                              </div>
-                            )}
-
-                            <span className="font-bold text-foreground truncate">
-                              {rep.author_name}
-                            </span>
-
-                            {rep.is_admin && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[9px] font-extrabold uppercase tracking-wider shrink-0">
-                                <BadgeCheck className="w-2.5 h-2.5" />
-                                <span>{isBn ? 'অফিশিয়াল' : 'Official'}</span>
-                              </span>
-                            )}
-                          </div>
-
-                          {rep.created_at && (
-                            <span className="text-[10px] text-neutral-400 shrink-0">
-                              {formatDate(rep.created_at)}
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed font-bengali pl-7">
-                          {rep.comment}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })
+                <span className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 group-hover:bg-white/20 dark:group-hover:bg-black/15 flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </button>
+            )}
+          </>
         )}
       </div>
+
+      {/* Full All-Reviews Modal (Zero Empty Whitespace, Clean 2-Column Layout with Filters & Sort) */}
+      {isAllReviewsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setIsAllReviewsOpen(false)}
+        >
+          <div
+            className="w-full max-w-4xl max-h-[88vh] rounded-3xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Sticky Header */}
+            <div className="p-4 sm:p-6 border-b border-neutral-200 dark:border-neutral-800 space-y-3 shrink-0 bg-neutral-50/70 dark:bg-neutral-900/50">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base sm:text-xl font-black text-foreground">
+                    {isBn ? 'সকল কাস্টমার রিভিউ' : 'All Customer Reviews'}
+                  </h3>
+                  <div className="flex items-center gap-2 mt-1 text-xs text-neutral-500">
+                    <span className="inline-flex items-center gap-1 font-extrabold text-foreground">
+                      <Star className="w-3.5 h-3.5 fill-current" />
+                      <span>{averageRating} / 5.0</span>
+                    </span>
+                    <span>•</span>
+                    <span>
+                      {isBn
+                        ? `মোট ${reviews.length}টি যাচাইকৃত রিভিউ`
+                        : `${reviews.length} total reviews`}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsAllReviewsOpen(false)}
+                  aria-label="Close reviews modal"
+                  className="p-2 rounded-full border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Filter & Sort Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(['all', 5, 4, 3] as const).map((starVal) => {
+                    const count =
+                      starVal === 'all'
+                        ? reviews.length
+                        : reviews.filter((r) => r.rating === starVal).length;
+                    const active = modalRatingFilter === starVal;
+                    return (
+                      <button
+                        key={String(starVal)}
+                        type="button"
+                        onClick={() => setModalRatingFilter(starVal)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                          active
+                            ? 'bg-black text-white dark:bg-white dark:text-black border-transparent'
+                            : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400'
+                        }`}
+                      >
+                        {starVal === 'all'
+                          ? isBn
+                            ? `সবগুলো (${count})`
+                            : `All (${count})`
+                          : `${starVal}★ (${count})`}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <select
+                  value={modalSort}
+                  onChange={(e) => setModalSort(e.target.value as 'latest' | 'helpful')}
+                  className="text-xs px-3 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-background text-foreground font-semibold outline-none cursor-pointer"
+                >
+                  <option value="latest">{isBn ? 'সর্বশেষ রিভিউ' : 'Most Recent'}</option>
+                  <option value="helpful">{isBn ? 'সবচেয়ে জনপ্রিয়' : 'Most Reacted'}</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Modal Scrollable 2-Column Reviews Body */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+              {modalFilteredReviews.length === 0 ? (
+                <div className="py-16 text-center text-xs text-neutral-400">
+                  {isBn
+                    ? 'এই রেটিং-এ এখনো কোনো রিভিউ নেই।'
+                    : 'No reviews found for this star rating.'}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  {modalFilteredReviews.map((r) => renderReviewCard(r))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
