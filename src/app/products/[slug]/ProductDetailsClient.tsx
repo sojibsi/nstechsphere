@@ -303,58 +303,64 @@ export function ProductDetailsClient({
             </div>
           )}
 
-          {/* Quantity & Buying Buttons */}
-          <div className="space-y-3.5 pt-2">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center border border-slate-300 dark:border-neutral-700 rounded-full overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900">
+          {/* Quantity, Favourite & Add to Cart Row + Prominent Full-Width Order Now Button */}
+          <div className="space-y-3 pt-1">
+            {/* Row 1: Quantity + Favourite Heart + Add to Cart inline */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center h-[46px] sm:h-[50px] border border-neutral-300 dark:border-neutral-700 rounded-full overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900 shrink-0">
                 <button
+                  type="button"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
+                  className="px-3 sm:px-4 h-full text-sm font-bold text-neutral-700 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
                 >
                   -
                 </button>
-                <span className="px-4 py-2.5 text-xs font-black text-center min-w-[36px]">
+                <span className="px-2.5 sm:px-3.5 text-xs sm:text-sm font-black text-center min-w-[28px] sm:min-w-[34px]">
                   {quantity}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
-                  className="px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
+                  className="px-3 sm:px-4 h-full text-sm font-bold text-neutral-700 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
                 >
                   +
                 </button>
               </div>
 
               <button
+                type="button"
                 onClick={() => toggleWishlist(product.id)}
-                className={`p-3.5 rounded-full border transition-colors ${
+                className={`w-[46px] h-[46px] sm:w-[50px] sm:h-[50px] shrink-0 rounded-full border flex items-center justify-center transition-colors ${
                   isWishlisted
                     ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
-                    : 'border-slate-300 dark:border-neutral-700 text-slate-500 hover:text-[#B91C1C] hover:border-[#B91C1C]'
+                    : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-600 dark:text-neutral-300 hover:text-[#B91C1C] hover:border-[#B91C1C]'
                 }`}
                 title="Save to Wishlist"
+                aria-label="Save to Wishlist"
               >
                 <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
               </button>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               <button
+                type="button"
                 onClick={() => addToCart(product, quantity, selectedVariant)}
                 disabled={currentStock <= 0}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full border-2 border-black dark:border-white bg-white dark:bg-neutral-950 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 active:scale-[0.99]"
+                className="flex-1 h-[46px] sm:h-[50px] px-3 sm:px-5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-neutral-950 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white text-xs sm:text-[15px] font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-40 active:scale-[0.99]"
               >
-                <ShoppingBag className="w-5 h-5 shrink-0" />
-                <span>{t.addToCart}</span>
-              </button>
-
-              <button
-                onClick={handleBuyNow}
-                disabled={currentStock <= 0}
-                className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-[15px] sm:text-base font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40 active:scale-[0.99]"
-              >
-                <span>{t.buyNow}</span>
+                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <span className="truncate">{t.addToCart}</span>
               </button>
             </div>
+
+            {/* Row 2: Full-Width Order Now / Buy Now Button (Same Height, Larger Bold Text!) */}
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              disabled={currentStock <= 0}
+              className="w-full h-[52px] sm:h-[56px] px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-lg sm:text-[20px] font-black tracking-wide transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40 active:scale-[0.99]"
+            >
+              <span>{t.buyNow}</span>
+            </button>
           </div>
 
           {/* Trust Guarantees */}
