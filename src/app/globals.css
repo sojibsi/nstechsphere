@@ -169,6 +169,15 @@
   background: #ffffff;
 }
 
+/* Hide scrollbars cleanly for horizontal sliders */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* WhatsApp Periodic Pulse Glow */
 @keyframes whatsappPulse {
   0% {

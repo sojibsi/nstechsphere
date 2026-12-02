@@ -353,7 +353,7 @@ const initialCategories: Category[] = [
     name_bn: 'পাওয়ার ও চার্জিং সল্যুশনস',
     slug: 'power-charging-solutions',
     description: 'High-wattage power banks, GaN fast chargers, and wireless charging stations',
-    image_url: 'https://images.unsplash.com/photo-1609592424368-24151fa796ea?q=80&w=800&auto=format&fit=crop',
+    image_url: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?q=80&w=800&auto=format&fit=crop',
     is_active: true,
     sort_order: 9,
     subcategories: [
