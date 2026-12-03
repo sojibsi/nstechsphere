@@ -119,11 +119,14 @@ export default async function RootLayout({
     const val = String(raw || '').trim();
     if (!val) return '';
     const match = val.match(/content=["']([^"']+)["']/i);
-    return match ? match[1].trim() : val;
+    const extracted = match ? match[1].trim() : val;
+    return extracted.replace(/^google-site-verification=/i, '').trim();
   };
 
   const googleVerification = extractVerificationCode(
-    settings.seo?.google_site_verification || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    settings.seo?.google_site_verification ||
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      'I9-iNEZ_j45EZcXrViG1hElzwnaVLCPLoIF6CGcP2bQ'
   );
   const bingVerification = extractVerificationCode(
     settings.seo?.bing_site_verification || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
