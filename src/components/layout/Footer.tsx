@@ -389,12 +389,6 @@ export function Footer() {
 
         {/* Bottom Separate Rounded White Card: Social Icons + Copyright */}
         <div className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 shadow-[0_4px_20px_rgba(15,23,42,0.03)] px-5 sm:px-8 py-5 sm:py-6 text-center space-y-3">
-          {/* Subtle Colorful Accent Wash along bottom edge */}
-          <div
-            className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#06b6d4] via-[#14b8a6] via-55% to-[#ea580c] opacity-70"
-            aria-hidden="true"
-          />
-
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
             <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
               {isBn ? 'আমাদের সাথে যুক্ত হোন' : "Let's get social"}
