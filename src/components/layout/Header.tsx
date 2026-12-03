@@ -20,6 +20,7 @@ import {
   Package,
   Menu,
   X,
+  ArrowLeft,
   ArrowRight,
   LayoutGrid,
   ChevronUp,
@@ -72,7 +73,7 @@ export function Header({
 
   // Active floating dock upward menu state
   const [activeMenu, setActiveMenu] = useState<ActiveDockMenu>(null);
-  const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
+  const [popupCategory, setPopupCategory] = useState<Category | null>(null);
   const [hoveredSubCategoryId, setHoveredSubCategoryId] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -87,7 +88,14 @@ export function Header({
   const searchWrapperRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dockWrapperRef = useRef<HTMLDivElement>(null);
+  const categoryPopupRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const categoryHoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isCategoryPopupOpenRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    isCategoryPopupOpenRef.current = Boolean(popupCategory);
+  }, [popupCategory]);
 
   // Categories & Brands (SSR hydrated with safe client fallback)
   const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories || []);
@@ -153,24 +161,45 @@ export function Header({
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Close menus on outside click
+  // Close menus on outside click & Escape key
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
       if (searchWrapperRef.current && !searchWrapperRef.current.contains(target)) {
         setIsSearchFocused(false);
       }
-      if (dockWrapperRef.current && !dockWrapperRef.current.contains(target)) {
+      const inDock = dockWrapperRef.current?.contains(target);
+      const inCategoryPopup = categoryPopupRef.current?.contains(target);
+      if (!inDock && !inCategoryPopup) {
         setActiveMenu(null);
+        setPopupCategory(null);
+        setHoveredSubCategoryId(null);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        if (isCategoryPopupOpenRef.current) {
+          setPopupCategory(null);
+          setHoveredSubCategoryId(null);
+        } else {
+          setActiveMenu(null);
+          setIsSearchFocused(false);
+        }
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   // Close menus on route change
   useEffect(() => {
     setActiveMenu(null);
+    setPopupCategory(null);
+    setHoveredSubCategoryId(null);
     setIsSearchFocused(false);
   }, [pathname]);
 
@@ -242,20 +271,58 @@ export function Header({
     }
   };
 
+  const cancelCategoryHoverOpen = () => {
+    if (categoryHoverTimerRef.current) {
+      clearTimeout(categoryHoverTimerRef.current);
+      categoryHoverTimerRef.current = null;
+    }
+  };
+
+  const scheduleOpenCategoryPopup = (cat: Category) => {
+    cancelCategoryHoverOpen();
+    const subs = (cat.subcategories || []).filter((s) => s.is_active !== false);
+    if (subs.length === 0) return;
+    categoryHoverTimerRef.current = setTimeout(() => {
+      setPopupCategory(cat);
+      setHoveredSubCategoryId(null);
+    }, 240);
+  };
+
+  const openCategoryPopupNow = (cat: Category) => {
+    cancelCategoryHoverOpen();
+    cancelCloseHoverMenu();
+    setPopupCategory(cat);
+    setHoveredSubCategoryId(null);
+  };
+
   const openHoverMenu = (menu: ActiveDockMenu) => {
     cancelCloseHoverMenu();
+    if (menu !== 'categories') {
+      cancelCategoryHoverOpen();
+      setPopupCategory(null);
+      setHoveredSubCategoryId(null);
+    }
     setActiveMenu(menu);
   };
 
   const scheduleCloseHoverMenu = () => {
     cancelCloseHoverMenu();
+    cancelCategoryHoverOpen();
+    if (isCategoryPopupOpenRef.current) return;
     hoverCloseTimerRef.current = setTimeout(() => {
-      setActiveMenu(null);
+      if (!isCategoryPopupOpenRef.current) {
+        setActiveMenu(null);
+      }
     }, 180);
   };
 
   const toggleDockMenu = (menu: ActiveDockMenu) => {
     cancelCloseHoverMenu();
+    cancelCategoryHoverOpen();
+    if (menu !== 'categories') {
+      setPopupCategory(null);
+      setHoveredSubCategoryId(null);
+    }
     setActiveMenu((prev) => (prev === menu ? null : menu));
   };
 
@@ -628,183 +695,70 @@ export function Header({
 
         {/* ==================== UPWARD HOVER & CLICK MEGA-PANELS ==================== */}
 
-        {/* A. Categories Full-Width Visual Grid Mega-Popup (Same Design + 3-Level Hover Sub & Sub-Subcategories) */}
-        {activeMenu === 'categories' && (() => {
-          const activeCat =
-            categoriesList.find((c) => c.id === hoveredCategoryId) ||
-            categoriesList.find((c) => (c.subcategories?.length || 0) > 0) ||
-            null;
-          const activeSubs = (activeCat?.subcategories || []).filter(
-            (s) => s.is_active !== false
-          );
-          const activeSub =
-            activeSubs.find((s) => s.id === hoveredSubCategoryId) || null;
-          const activeSubSubs = (activeSub?.subcategories || []).filter(
-            (ss) => ss.is_active !== false
-          );
+        {/* A. Categories Full-Width Visual Grid Mega-Popup (Clean Main Categories Grid Only — Subcategories open in Center Popup!) */}
+        {activeMenu === 'categories' && (
+          <div
+            onMouseEnter={cancelCloseHoverMenu}
+            onMouseLeave={scheduleCloseHoverMenu}
+            className="absolute bottom-full left-0 right-0 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="w-full max-h-[68vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-slate-200/80 dark:border-neutral-800 shadow-[0_24px_65px_rgba(0,0,0,0.22)] p-4 sm:p-6 xl:p-7">
+              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-9 gap-2.5 sm:gap-3.5">
+                {categoriesList.map((cat) => {
+                  const isFocused = popupCategory?.id === cat.id;
+                  const subCount = (cat.subcategories || []).filter(
+                    (s) => s.is_active !== false
+                  ).length;
 
-          return (
-            <div
-              onMouseEnter={cancelCloseHoverMenu}
-              onMouseLeave={scheduleCloseHoverMenu}
-              className="absolute bottom-full left-0 right-0 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
-            >
-              <div className="w-full max-h-[72vh] overflow-y-auto no-scrollbar rounded-[28px] lg:rounded-[34px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-slate-200/80 dark:border-neutral-800 shadow-[0_24px_65px_rgba(0,0,0,0.22)] p-4 sm:p-6 xl:p-7 space-y-4">
-                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-9 gap-2.5 sm:gap-3.5">
-                  {categoriesList.map((cat) => {
-                    const isFocused = activeCat?.id === cat.id;
-                    const subCount = (cat.subcategories || []).filter(
-                      (s) => s.is_active !== false
-                    ).length;
-
-                    return (
-                      <Link
-                        key={cat.id}
-                        href={`/category/${cat.slug}`}
-                        onMouseEnter={() => {
-                          setHoveredCategoryId(cat.id);
-                          setHoveredSubCategoryId(null);
-                        }}
-                        onClick={() => setActiveMenu(null)}
-                        className={`group flex flex-col items-center text-center gap-2 p-2 rounded-2xl transition-all duration-200 ${
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onMouseEnter={() => scheduleOpenCategoryPopup(cat)}
+                      onMouseLeave={cancelCategoryHoverOpen}
+                      onClick={() => {
+                        if (subCount > 0) {
+                          openCategoryPopupNow(cat);
+                        } else {
+                          setActiveMenu(null);
+                          setPopupCategory(null);
+                          router.push(`/category/${cat.slug}`);
+                        }
+                      }}
+                      className={`group flex flex-col items-center text-center gap-2 p-2 rounded-2xl transition-all duration-200 cursor-pointer ${
+                        isFocused
+                          ? 'bg-neutral-100 dark:bg-neutral-900 ring-1 ring-black/15 dark:ring-white/20'
+                          : 'hover:bg-neutral-100/80 dark:hover:bg-neutral-900/70'
+                      }`}
+                    >
+                      <div className="w-12 h-12 xl:w-14 xl:h-14 rounded-xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/60 dark:border-neutral-800 p-1 flex items-center justify-center shadow-xs group-hover:shadow-md group-hover:-translate-y-0.5 transition-all duration-200">
+                        <img
+                          src={cat.image_url || '/placeholder.png'}
+                          alt={cat.name}
+                          className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      <span
+                        className={`text-[11px] sm:text-[12px] font-bold leading-snug line-clamp-2 transition-colors ${
                           isFocused
-                            ? 'bg-neutral-100 dark:bg-neutral-900 ring-1 ring-black/15 dark:ring-white/20'
-                            : 'hover:bg-neutral-100/80 dark:hover:bg-neutral-900/70'
+                            ? 'text-[#B91C1C] dark:text-[#F87171]'
+                            : 'text-slate-800 dark:text-neutral-100 group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171]'
                         }`}
                       >
-                        <div className="w-12 h-12 xl:w-14 xl:h-14 rounded-xl overflow-hidden bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/60 dark:border-neutral-800 p-1 flex items-center justify-center shadow-xs group-hover:shadow-md group-hover:-translate-y-0.5 transition-all duration-200">
-                          <img
-                            src={cat.image_url || '/placeholder.png'}
-                            alt={cat.name}
-                            className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <span
-                          className={`text-[11px] sm:text-[12px] font-bold leading-snug line-clamp-2 transition-colors ${
-                            isFocused
-                              ? 'text-[#B91C1C] dark:text-[#F87171]'
-                              : 'text-slate-800 dark:text-neutral-100 group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171]'
-                          }`}
-                        >
-                          {isBn && cat.name_bn ? cat.name_bn : cat.name}
+                        {isBn && cat.name_bn ? cat.name_bn : cat.name}
+                      </span>
+                      {subCount > 0 && (
+                        <span className="text-[9.5px] font-semibold text-neutral-400 -mt-1.5">
+                          {isBn ? `${subCount} সাব-ক্যাটাগরি` : `${subCount} sub`}
                         </span>
-                        {subCount > 0 && (
-                          <span className="text-[9.5px] font-semibold text-neutral-400 -mt-1.5">
-                            {isBn ? `${subCount} সাব-ক্যাটাগরি` : `${subCount} sub`}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                {/* Level 2: Live Subcategories Panel for the Hovered Main Category */}
-                {activeCat && activeSubs.length > 0 && (
-                  <div className="pt-3.5 border-t border-neutral-200/80 dark:border-neutral-800 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-[13px] font-black text-black dark:text-white">
-                          {isBn && activeCat.name_bn ? activeCat.name_bn : activeCat.name}
-                        </span>
-                        <span className="text-[11px] font-semibold text-neutral-400">
-                          ({activeSubs.length})
-                        </span>
-                      </div>
-                      <Link
-                        href={`/category/${activeCat.slug}`}
-                        onClick={() => setActiveMenu(null)}
-                        className="inline-flex items-center gap-1 text-[11.5px] font-bold text-black dark:text-white hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors"
-                      >
-                        <span>
-                          {isBn
-                            ? `সকল ${activeCat.name_bn || activeCat.name} দেখুন`
-                            : `Show All ${activeCat.name}`}
-                        </span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto no-scrollbar">
-                      {activeSubs.map((sub) => {
-                        const hasLevel3 =
-                          (sub.subcategories || []).filter((ss) => ss.is_active !== false)
-                            .length > 0;
-                        const isSubFocused = activeSub?.id === sub.id;
-
-                        return (
-                          <Link
-                            key={sub.id}
-                            href={`/category/${sub.slug}`}
-                            onMouseEnter={() =>
-                              setHoveredSubCategoryId(hasLevel3 ? sub.id : null)
-                            }
-                            onClick={() => setActiveMenu(null)}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[11.5px] font-bold transition-all ${
-                              isSubFocused
-                                ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
-                                : 'bg-[#F3F4F8] dark:bg-neutral-900 border-neutral-200/70 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white'
-                            }`}
-                          >
-                            <span>{isBn && sub.name_bn ? sub.name_bn : sub.name}</span>
-                            {hasLevel3 && (
-                              <span
-                                className={`text-[10px] leading-none ${
-                                  isSubFocused
-                                    ? 'text-[#F87171] dark:text-[#B91C1C]'
-                                    : 'text-[#B91C1C] dark:text-[#F87171]'
-                                }`}
-                              >
-                                ▸
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })}
-                    </div>
-
-                    {/* Level 3: Sub-Subcategories Strip (Revealed smoothly when hovering any red-arrow subcategory) */}
-                    {activeSub && activeSubSubs.length > 0 && (
-                      <div className="p-3 rounded-2xl bg-[#F4F5F8] dark:bg-neutral-900/90 border border-neutral-200/80 dark:border-neutral-800 animate-in fade-in duration-150">
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="text-[11px] font-extrabold text-black dark:text-white">
-                            {isBn && activeSub.name_bn ? activeSub.name_bn : activeSub.name}
-                            <span className="text-neutral-400 font-semibold ml-1.5">
-                              ({activeSubSubs.length})
-                            </span>
-                          </span>
-                          <Link
-                            href={`/category/${activeSub.slug}`}
-                            onClick={() => setActiveMenu(null)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B91C1C] dark:text-[#F87171] hover:underline"
-                          >
-                            <span>
-                              {isBn
-                                ? `সকল ${activeSub.name_bn || activeSub.name}`
-                                : `All ${activeSub.name}`}
-                            </span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {activeSubSubs.map((subSub) => (
-                            <Link
-                              key={subSub.id}
-                              href={`/category/${subSub.slug}`}
-                              onClick={() => setActiveMenu(null)}
-                              className="px-2.5 py-1 rounded-full bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-[11px] font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all"
-                            >
-                              {isBn && subSub.name_bn ? subSub.name_bn : subSub.name}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          );
-        })()}
+          </div>
+        )}
 
         {/* B. Brands Full-Width Tekzo Visual Showcase Mega-Popup */}
         {activeMenu === 'brands' && (
@@ -1070,30 +1024,42 @@ export function Header({
               ))}
             </div>
 
-            {/* Quick Categories Grid (Visual Tiles, Zero Arrows) */}
+            {/* Quick Categories Grid (All Categories — Tapping opens Centered Subcategories Popup!) */}
             {categoriesList.length > 0 && (
               <div>
                 <div className="text-[10px] font-black uppercase tracking-wider text-neutral-900 dark:text-white mb-2">
-                  {isBn ? 'জনপ্রিয় ক্যাটাগরি' : 'Popular Categories'}
+                  {isBn ? 'সকল ক্যাটাগরি' : 'All Categories'}
                 </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {categoriesList.slice(0, 8).map((cat) => (
-                    <Link
-                      key={cat.id}
-                      href={`/category/${cat.slug}`}
-                      onClick={() => setActiveMenu(null)}
-                      className="flex flex-col items-center text-center gap-1.5 p-2 rounded-2xl bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-800"
-                    >
-                      <img
-                        src={cat.image_url || '/placeholder.png'}
-                        alt={cat.name}
-                        className="w-10 h-10 rounded-xl object-cover"
-                      />
-                      <span className="text-[10px] font-bold text-slate-700 dark:text-neutral-200 leading-tight line-clamp-2">
-                        {isBn && cat.name_bn ? cat.name_bn : cat.name}
-                      </span>
-                    </Link>
-                  ))}
+                <div className="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto no-scrollbar">
+                  {categoriesList.map((cat) => {
+                    const subCount = (cat.subcategories || []).filter(
+                      (s) => s.is_active !== false
+                    ).length;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          if (subCount > 0) {
+                            openCategoryPopupNow(cat);
+                          } else {
+                            setActiveMenu(null);
+                            router.push(`/category/${cat.slug}`);
+                          }
+                        }}
+                        className="flex flex-col items-center text-center gap-1.5 p-2 rounded-2xl bg-[#F4F5F6] dark:bg-neutral-900 border border-slate-200/70 dark:border-neutral-800 hover:border-[#B91C1C]/50 transition-colors"
+                      >
+                        <img
+                          src={cat.image_url || '/placeholder.png'}
+                          alt={cat.name}
+                          className="w-10 h-10 rounded-xl object-cover"
+                        />
+                        <span className="text-[10px] font-bold text-slate-700 dark:text-neutral-200 leading-tight line-clamp-2">
+                          {isBn && cat.name_bn ? cat.name_bn : cat.name}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1553,6 +1519,206 @@ export function Header({
           </button>
         </nav>
       </div>
+
+      {/* =====================================================================
+          3. CENTERED FLOATING SUBCATEGORIES & SUB-SUBCATEGORIES POPUP MODAL
+             Opens smoothly in the exact center/middle of the screen for EVERY
+             category so ALL subcategories & 3rd-level items are 100% visible!
+      ====================================================================== */}
+      {popupCategory && (() => {
+        const activeSubs = (popupCategory.subcategories || []).filter(
+          (s) => s.is_active !== false
+        );
+        const activeSub =
+          activeSubs.find((s) => s.id === hoveredSubCategoryId) || null;
+        const activeSubSubs = (activeSub?.subcategories || []).filter(
+          (ss) => ss.is_active !== false
+        );
+
+        return (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-black/45 backdrop-blur-sm animate-in fade-in duration-150"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setPopupCategory(null);
+                setHoveredSubCategoryId(null);
+              }
+            }}
+          >
+            <div
+              ref={categoryPopupRef}
+              onMouseEnter={cancelCloseHoverMenu}
+              className="w-full max-w-4xl max-h-[82vh] flex flex-col rounded-[28px] sm:rounded-[34px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200/85 dark:border-neutral-800 shadow-[0_32px_90px_rgba(0,0,0,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+            >
+              {/* Centered Popup Header */}
+              <div className="px-4 sm:px-7 py-3.5 sm:py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between gap-3 shrink-0 bg-neutral-50/70 dark:bg-neutral-900/50">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPopupCategory(null);
+                      setHoveredSubCategoryId(null);
+                    }}
+                    title={isBn ? 'সকল ক্যাটাগরিতে ফিরুন' : 'Back to Categories'}
+                    aria-label={isBn ? 'সকল ক্যাটাগরিতে ফিরুন' : 'Back to Categories'}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all shrink-0"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 p-0.5 shrink-0">
+                    <img
+                      src={popupCategory.image_url || '/placeholder.png'}
+                      alt={popupCategory.name}
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-lg font-black text-black dark:text-white truncate leading-tight">
+                      {isBn && popupCategory.name_bn
+                        ? popupCategory.name_bn
+                        : popupCategory.name}
+                    </h3>
+                    <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                      {isBn
+                        ? `${activeSubs.length}টি সাব-ক্যাটাগরি`
+                        : `${activeSubs.length} Subcategories`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href={`/category/${popupCategory.slug}`}
+                    onClick={() => {
+                      setPopupCategory(null);
+                      setHoveredSubCategoryId(null);
+                      setActiveMenu(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-[11px] sm:text-xs font-extrabold transition-all shadow-xs whitespace-nowrap"
+                  >
+                    <span className="hidden sm:inline">
+                      {isBn
+                        ? `সকল ${popupCategory.name_bn || popupCategory.name} দেখুন`
+                        : `Show All ${popupCategory.name}`}
+                    </span>
+                    <span className="sm:hidden">{isBn ? 'সব দেখুন' : 'View All'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPopupCategory(null);
+                      setHoveredSubCategoryId(null);
+                      setActiveMenu(null);
+                    }}
+                    aria-label="Close"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Centered Popup Body: ALL Subcategories Visible + 3rd-Level Sub-Subcategories */}
+              <div className="p-4 sm:p-7 overflow-y-auto no-scrollbar space-y-5">
+                <div className="flex flex-wrap gap-2">
+                  {activeSubs.map((sub) => {
+                    const hasLevel3 =
+                      (sub.subcategories || []).filter((ss) => ss.is_active !== false)
+                        .length > 0;
+                    const isSubFocused = activeSub?.id === sub.id;
+
+                    return (
+                      <Link
+                        key={sub.id}
+                        href={`/category/${sub.slug}`}
+                        onMouseEnter={() =>
+                          setHoveredSubCategoryId(hasLevel3 ? sub.id : null)
+                        }
+                        onClick={(e) => {
+                          if (hasLevel3 && !isSubFocused && window.innerWidth < 1024) {
+                            e.preventDefault();
+                            setHoveredSubCategoryId(sub.id);
+                            return;
+                          }
+                          setPopupCategory(null);
+                          setHoveredSubCategoryId(null);
+                          setActiveMenu(null);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border text-xs sm:text-[13px] font-bold transition-all ${
+                          isSubFocused
+                            ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white shadow-sm'
+                            : 'bg-[#F3F4F8] dark:bg-neutral-900 border-neutral-200/80 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white'
+                        }`}
+                      >
+                        <span>{isBn && sub.name_bn ? sub.name_bn : sub.name}</span>
+                        {hasLevel3 && (
+                          <span
+                            className={`text-[11px] leading-none ${
+                              isSubFocused
+                                ? 'text-[#F87171] dark:text-[#B91C1C]'
+                                : 'text-[#B91C1C] dark:text-[#F87171]'
+                            }`}
+                          >
+                            ▸
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {/* Level 3: Sub-Subcategories Expanded Clearly Inside Center Popup */}
+                {activeSub && activeSubSubs.length > 0 && (
+                  <div className="p-4 sm:p-5 rounded-2xl bg-[#F4F5F8] dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 space-y-3 animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/80 dark:border-neutral-800">
+                      <span className="text-xs sm:text-sm font-black text-black dark:text-white">
+                        {isBn && activeSub.name_bn ? activeSub.name_bn : activeSub.name}
+                        <span className="text-neutral-400 font-semibold ml-1.5 text-xs">
+                          ({activeSubSubs.length})
+                        </span>
+                      </span>
+                      <Link
+                        href={`/category/${activeSub.slug}`}
+                        onClick={() => {
+                          setPopupCategory(null);
+                          setHoveredSubCategoryId(null);
+                          setActiveMenu(null);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#B91C1C] dark:text-[#F87171] hover:underline"
+                      >
+                        <span>
+                          {isBn
+                            ? `সকল ${activeSub.name_bn || activeSub.name} দেখুন`
+                            : `All ${activeSub.name}`}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {activeSubSubs.map((subSub) => (
+                        <Link
+                          key={subSub.id}
+                          href={`/category/${subSub.slug}`}
+                          onClick={() => {
+                            setPopupCategory(null);
+                            setHoveredSubCategoryId(null);
+                            setActiveMenu(null);
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all"
+                        >
+                          {isBn && subSub.name_bn ? subSub.name_bn : subSub.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
 }
