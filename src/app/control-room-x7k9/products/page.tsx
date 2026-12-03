@@ -244,11 +244,13 @@ export default function AdminProductsPage() {
     setTagsInput(next.join(', '));
   };
 
-  const findCategoryById = (id: string): Category | undefined => {
-    for (const cat of categories) {
+  const findCategoryById = (id: string, list: Category[] = categories): Category | undefined => {
+    for (const cat of list) {
       if (cat.id === id) return cat;
-      const sub = cat.subcategories?.find((s) => s.id === id);
-      if (sub) return sub;
+      if (cat.subcategories && cat.subcategories.length > 0) {
+        const found = findCategoryById(id, cat.subcategories);
+        if (found) return found;
+      }
     }
     return undefined;
   };
@@ -1048,7 +1050,12 @@ export default function AdminProductsPage() {
                             return (cat.subcategories || []).some(
                               (s) =>
                                 s.name.toLowerCase().includes(q) ||
-                                (s.name_bn && s.name_bn.includes(q))
+                                (s.name_bn && s.name_bn.includes(q)) ||
+                                (s.subcategories || []).some(
+                                  (ss) =>
+                                    ss.name.toLowerCase().includes(q) ||
+                                    (ss.name_bn && ss.name_bn.includes(q))
+                                )
                             );
                           })
                           .map((cat) => {
@@ -1065,11 +1072,20 @@ export default function AdminProductsPage() {
                               }
                               return (
                                 s.name.toLowerCase().includes(q) ||
-                                (s.name_bn && s.name_bn.includes(q))
+                                (s.name_bn && s.name_bn.includes(q)) ||
+                                (s.subcategories || []).some(
+                                  (ss) =>
+                                    ss.name.toLowerCase().includes(q) ||
+                                    (ss.name_bn && ss.name_bn.includes(q))
+                                )
                               );
                             });
-                            const hasSelectedSub = subs.some((s) =>
-                              selectedCategoryIds.includes(s.id)
+                            const hasSelectedSub = subs.some(
+                              (s) =>
+                                selectedCategoryIds.includes(s.id) ||
+                                (s.subcategories || []).some((ss) =>
+                                  selectedCategoryIds.includes(ss.id)
+                                )
                             );
                             const isExpanded =
                               Boolean(q) ||
@@ -1128,25 +1144,87 @@ export default function AdminProductsPage() {
                                 </div>
 
                                 {isExpanded && subs.length > 0 && (
-                                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-neutral-100 dark:border-neutral-800/80 flex flex-wrap gap-1.5 bg-neutral-50/50 dark:bg-neutral-900/30">
-                                    {subs.map((sub) => {
-                                      const subChecked = selectedCategoryIds.includes(sub.id);
-                                      return (
-                                        <button
-                                          key={sub.id}
-                                          type="button"
-                                          onClick={() => handleToggleCategory(sub.id)}
-                                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
-                                            subChecked
-                                              ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
-                                              : 'bg-white dark:bg-neutral-950 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-black dark:hover:border-white'
-                                          }`}
-                                        >
-                                          {subChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                                          <span>{sub.name}</span>
-                                        </button>
-                                      );
-                                    })}
+                                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-neutral-100 dark:border-neutral-800/80 space-y-2 bg-neutral-50/50 dark:bg-neutral-900/30">
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {subs.map((sub) => {
+                                        const subChecked = selectedCategoryIds.includes(sub.id);
+                                        const subSubs = (sub.subcategories || []).filter((ss) => {
+                                          if (!q) return true;
+                                          if (
+                                            cat.name.toLowerCase().includes(q) ||
+                                            sub.name.toLowerCase().includes(q)
+                                          ) {
+                                            return true;
+                                          }
+                                          return (
+                                            ss.name.toLowerCase().includes(q) ||
+                                            (ss.name_bn && ss.name_bn.includes(q))
+                                          );
+                                        });
+                                        const isSubExpanded =
+                                          Boolean(q && subSubs.length > 0) ||
+                                          subSubs.some((ss) => selectedCategoryIds.includes(ss.id)) ||
+                                          expandedCatIds.includes(sub.id);
+
+                                        return (
+                                          <div key={sub.id} className={subSubs.length > 0 && isSubExpanded ? 'w-full space-y-1.5' : 'inline-flex items-center gap-1'}>
+                                            <div className="inline-flex items-center gap-1">
+                                              <button
+                                                type="button"
+                                                onClick={() => handleToggleCategory(sub.id)}
+                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+                                                  subChecked
+                                                    ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                                                    : 'bg-white dark:bg-neutral-950 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-black dark:hover:border-white'
+                                                }`}
+                                              >
+                                                {subChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                                <span>{sub.name}</span>
+                                              </button>
+                                              {subSubs.length > 0 && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() =>
+                                                    setExpandedCatIds((prev) =>
+                                                      prev.includes(sub.id)
+                                                        ? prev.filter((id) => id !== sub.id)
+                                                        : [...prev, sub.id]
+                                                    )
+                                                  }
+                                                  className="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white"
+                                                  title="Show sub-subcategories"
+                                                >
+                                                  {isSubExpanded ? '−' : `▸${subSubs.length}`}
+                                                </button>
+                                              )}
+                                            </div>
+
+                                            {isSubExpanded && subSubs.length > 0 && (
+                                              <div className="pl-3 ml-1 border-l-2 border-neutral-200 dark:border-neutral-700 flex flex-wrap gap-1">
+                                                {subSubs.map((ss) => {
+                                                  const ssChecked = selectedCategoryIds.includes(ss.id);
+                                                  return (
+                                                    <button
+                                                      key={ss.id}
+                                                      type="button"
+                                                      onClick={() => handleToggleCategory(ss.id)}
+                                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-all ${
+                                                        ssChecked
+                                                          ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                                                          : 'bg-white dark:bg-neutral-950 text-neutral-500 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white'
+                                                      }`}
+                                                    >
+                                                      {ssChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                                      <span>{ss.name}</span>
+                                                    </button>
+                                                  );
+                                                })}
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
                                   </div>
                                 )}
                               </div>

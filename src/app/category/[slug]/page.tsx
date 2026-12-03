@@ -77,7 +77,7 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const parentCategory = db.getParentCategoryBySubSlug(slug) || null;
+  const ancestors = db.getCategoryAncestors(slug);
   const matchingSlugs = db.getCategorySlugsIncludingChildren(slug);
 
   const products = db
@@ -87,7 +87,7 @@ export default async function CategoryPage({
   return (
     <CategoryDetailClient
       category={category}
-      parentCategory={parentCategory}
+      ancestors={ancestors}
       products={products}
     />
   );

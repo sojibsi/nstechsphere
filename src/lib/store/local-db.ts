@@ -1446,45 +1446,69 @@ class LocalDatabase {
     return this.categories;
   }
 
-  getCategoryBySlug(slug: string): Category | undefined {
-    const top = this.categories.find((c) => c.slug === slug && c.is_active !== false);
-    if (top) return top;
-    for (const parent of this.categories) {
-      if (parent.is_active === false) continue;
-      const sub = parent.subcategories?.find(
-        (s) => s.slug === slug && s.is_active !== false
-      );
-      if (sub) {
-        return {
-          ...sub,
-          parent_id: parent.id,
-          image_url: sub.image_url || parent.image_url,
-          description:
-            sub.description ||
-            `${sub.name} under ${parent.name} — authentic tech & electronics at NS TechSphere.`,
-        };
+  private findCategoryPathRecursive(
+    list: Category[],
+    slug: string,
+    ancestors: Category[] = []
+  ): { node: Category; ancestors: Category[] } | undefined {
+    for (const item of list) {
+      if (item.is_active === false) continue;
+      if (item.slug === slug) {
+        return { node: item, ancestors };
+      }
+      if (item.subcategories && item.subcategories.length > 0) {
+        const found = this.findCategoryPathRecursive(item.subcategories, slug, [
+          ...ancestors,
+          item,
+        ]);
+        if (found) return found;
       }
     }
     return undefined;
   }
 
-  getParentCategoryBySubSlug(slug: string): Category | undefined {
-    for (const parent of this.categories) {
-      if (parent.is_active === false) continue;
-      if (parent.subcategories?.some((s) => s.slug === slug && s.is_active !== false)) {
-        return parent;
+  private collectSlugsRecursive(cat: Category, out: Set<string>): void {
+    if (cat.is_active === false) return;
+    out.add(cat.slug);
+    if (cat.subcategories) {
+      for (const child of cat.subcategories) {
+        this.collectSlugsRecursive(child, out);
       }
     }
-    return undefined;
+  }
+
+  getCategoryBySlug(slug: string): Category | undefined {
+    const found = this.findCategoryPathRecursive(this.categories, slug);
+    if (!found) return undefined;
+    const { node, ancestors } = found;
+    if (ancestors.length === 0) return node;
+    const root = ancestors[0];
+    const parent = ancestors[ancestors.length - 1];
+    return {
+      ...node,
+      parent_id: parent.id,
+      image_url: node.image_url || parent.image_url || root.image_url,
+      description:
+        node.description ||
+        `${node.name} under ${parent.name} — authentic tech & electronics at NS TechSphere.`,
+    };
+  }
+
+  getCategoryAncestors(slug: string): Category[] {
+    const found = this.findCategoryPathRecursive(this.categories, slug);
+    return found ? found.ancestors : [];
+  }
+
+  getParentCategoryBySubSlug(slug: string): Category | undefined {
+    const ancestors = this.getCategoryAncestors(slug);
+    return ancestors.length > 0 ? ancestors[ancestors.length - 1] : undefined;
   }
 
   getCategorySlugsIncludingChildren(slug: string): Set<string> {
     const slugs = new Set<string>([slug]);
-    const parent = this.categories.find((c) => c.slug === slug && c.is_active !== false);
-    if (parent?.subcategories) {
-      for (const sub of parent.subcategories) {
-        if (sub.is_active !== false) slugs.add(sub.slug);
-      }
+    const found = this.findCategoryPathRecursive(this.categories, slug);
+    if (found) {
+      this.collectSlugsRecursive(found.node, slugs);
     }
     return slugs;
   }

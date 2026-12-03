@@ -9,29 +9,37 @@ import { useApp } from '@/lib/context/app-context';
 
 export function CategoryDetailClient({
   category,
-  parentCategory,
+  ancestors = [],
   products,
 }: {
   category: Category;
-  parentCategory?: Category | null;
+  ancestors?: Category[];
   products: Product[];
 }) {
   const { language } = useApp();
   const isBn = language === 'bn';
   const title = isBn && category.name_bn ? category.name_bn : category.name;
-  const parentTitle = parentCategory
-    ? isBn && parentCategory.name_bn
-      ? parentCategory.name_bn
-      : parentCategory.name
+
+  const immediateParent = ancestors.length > 0 ? ancestors[ancestors.length - 1] : null;
+  const parentTitle = immediateParent
+    ? isBn && immediateParent.name_bn
+      ? immediateParent.name_bn
+      : immediateParent.name
     : '';
 
-  const displaySubcategories = (
-    parentCategory ? parentCategory.subcategories || [] : category.subcategories || []
-  ).filter((s) => s.is_active !== false);
+  const ownChildren = (category.subcategories || []).filter((s) => s.is_active !== false);
+  const parentChildren = (immediateParent?.subcategories || []).filter(
+    (s) => s.is_active !== false
+  );
+
+  // If current category has its own children (Level 1 -> Level 2 OR Level 2 -> Level 3), show them;
+  // otherwise show sibling pills from immediate parent!
+  const showingOwnChildren = ownChildren.length > 0;
+  const displayPills = showingOwnChildren ? ownChildren : parentChildren;
 
   return (
     <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-8 space-y-5 sm:space-y-7">
-      {/* Breadcrumb */}
+      {/* Breadcrumb (Supports Level 1 -> Level 2 -> Level 3) */}
       <nav className="flex items-center flex-wrap gap-1.5 text-xs text-neutral-400">
         <Link href="/" className="hover:text-[#B91C1C] transition-colors">
           {isBn ? 'হোম' : 'Home'}
@@ -40,22 +48,22 @@ export function CategoryDetailClient({
         <Link href="/category" className="hover:text-[#B91C1C] transition-colors">
           {isBn ? 'ক্যাটাগরি' : 'Categories'}
         </Link>
-        {parentCategory && (
-          <>
+        {ancestors.map((anc) => (
+          <React.Fragment key={anc.id}>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link
-              href={`/category/${parentCategory.slug}`}
+              href={`/category/${anc.slug}`}
               className="hover:text-[#B91C1C] transition-colors"
             >
-              {parentTitle}
+              {isBn && anc.name_bn ? anc.name_bn : anc.name}
             </Link>
-          </>
-        )}
+          </React.Fragment>
+        ))}
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-foreground font-medium">{title}</span>
       </nav>
 
-      {/* Category Header + Interactive Subcategories Strip */}
+      {/* Category Header + Interactive Sub / Sub-Subcategory Pills */}
       <div className="rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900/60 p-5 sm:p-8 space-y-4">
         <div>
           <h1 className="text-xl sm:text-3xl font-black text-foreground">{title}</h1>
@@ -74,30 +82,36 @@ export function CategoryDetailClient({
           )}
         </div>
 
-        {/* Subcategories Pill Strip */}
-        {displaySubcategories.length > 0 && (
+        {/* Subcategories / Sub-Subcategories Pill Strip */}
+        {displayPills.length > 0 && (
           <div className="pt-3 border-t border-neutral-200/80 dark:border-neutral-800 flex flex-wrap items-center gap-2">
-            {parentCategory && (
+            {!showingOwnChildren && immediateParent && (
               <Link
-                href={`/category/${parentCategory.slug}`}
+                href={`/category/${immediateParent.slug}`}
                 className="px-3.5 py-1.5 rounded-full text-xs font-bold border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all"
               >
                 {isBn ? `সকল ${parentTitle}` : `All ${parentTitle}`}
               </Link>
             )}
-            {displaySubcategories.map((sub) => {
+            {displayPills.map((sub) => {
               const isCurrent = sub.slug === category.slug;
+              const hasGrandChildren =
+                (sub.subcategories || []).filter((ss) => ss.is_active !== false).length > 0;
+
               return (
                 <Link
                   key={sub.id}
                   href={`/category/${sub.slug}`}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                  className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
                     isCurrent
                       ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white shadow-xs'
                       : 'bg-white dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-neutral-800 hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white'
                   }`}
                 >
-                  {isBn && sub.name_bn ? sub.name_bn : sub.name}
+                  <span>{isBn && sub.name_bn ? sub.name_bn : sub.name}</span>
+                  {hasGrandChildren && (
+                    <span className="text-[10px] text-[#B91C1C] dark:text-[#F87171]">▸</span>
+                  )}
                 </Link>
               );
             })}

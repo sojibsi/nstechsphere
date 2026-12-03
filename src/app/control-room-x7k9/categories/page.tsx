@@ -30,6 +30,9 @@ export default function AdminCategoriesPage() {
   const [subcategories, setSubcategories] = useState<Category[]>([]);
   const [newSubName, setNewSubName] = useState('');
   const [newSubNameBn, setNewSubNameBn] = useState('');
+  const [activeSubIdForL3, setActiveSubIdForL3] = useState<string | null>(null);
+  const [newSubSubName, setNewSubSubName] = useState('');
+  const [newSubSubNameBn, setNewSubSubNameBn] = useState('');
 
   const loadCategories = () => {
     fetch(`/api/categories?all=true&_t=${Date.now()}`, { cache: 'no-store' })
@@ -93,6 +96,48 @@ export default function AdminCategoriesPage() {
 
   const handleRemoveSubcategory = (subId: string) => {
     setSubcategories((prev) => prev.filter((s) => s.id !== subId));
+    if (activeSubIdForL3 === subId) setActiveSubIdForL3(null);
+  };
+
+  const handleAddSubSubcategory = (parentSubId: string) => {
+    const trimmed = newSubSubName.trim();
+    if (!trimmed) return;
+    setSubcategories((prev) =>
+      prev.map((sub) => {
+        if (sub.id !== parentSubId) return sub;
+        const part = trimmed
+          .toLowerCase()
+          .replace(/&/g, 'and')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        const existing = sub.subcategories || [];
+        const newChild: Category = {
+          id: `sub3-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          parent_id: sub.id,
+          name: trimmed,
+          name_bn: newSubSubNameBn.trim() || trimmed,
+          slug: `${sub.slug}-${part}`,
+          is_active: true,
+          sort_order: existing.length + 1,
+        };
+        return { ...sub, subcategories: [...existing, newChild] };
+      })
+    );
+    setNewSubSubName('');
+    setNewSubSubNameBn('');
+  };
+
+  const handleRemoveSubSubcategory = (parentSubId: string, childId: string) => {
+    setSubcategories((prev) =>
+      prev.map((sub) =>
+        sub.id !== parentSubId
+          ? sub
+          : {
+              ...sub,
+              subcategories: (sub.subcategories || []).filter((c) => c.id !== childId),
+            }
+      )
+    );
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -563,23 +608,128 @@ export default function AdminCategoriesPage() {
                 </div>
 
                 {subcategories.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pt-1">
-                    {subcategories.map((sub) => (
-                      <span
-                        key={sub.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-[11px] font-semibold text-foreground"
-                      >
-                        <span>{sub.name}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveSubcategory(sub.id)}
-                          className="text-neutral-400 hover:text-red-500 transition-colors"
-                          title={`Remove ${sub.name}`}
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </span>
-                    ))}
+                  <div className="space-y-2 max-h-56 overflow-y-auto pt-1">
+                    <div className="flex flex-wrap gap-1.5">
+                      {subcategories.map((sub) => {
+                        const l3Count = sub.subcategories?.length || 0;
+                        const isSelectedL3 = activeSubIdForL3 === sub.id;
+                        return (
+                          <span
+                            key={sub.id}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors ${
+                              isSelectedL3
+                                ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                                : 'bg-white dark:bg-neutral-950 border-neutral-200 dark:border-neutral-800 text-foreground'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveSubIdForL3(isSelectedL3 ? null : sub.id)
+                              }
+                              className="inline-flex items-center gap-1"
+                              title="Click to manage sub-subcategories"
+                            >
+                              <span>{sub.name}</span>
+                              <span className="text-[10px] opacity-70">
+                                {l3Count > 0 ? `▸${l3Count}` : '+'}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSubcategory(sub.id)}
+                              className="opacity-60 hover:text-red-500 transition-colors"
+                              title={`Remove ${sub.name}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+
+                    {/* Level 3 Sub-Subcategories Editor for Selected Subcategory */}
+                    {activeSubIdForL3 && (() => {
+                      const targetSub = subcategories.find((s) => s.id === activeSubIdForL3);
+                      if (!targetSub) return null;
+                      const l3Items = targetSub.subcategories || [];
+                      return (
+                        <div className="p-3 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-bold">
+                            <span>
+                              Sub-Subcategories of &ldquo;{targetSub.name}&rdquo; ({l3Items.length})
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setActiveSubIdForL3(null)}
+                              className="text-neutral-400 hover:text-foreground"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            <input
+                              type="text"
+                              value={newSubSubName}
+                              onChange={(e) => setNewSubSubName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddSubSubcategory(targetSub.id);
+                                }
+                              }}
+                              placeholder="Sub-subcategory (English)"
+                              className="text-[11px] px-2.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
+                            />
+                            <div className="flex gap-1">
+                              <input
+                                type="text"
+                                value={newSubSubNameBn}
+                                onChange={(e) => setNewSubSubNameBn(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleAddSubSubcategory(targetSub.id);
+                                  }
+                                }}
+                                placeholder="বাংলা (ঐচ্ছিক)"
+                                className="flex-1 min-w-0 text-[11px] px-2.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-bengali"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleAddSubSubcategory(targetSub.id)}
+                                className="px-2.5 py-1 rounded-lg bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold shrink-0"
+                              >
+                                Add
+                              </button>
+                            </div>
+                          </div>
+
+                          {l3Items.length > 0 && (
+                            <div className="flex flex-wrap gap-1 pt-0.5">
+                              {l3Items.map((child) => (
+                                <span
+                                  key={child.id}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-[10.5px] font-medium"
+                                >
+                                  <span>{child.name}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleRemoveSubSubcategory(targetSub.id, child.id)
+                                    }
+                                    className="text-neutral-400 hover:text-red-500"
+                                  >
+                                    <X className="w-2.5 h-2.5" />
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
               </div>
