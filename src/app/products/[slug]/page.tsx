@@ -25,7 +25,9 @@ export async function generateMetadata({
   const price = product.sale_price ?? product.regular_price;
   const title = product.seo_title
     ? product.seo_title
-    : `${product.name} - Price in Bangladesh (৳${price.toLocaleString()}) | NS TechSphere`;
+    : price > 0
+    ? `${product.name} - Price in Bangladesh (৳${price.toLocaleString()}) | NS TechSphere`
+    : `${product.name} - Price in Bangladesh | NS TechSphere`;
   
   const description = product.seo_description
     ? product.seo_description

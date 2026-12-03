@@ -20,6 +20,7 @@ import {
   Play,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { FormattedProductDescription } from '@/components/storefront/FormattedProductDescription';
 import { ProductReviewsSection } from '@/components/storefront/ProductReviewsSection';
@@ -62,10 +63,14 @@ export function ProductDetailsClient({
   const currentPrice = selectedVariant
     ? selectedVariant.price
     : product.sale_price ?? product.regular_price;
+  const isPriceTBA = currentPrice <= 0;
   const currentSku = selectedVariant ? selectedVariant.sku : product.sku;
   const currentStock = selectedVariant ? selectedVariant.stock : product.stock_quantity;
+  const isPurchaseDisabled = currentStock <= 0 || isPriceTBA;
   const hasDiscount =
-    !selectedVariant && product.sale_price && product.sale_price < product.regular_price;
+    !selectedVariant &&
+    !isPriceTBA &&
+    Boolean(product.sale_price && product.sale_price > 0 && product.sale_price < product.regular_price);
   const discountPercent = hasDiscount
     ? Math.round(((product.regular_price - product.sale_price!) / product.regular_price) * 100)
     : 0;
@@ -192,89 +197,170 @@ export function ProductDetailsClient({
         </div>
 
         {/* Details & Actions */}
-        <div className="flex flex-col space-y-6">
+        <div className="flex flex-col space-y-5">
+          {/* Title + Compact Info Pill Strip (Price, Regular Price, Status, Product Code, Brand) */}
           <div>
-            <div className="flex items-center justify-between text-xs font-bold text-neutral-400 uppercase tracking-widest mb-1.5">
-              <span className="flex items-center gap-1.5 text-foreground">
-                <BadgeCheck className="w-4 h-4" />
-                <span>{product.brand?.name || (isBn ? 'অরিজিনাল' : 'Authentic')}</span>
-              </span>
-              <span className="font-mono text-[11px]">SKU: {currentSku}</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-[28px] lg:text-[32px] font-bold text-black dark:text-white tracking-tight leading-snug">
               {displayName}
             </h1>
 
-            {/* Ratings & Authenticity Tag */}
-            <div className="flex items-center gap-3 mt-3">
-              <div className="flex items-center gap-1 text-xs font-semibold text-foreground">
-                <div className="flex">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-current text-foreground" />
-                  ))}
-                </div>
-                <span>
-                  {isBn
-                    ? `(${reviews.length}টি কাস্টমার রিভিউ)`
-                    : `(${reviews.length} customer reviews)`}
+            {/* Iconic Rounded Info Pills Row */}
+            <div className="flex flex-wrap items-center gap-2 mt-3.5">
+              {/* Price Pill */}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F8] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 px-3.5 py-1.5 text-[12.5px] sm:text-[13.5px] leading-snug">
+                <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                  {isBn ? 'মূল্য:' : 'Price:'}
                 </span>
-              </div>
-              <span className="text-neutral-400">•</span>
-              <span className="text-xs text-neutral-500 font-medium">
-                {isBn ? '১০০% অরিজিনাল ইনটেক বক্স' : '100% Genuine Sealed Unit'}
-              </span>
-            </div>
-          </div>
-
-          {/* Price Box */}
-          <div className="p-5 rounded-2xl bg-neutral-100/80 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
-            <div className="flex items-baseline flex-wrap gap-3">
-              <span className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight">
-                {formatPrice(currentPrice, settings.general.currency_symbol)}
-              </span>
-              {hasDiscount && (
-                <>
-                  <span className="text-lg text-neutral-400 line-through">
-                    {formatPrice(product.regular_price, settings.general.currency_symbol)}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-extrabold">
-                    {isBn ? `${discountPercent}% ছাড়` : `${discountPercent}% OFF`}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="text-xs text-neutral-600 dark:text-neutral-300 flex items-center gap-1.5 pt-1">
-              <Clock className="w-3.5 h-3.5 text-black dark:text-white shrink-0" />
-              <span>
-                {isBn ? (
-                  <>
-                    আগামী <strong className="text-black dark:text-white">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
-                  </>
+                {isPriceTBA ? (
+                  <strong className="font-bold text-black dark:text-white">
+                    {isBn ? 'শীঘ্রই ঘোষণা হবে' : 'To be announced'}
+                  </strong>
                 ) : (
                   <>
-                    Order within <strong className="text-black dark:text-white">3 hours</strong> for same-day dispatch inside Dhaka
+                    <strong className="font-bold text-black dark:text-white">
+                      {formatPrice(currentPrice, settings.general.currency_symbol)}
+                    </strong>
+                    {hasDiscount && (
+                      <span className="line-through text-neutral-400 dark:text-neutral-500 font-medium">
+                        {formatPrice(product.regular_price, settings.general.currency_symbol)}
+                      </span>
+                    )}
                   </>
                 )}
               </span>
+
+              {/* Regular Price Pill (Shown for priced in-stock items) */}
+              {!isPriceTBA && currentStock > 0 && product.regular_price > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F8] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 px-3.5 py-1.5 text-[12.5px] sm:text-[13.5px] leading-snug">
+                  <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                    {isBn ? 'রেগুলার মূল্য:' : 'Regular Price:'}
+                  </span>
+                  <strong className="font-bold text-black dark:text-white">
+                    {formatPrice(product.regular_price, settings.general.currency_symbol)}
+                  </strong>
+                </span>
+              )}
+
+              {/* Status Pill */}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F8] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 px-3.5 py-1.5 text-[12.5px] sm:text-[13.5px] leading-snug">
+                <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                  {isBn ? 'স্ট্যাটাস:' : 'Status:'}
+                </span>
+                <strong
+                  className={`font-bold ${
+                    currentStock > 0
+                      ? 'text-black dark:text-white'
+                      : 'text-[#B91C1C] dark:text-[#F87171]'
+                  }`}
+                >
+                  {currentStock > 0
+                    ? isBn
+                      ? 'স্টকে আছে'
+                      : 'In Stock'
+                    : isBn
+                    ? 'স্টক শেষ'
+                    : 'Out Of Stock'}
+                </strong>
+              </span>
+
+              {/* Product Code Pill */}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F8] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 px-3.5 py-1.5 text-[12.5px] sm:text-[13.5px] leading-snug">
+                <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                  {isBn ? 'প্রোডাক্ট কোড:' : 'Product Code:'}
+                </span>
+                <strong className="font-bold text-black dark:text-white">{currentSku}</strong>
+              </span>
+
+              {/* Brand Pill */}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F8] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 px-3.5 py-1.5 text-[12.5px] sm:text-[13.5px] leading-snug">
+                <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                  {isBn ? 'ব্র্যান্ড:' : 'Brand:'}
+                </span>
+                {product.brand?.slug ? (
+                  <Link
+                    href={`/products?brand=${product.brand.slug}`}
+                    className="font-bold text-black dark:text-white hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors"
+                  >
+                    {product.brand.name}
+                  </Link>
+                ) : (
+                  <strong className="font-bold text-black dark:text-white">
+                    {product.brand?.name || 'NS TechSphere'}
+                  </strong>
+                )}
+              </span>
+            </div>
+
+            {/* Compact Ratings, Authenticity & Dispatch Row */}
+            <div className="mt-4 pt-3.5 border-t border-neutral-200/80 dark:border-neutral-800 space-y-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <div className="flex items-center gap-1 text-xs font-semibold text-foreground">
+                  <div className="flex">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-current text-foreground" />
+                    ))}
+                  </div>
+                  <span>
+                    {isBn
+                      ? `(${reviews.length}টি কাস্টমার রিভিউ)`
+                      : `(${reviews.length} customer reviews)`}
+                  </span>
+                </div>
+                <span className="text-neutral-300 dark:text-neutral-700">•</span>
+                <span className="inline-flex items-center gap-1 text-xs text-neutral-600 dark:text-neutral-400 font-medium">
+                  <BadgeCheck className="w-3.5 h-3.5 text-black dark:text-white shrink-0" />
+                  <span>{isBn ? '১০০% অরিজিনাল ইনটেক বক্স' : '100% Genuine Sealed Unit'}</span>
+                </span>
+                {hasDiscount && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] font-extrabold">
+                    {isBn ? `${discountPercent}% ছাড়` : `${discountPercent}% OFF`}
+                  </span>
+                )}
+              </div>
+
+              {!isPurchaseDisabled && (
+                <div className="text-xs text-neutral-600 dark:text-neutral-400 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-black dark:text-white shrink-0" />
+                  <span>
+                    {isBn ? (
+                      <>
+                        আগামী <strong className="text-black dark:text-white">৩ ঘণ্টার</strong> মধ্যে অর্ডার করলে ঢাকার ভেতরে একই দিনে ডিসপ্যাচ
+                      </>
+                    ) : (
+                      <>
+                        Order within <strong className="text-black dark:text-white">3 hours</strong> for same-day dispatch inside Dhaka
+                      </>
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Stock Availability */}
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                currentStock > 0 ? 'bg-black dark:bg-white animate-pulse' : 'bg-[#B91C1C]'
-              }`}
-            />
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-neutral-200">
-              {currentStock > 0
-                ? isBn
-                  ? `${t.inStock} (${currentStock}টি ডেলিভারির জন্য প্রস্তুত)`
-                  : `${t.inStock} (${currentStock} units ready for delivery)`
-                : t.outOfStock}
-            </span>
-          </div>
+          {/* Key Features Preview (when specifications exist) */}
+          {product.specifications.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white">
+                {isBn ? 'মূল বৈশিষ্ট্যসমূহ' : 'Key Features'}
+              </h2>
+              <ul className="space-y-1 text-[13px] text-neutral-700 dark:text-neutral-300">
+                {product.specifications.slice(0, 4).map((spec, idx) => (
+                  <li key={idx} className="leading-relaxed">
+                    <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                      {spec.key}:
+                    </span>{' '}
+                    <span>{spec.value}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#product-specifications"
+                className="inline-block text-[13px] font-bold text-black dark:text-white underline underline-offset-4 hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors pt-0.5"
+              >
+                {isBn ? 'বিস্তারিত তথ্য দেখুন' : 'View More Info'}
+              </a>
+            </div>
+          )}
 
           {/* Variants Selector */}
           {product.variants.length > 0 && (
@@ -320,8 +406,9 @@ export function ProductDetailsClient({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
-                  className="px-3 sm:px-4 h-full text-sm font-bold text-neutral-700 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors"
+                  onClick={() => setQuantity(Math.min(Math.max(1, currentStock), quantity + 1))}
+                  disabled={isPurchaseDisabled}
+                  className="px-3 sm:px-4 h-full text-sm font-bold text-neutral-700 dark:text-neutral-300 hover:text-[#B91C1C] transition-colors disabled:opacity-40"
                 >
                   +
                 </button>
@@ -344,7 +431,7 @@ export function ProductDetailsClient({
               <button
                 type="button"
                 onClick={() => addToCart(product, quantity, selectedVariant)}
-                disabled={currentStock <= 0}
+                disabled={isPurchaseDisabled}
                 className="flex-1 h-[46px] sm:h-[50px] px-3 sm:px-5 rounded-full border-2 border-black dark:border-white bg-white dark:bg-neutral-950 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white text-xs sm:text-[15px] font-extrabold tracking-wide transition-all flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-40 active:scale-[0.99]"
               >
                 <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -356,10 +443,20 @@ export function ProductDetailsClient({
             <button
               type="button"
               onClick={handleBuyNow}
-              disabled={currentStock <= 0}
+              disabled={isPurchaseDisabled}
               className="w-full h-[52px] sm:h-[56px] px-6 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-lg sm:text-[20px] font-black tracking-wide transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-40 active:scale-[0.99]"
             >
-              <span>{t.buyNow}</span>
+              <span>
+                {currentStock <= 0
+                  ? isBn
+                    ? 'স্টক শেষ'
+                    : 'Out Of Stock'
+                  : isPriceTBA
+                  ? isBn
+                    ? 'মূল্য শীঘ্রই ঘোষণা হবে'
+                    : 'Price To Be Announced'
+                  : t.buyNow}
+              </span>
             </button>
           </div>
 
@@ -370,8 +467,8 @@ export function ProductDetailsClient({
               <span>{product.warranty || (isBn ? '১ বছরের অফিশিয়াল ওয়ারেন্টি' : '1 Year Official Warranty')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Truck className={`w-4 h-4 shrink-0 ${product.free_delivery ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`} />
-              <span className={product.free_delivery ? 'font-bold text-emerald-600 dark:text-emerald-400' : ''}>
+              <Truck className="w-4 h-4 shrink-0 text-foreground" />
+              <span className={product.free_delivery ? 'font-bold text-foreground' : ''}>
                 {product.free_delivery
                   ? isBn
                     ? 'সারাদেশে ফ্রি ডেলিভারি (৳০)'
@@ -391,7 +488,7 @@ export function ProductDetailsClient({
 
       {/* Sticky Bottom Action Bar on Scroll (Positioned left of WhatsApp on mobile/tablet, centered above dock on desktop) */}
       {showStickyBar && (
-        <div className="fixed bottom-[72px] lg:bottom-[76px] left-2.5 right-[64px] sm:left-4 sm:right-[72px] lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[92%] lg:max-w-[760px] z-40 p-1.5 sm:p-2.5 rounded-full bg-white/96 dark:bg-[#0f1717]/96 backdrop-blur-xl border border-teal-900/15 dark:border-teal-500/20 shadow-[0_10px_32px_rgba(0,38,32,0.18)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)] animate-in slide-in-from-bottom duration-200">
+        <div className="fixed bottom-[72px] lg:bottom-[76px] left-2.5 right-[64px] sm:left-4 sm:right-[72px] lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[92%] lg:max-w-[760px] z-40 p-1.5 sm:p-2.5 rounded-full bg-white/95 dark:bg-neutral-950/95 backdrop-blur-xl border border-neutral-200/90 dark:border-neutral-800 shadow-[0_10px_32px_rgba(0,0,0,0.16)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.6)] animate-in slide-in-from-bottom duration-200">
           <div className="w-full px-1 sm:px-2 flex items-center justify-between gap-1.5 sm:gap-4">
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
               <img
@@ -404,7 +501,11 @@ export function ProductDetailsClient({
                   {displayName}
                 </div>
                 <div className="text-[11.5px] sm:text-xs font-black text-foreground">
-                  {formatPrice(currentPrice, settings.general.currency_symbol)}
+                  {isPriceTBA
+                    ? isBn
+                      ? 'শীঘ্রই ঘোষণা হবে'
+                      : 'To be announced'
+                    : formatPrice(currentPrice, settings.general.currency_symbol)}
                 </div>
               </div>
             </div>
@@ -412,7 +513,7 @@ export function ProductDetailsClient({
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 onClick={() => addToCart(product, quantity, selectedVariant)}
-                disabled={currentStock <= 0}
+                disabled={isPurchaseDisabled}
                 className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black dark:border-white bg-white dark:bg-neutral-950 text-black dark:text-white text-[11px] sm:text-xs font-bold whitespace-nowrap hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-colors disabled:opacity-40"
               >
                 <span className="sm:hidden">{isBn ? 'কার্ট' : 'Cart'}</span>
@@ -420,7 +521,7 @@ export function ProductDetailsClient({
               </button>
               <button
                 onClick={handleBuyNow}
-                disabled={currentStock <= 0}
+                disabled={isPurchaseDisabled}
                 className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[11px] sm:text-xs font-extrabold whitespace-nowrap hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white shadow-md transition-colors disabled:opacity-40"
               >
                 {t.buyNow}
@@ -431,7 +532,7 @@ export function ProductDetailsClient({
       )}
 
       {/* Description & Technical Specifications */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-10 pt-2">
+      <div id="product-specifications" className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-10 pt-2 scroll-mt-24">
         <div className="lg:col-span-2 space-y-6 rounded-[24px] lg:rounded-[30px] bg-white dark:bg-[#101818] border border-slate-200/80 dark:border-neutral-800 p-5 sm:p-8 shadow-xs">
           <h2 className="text-xl sm:text-2xl font-black tekzo-gradient-text">
             {isBn ? 'পণ্যের বিস্তারিত ও বিবরণ' : 'Device Overview & Details'}

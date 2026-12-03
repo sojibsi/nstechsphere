@@ -22,13 +22,17 @@ export function ProductCard({ product }: ProductCardProps) {
   const isWishlisted = wishlist.includes(product.id);
   const displayName = isBn ? product.name_bn || product.name : product.name;
   const currentPrice = product.sale_price ?? product.regular_price;
-  const hasDiscount = Boolean(product.sale_price && product.sale_price < product.regular_price);
+  const isPriceTBA = currentPrice <= 0;
+  const hasDiscount = Boolean(
+    !isPriceTBA && product.sale_price && product.sale_price > 0 && product.sale_price < product.regular_price
+  );
   const discountPercent = hasDiscount
     ? Math.round(((product.regular_price - product.sale_price!) / product.regular_price) * 100)
     : 0;
 
   const isLowStock = product.stock_quantity > 0 && product.stock_quantity <= 8;
   const isOutOfStock = product.stock_quantity <= 0;
+  const isPurchaseDisabled = isOutOfStock || isPriceTBA;
 
   // Secondary image on hover if available
   const primaryImg = product.images[0]?.image_url || '/placeholder.png';
@@ -37,7 +41,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (isOutOfStock) return;
+    if (isPurchaseDisabled) return;
     addToCart(product, 1);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1200);
@@ -46,7 +50,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleOrderNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (isOutOfStock) return;
+    if (isPurchaseDisabled) return;
     addToCart(product, 1);
     router.push('/checkout');
   };
@@ -141,7 +145,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-200/80 dark:border-neutral-800 mb-2.5">
           <div className="flex items-baseline flex-wrap gap-x-1.5 gap-y-0 min-w-0">
             <span className="text-[14px] sm:text-[15.5px] md:text-base font-black text-slate-900 dark:text-white tracking-tight">
-              {formatPrice(currentPrice, settings.general.currency_symbol)}
+              {isPriceTBA
+                ? isBn
+                  ? 'শীঘ্রই ঘোষণা হবে'
+                  : 'To be announced'
+                : formatPrice(currentPrice, settings.general.currency_symbol)}
             </span>
             {hasDiscount && (
               <span className="text-[10px] sm:text-[11px] text-slate-400 line-through font-medium">
@@ -163,7 +171,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={isOutOfStock}
+            disabled={isPurchaseDisabled}
             aria-label="Add to cart"
             className={`flex items-center justify-center gap-1 w-full h-9 sm:h-[34px] px-1.5 sm:px-2 rounded-full text-[10.5px] sm:text-[11px] font-extrabold whitespace-nowrap border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               isAdded
@@ -188,7 +196,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleOrderNow}
-            disabled={isOutOfStock}
+            disabled={isPurchaseDisabled}
             className="flex items-center justify-center gap-1 w-full h-9 sm:h-[34px] px-1.5 sm:px-2 rounded-full bg-black text-white hover:bg-[#B91C1C] dark:bg-white dark:text-black dark:hover:bg-[#B91C1C] dark:hover:text-white text-[10.5px] sm:text-[11px] font-extrabold whitespace-nowrap shadow-xs active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <span className="truncate">{isBn ? 'অর্ডার করুন' : 'Order Now'}</span>

@@ -754,8 +754,10 @@ export default function AdminProductsPage() {
                       <td className="py-3 px-4 font-mono font-medium text-[11px]">{product.sku}</td>
                       <td className="py-3 px-4 font-bold text-foreground">
                         <div>
-                          {formatPrice(product.sale_price ?? product.regular_price)}
-                          {product.sale_price && (
+                          {(product.sale_price ?? product.regular_price) <= 0
+                            ? 'To be announced'
+                            : formatPrice(product.sale_price ?? product.regular_price)}
+                          {product.sale_price && product.sale_price > 0 && (
                             <span className="text-[10px] text-neutral-400 line-through ml-1.5 font-normal">
                               {formatPrice(product.regular_price)}
                             </span>
@@ -937,9 +939,10 @@ export default function AdminProductsPage() {
                         </label>
                         <input
                           type="number"
+                          min="0"
                           value={regularPrice}
                           onChange={(e) => setRegularPrice(e.target.value)}
-                          placeholder="38900"
+                          placeholder="38900 (or 0 for TBA)"
                           className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
                           required
                         />
