@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { extendedCategories } from '@/lib/data/default-categories';
 
 let fsModule: any = null;
 let pathModule: any = null;
@@ -363,6 +364,7 @@ const initialCategories: Category[] = [
       { id: 'sub-stations', name: 'Charging Stations', name_bn: 'চার্জিং স্টেশন', slug: 'charging-stations', is_active: true, sort_order: 4 },
     ],
   },
+  ...extendedCategories,
 ];
 
 const initialProducts: Product[] = [
@@ -1445,7 +1447,46 @@ class LocalDatabase {
   }
 
   getCategoryBySlug(slug: string): Category | undefined {
-    return this.categories.find((c) => c.slug === slug && c.is_active !== false);
+    const top = this.categories.find((c) => c.slug === slug && c.is_active !== false);
+    if (top) return top;
+    for (const parent of this.categories) {
+      if (parent.is_active === false) continue;
+      const sub = parent.subcategories?.find(
+        (s) => s.slug === slug && s.is_active !== false
+      );
+      if (sub) {
+        return {
+          ...sub,
+          parent_id: parent.id,
+          image_url: sub.image_url || parent.image_url,
+          description:
+            sub.description ||
+            `${sub.name} under ${parent.name} — authentic tech & electronics at NS TechSphere.`,
+        };
+      }
+    }
+    return undefined;
+  }
+
+  getParentCategoryBySubSlug(slug: string): Category | undefined {
+    for (const parent of this.categories) {
+      if (parent.is_active === false) continue;
+      if (parent.subcategories?.some((s) => s.slug === slug && s.is_active !== false)) {
+        return parent;
+      }
+    }
+    return undefined;
+  }
+
+  getCategorySlugsIncludingChildren(slug: string): Set<string> {
+    const slugs = new Set<string>([slug]);
+    const parent = this.categories.find((c) => c.slug === slug && c.is_active !== false);
+    if (parent?.subcategories) {
+      for (const sub of parent.subcategories) {
+        if (sub.is_active !== false) slugs.add(sub.slug);
+      }
+    }
+    return slugs;
   }
 
   createCategory(cat: Partial<Category>): Category {

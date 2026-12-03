@@ -33,8 +33,9 @@ export async function GET(request: Request) {
     }
 
     if (categorySlug) {
+      const matchingSlugs = db.getCategorySlugsIncludingChildren(categorySlug);
       products = products.filter((p) =>
-        p.categories?.some((c) => c.slug === categorySlug)
+        p.categories?.some((c) => matchingSlugs.has(c.slug))
       );
     }
 

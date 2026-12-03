@@ -56,6 +56,8 @@ export default function AdminProductsPage() {
   const [brandId, setBrandId] = useState('');
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [primaryCategoryId, setPrimaryCategoryId] = useState('');
+  const [categorySearch, setCategorySearch] = useState('');
+  const [expandedCatIds, setExpandedCatIds] = useState<string[]>([]);
   const [warranty, setWarranty] = useState('1 Year Official Brand Warranty');
   const [isFeatured, setIsFeatured] = useState(false);
   const [chargeDelivery, setChargeDelivery] = useState(true);
@@ -242,12 +244,21 @@ export default function AdminProductsPage() {
     setTagsInput(next.join(', '));
   };
 
+  const findCategoryById = (id: string): Category | undefined => {
+    for (const cat of categories) {
+      if (cat.id === id) return cat;
+      const sub = cat.subcategories?.find((s) => s.id === id);
+      if (sub) return sub;
+    }
+    return undefined;
+  };
+
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !regularPrice || !sku) return;
 
     const assignedCategories = selectedCategoryIds
-      .map((id) => categories.find((c) => c.id === id))
+      .map((id) => findCategoryById(id))
       .filter(Boolean) as Category[];
 
     // Ensure primary category is ordered first
@@ -1013,43 +1024,134 @@ export default function AdminProductsPage() {
                         )}
                       </div>
 
-                      {/* Multi-category Checkbox Grid */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1 max-h-48 overflow-y-auto pr-1">
-                        {categories.map((cat) => {
-                          const isChecked = selectedCategoryIds.includes(cat.id);
-                          const isPrimary = primaryCategoryId === cat.id;
+                      {/* Search Filter inside Category Selector */}
+                      <input
+                        type="text"
+                        value={categorySearch}
+                        onChange={(e) => setCategorySearch(e.target.value)}
+                        placeholder="Search categories or subcategories (e.g. Gaming Laptop, SSD, Router)..."
+                        className="w-full text-xs px-3 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
+                      />
 
-                          return (
-                            <label
-                              key={cat.id}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleToggleCategory(cat.id);
-                              }}
-                              className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer text-xs transition-all ${
-                                isChecked
-                                  ? 'border-black dark:border-white bg-black/5 dark:bg-white/5 font-semibold text-foreground shadow-xs'
-                                  : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800/60 text-neutral-600 dark:text-neutral-400'
-                              }`}
-                            >
+                      {/* Multi-category + Subcategory Selector */}
+                      <div className="space-y-2 pt-1 max-h-60 overflow-y-auto pr-1">
+                        {categories
+                          .filter((cat) => {
+                            const q = categorySearch.trim().toLowerCase();
+                            if (!q) return true;
+                            if (
+                              cat.name.toLowerCase().includes(q) ||
+                              (cat.name_bn && cat.name_bn.includes(q))
+                            ) {
+                              return true;
+                            }
+                            return (cat.subcategories || []).some(
+                              (s) =>
+                                s.name.toLowerCase().includes(q) ||
+                                (s.name_bn && s.name_bn.includes(q))
+                            );
+                          })
+                          .map((cat) => {
+                            const isChecked = selectedCategoryIds.includes(cat.id);
+                            const isPrimary = primaryCategoryId === cat.id;
+                            const q = categorySearch.trim().toLowerCase();
+                            const subs = (cat.subcategories || []).filter((s) => {
+                              if (!q) return true;
+                              if (
+                                cat.name.toLowerCase().includes(q) ||
+                                (cat.name_bn && cat.name_bn.includes(q))
+                              ) {
+                                return true;
+                              }
+                              return (
+                                s.name.toLowerCase().includes(q) ||
+                                (s.name_bn && s.name_bn.includes(q))
+                              );
+                            });
+                            const hasSelectedSub = subs.some((s) =>
+                              selectedCategoryIds.includes(s.id)
+                            );
+                            const isExpanded =
+                              Boolean(q) ||
+                              hasSelectedSub ||
+                              expandedCatIds.includes(cat.id);
+
+                            return (
                               <div
-                                className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border transition-colors ${
-                                  isChecked
-                                    ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white'
-                                    : 'border-neutral-300 dark:border-neutral-700 bg-background'
-                                }`}
+                                key={cat.id}
+                                className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-background/80 overflow-hidden"
                               >
-                                {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                                <div
+                                  className={`flex items-center gap-2 p-2 text-xs transition-all ${
+                                    isChecked
+                                      ? 'bg-black/5 dark:bg-white/5 font-semibold text-foreground'
+                                      : 'hover:bg-neutral-100 dark:hover:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleCategory(cat.id)}
+                                    className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                                  >
+                                    <div
+                                      className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border transition-colors ${
+                                        isChecked
+                                          ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white'
+                                          : 'border-neutral-300 dark:border-neutral-700 bg-background'
+                                      }`}
+                                    >
+                                      {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                                    </div>
+                                    <span className="truncate font-bold">{cat.name}</span>
+                                    {isPrimary && (
+                                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-bold shrink-0">
+                                        Primary
+                                      </span>
+                                    )}
+                                  </button>
+
+                                  {subs.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setExpandedCatIds((prev) =>
+                                          prev.includes(cat.id)
+                                            ? prev.filter((id) => id !== cat.id)
+                                            : [...prev, cat.id]
+                                        )
+                                      }
+                                      className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-500 hover:text-foreground shrink-0"
+                                    >
+                                      {isExpanded ? 'Hide' : `+${subs.length} sub`}
+                                    </button>
+                                  )}
+                                </div>
+
+                                {isExpanded && subs.length > 0 && (
+                                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-neutral-100 dark:border-neutral-800/80 flex flex-wrap gap-1.5 bg-neutral-50/50 dark:bg-neutral-900/30">
+                                    {subs.map((sub) => {
+                                      const subChecked = selectedCategoryIds.includes(sub.id);
+                                      return (
+                                        <button
+                                          key={sub.id}
+                                          type="button"
+                                          onClick={() => handleToggleCategory(sub.id)}
+                                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+                                            subChecked
+                                              ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                                              : 'bg-white dark:bg-neutral-950 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-black dark:hover:border-white'
+                                          }`}
+                                        >
+                                          {subChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                          <span>{sub.name}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
                               </div>
-                              <span className="truncate flex-1">{cat.name}</span>
-                              {isPrimary && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-bold shrink-0">
-                                  Primary
-                                </span>
-                              )}
-                            </label>
-                          );
-                        })}
+                            );
+                          })}
                       </div>
 
                       {/* Primary Category Selector */}
@@ -1064,7 +1166,7 @@ export default function AdminProductsPage() {
                             className="text-xs px-2 py-1 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-medium"
                           >
                             {selectedCategoryIds.map((id) => {
-                              const c = categories.find((cat) => cat.id === id);
+                              const c = findCategoryById(id);
                               return (
                                 <option key={id} value={id}>
                                   {c?.name}

@@ -77,9 +77,18 @@ export default async function CategoryPage({
     notFound();
   }
 
+  const parentCategory = db.getParentCategoryBySubSlug(slug) || null;
+  const matchingSlugs = db.getCategorySlugsIncludingChildren(slug);
+
   const products = db
     .getProducts()
-    .filter((p) => p.categories.some((c) => c.slug === slug));
+    .filter((p) => p.categories.some((c) => matchingSlugs.has(c.slug)));
 
-  return <CategoryDetailClient category={category} products={products} />;
+  return (
+    <CategoryDetailClient
+      category={category}
+      parentCategory={parentCategory}
+      products={products}
+    />
+  );
 }
