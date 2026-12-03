@@ -18,6 +18,8 @@ import {
   Box,
   BadgeCheck,
   Play,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -51,6 +53,30 @@ export function ProductDetailsClient({
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [showStickyBar, setShowStickyBar] = useState(false);
+
+  // PC-only Related Products 2-at-a-time animated slideshow state
+  const [relatedSlideIndex, setRelatedSlideIndex] = useState(0);
+  const [isRelatedSliderPaused, setIsRelatedSliderPaused] = useState(false);
+
+  const desktopRelatedSlides: Product[][] = [];
+  if (relatedProducts.length > 0) {
+    for (let i = 0; i < relatedProducts.length; i += 2) {
+      const pair = relatedProducts.slice(i, i + 2);
+      if (pair.length === 1 && relatedProducts.length > 1) {
+        pair.push(relatedProducts[0]);
+      }
+      desktopRelatedSlides.push(pair);
+    }
+  }
+  const totalDesktopRelatedSlides = desktopRelatedSlides.length;
+
+  useEffect(() => {
+    if (totalDesktopRelatedSlides <= 1 || isRelatedSliderPaused) return;
+    const interval = setInterval(() => {
+      setRelatedSlideIndex((prev) => (prev + 1) % totalDesktopRelatedSlides);
+    }, 3800);
+    return () => clearInterval(interval);
+  }, [totalDesktopRelatedSlides, isRelatedSliderPaused]);
 
   // Reviews state
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
@@ -483,6 +509,161 @@ export function ProductDetailsClient({
               <span>{isBn ? '৭ দিনের রিটার্ন পলিসি' : '7-Day Return Policy'}</span>
             </div>
           </div>
+
+          {/* PC-Only Animated Related Products Slideshow (2 Products at a Time) */}
+          {totalDesktopRelatedSlides > 0 && (
+            <div
+              className="hidden lg:flex flex-col pt-4 mt-auto border-t border-neutral-200/80 dark:border-neutral-800"
+              onMouseEnter={() => setIsRelatedSliderPaused(true)}
+              onMouseLeave={() => setIsRelatedSliderPaused(false)}
+            >
+              {/* Slider Header */}
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-black dark:bg-white" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-black dark:text-white">
+                    {isBn ? 'সম্পর্কিত পণ্যসমূহ' : 'Related Products'}
+                  </h3>
+                  {totalDesktopRelatedSlides > 1 && (
+                    <span className="text-[11px] font-semibold text-neutral-400">
+                      ({relatedSlideIndex + 1}/{totalDesktopRelatedSlides})
+                    </span>
+                  )}
+                </div>
+
+                {totalDesktopRelatedSlides > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRelatedSlideIndex(
+                          (prev) => (prev - 1 + totalDesktopRelatedSlides) % totalDesktopRelatedSlides
+                        )
+                      }
+                      aria-label={isBn ? 'পূর্ববর্তী স্লাইড' : 'Previous slide'}
+                      className="w-7 h-7 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all flex items-center justify-center"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRelatedSlideIndex((prev) => (prev + 1) % totalDesktopRelatedSlides)
+                      }
+                      aria-label={isBn ? 'পরবর্তী স্লাইড' : 'Next slide'}
+                      className="w-7 h-7 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white hover:bg-[#B91C1C] hover:border-[#B91C1C] hover:text-white transition-all flex items-center justify-center"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Animated Horizontal Slideshow Viewport */}
+              <div className="overflow-hidden rounded-2xl">
+                <div
+                  className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{ transform: `translateX(-${relatedSlideIndex * 100}%)` }}
+                >
+                  {desktopRelatedSlides.map((pair, slideIdx) => (
+                    <div
+                      key={slideIdx}
+                      className="w-full shrink-0 grid grid-cols-2 gap-3"
+                    >
+                      {pair.map((item) => {
+                        const itemName = isBn ? item.name_bn || item.name : item.name;
+                        const itemPrice = item.sale_price ?? item.regular_price;
+                        const itemTBA = itemPrice <= 0;
+                        const itemDiscount =
+                          !itemTBA &&
+                          Boolean(
+                            item.sale_price &&
+                              item.sale_price > 0 &&
+                              item.sale_price < item.regular_price
+                          );
+                        const itemDiscountPct = itemDiscount
+                          ? Math.round(
+                              ((item.regular_price - item.sale_price!) / item.regular_price) * 100
+                            )
+                          : 0;
+                        const itemImg =
+                          item.images[0]?.image_url ||
+                          'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=600&auto=format&fit=crop';
+
+                        return (
+                          <Link
+                            key={`${slideIdx}-${item.id}`}
+                            href={`/products/${item.slug}`}
+                            className="group flex flex-col rounded-2xl bg-[#F4F5F6] dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800 overflow-hidden hover:border-[#B91C1C]/50 hover:shadow-[0_10px_24px_rgba(185,28,28,0.12)] transition-all duration-300"
+                          >
+                            <div className="h-32 xl:h-36 w-full bg-white dark:bg-neutral-950 overflow-hidden">
+                              <img
+                                src={itemImg}
+                                alt={itemName}
+                                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                            </div>
+                            <div className="p-2.5 flex flex-col gap-1 flex-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 truncate">
+                                {item.brand?.name || 'NS TechSphere'}
+                              </span>
+                              <span className="text-xs font-bold text-black dark:text-white line-clamp-1 group-hover:text-[#B91C1C] dark:group-hover:text-[#F87171] transition-colors">
+                                {itemName}
+                              </span>
+                              <div className="flex items-center justify-between gap-1 pt-0.5 mt-auto">
+                                <div className="flex items-baseline gap-1.5 min-w-0">
+                                  <span className="text-[13px] font-black text-black dark:text-white tracking-tight truncate">
+                                    {itemTBA
+                                      ? isBn
+                                        ? 'শীঘ্রই আসছে'
+                                        : 'TBA'
+                                      : formatPrice(itemPrice, settings.general.currency_symbol)}
+                                  </span>
+                                  {itemDiscount && (
+                                    <span className="text-[10px] text-neutral-400 line-through font-medium">
+                                      {formatPrice(
+                                        item.regular_price,
+                                        settings.general.currency_symbol
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                {itemDiscount && itemDiscountPct > 0 && (
+                                  <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#B91C1C]/12 text-[#B91C1C] dark:bg-[#B91C1C]/25 dark:text-[#FCA5A5] text-[9.5px] font-extrabold">
+                                    -{itemDiscountPct}%
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Slide Progress Dots */}
+              {totalDesktopRelatedSlides > 1 && (
+                <div className="flex items-center justify-center gap-1.5 mt-3">
+                  {desktopRelatedSlides.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setRelatedSlideIndex(idx)}
+                      aria-label={`Slide ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        relatedSlideIndex === idx
+                          ? 'w-6 bg-black dark:bg-white'
+                          : 'w-1.5 bg-neutral-300 dark:bg-neutral-700 hover:bg-[#B91C1C]'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -587,7 +768,7 @@ export function ProductDetailsClient({
         <div className="pt-4 space-y-5">
           <h2 className="text-xl sm:text-2xl font-black tekzo-gradient-text">{t.relatedProducts}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
-            {relatedProducts.map((p) => (
+            {relatedProducts.slice(0, 5).map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>

@@ -85,16 +85,16 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  // Related products from same category or brand
-  const relatedProducts = db
-    .getProducts()
-    .filter(
-      (p) =>
-        p.id !== product.id &&
-        (p.brand_id === product.brand_id ||
-          p.categories.some((c) => product.categories.some((pc) => pc.id === c.id)))
-    )
-    .slice(0, 4);
+  // Related products from same category or brand (padded with other published products up to 8 for smooth slider)
+  const allPublished = db.getProducts().filter((p) => p.id !== product.id);
+  const matchingRelated = allPublished.filter(
+    (p) =>
+      p.brand_id === product.brand_id ||
+      p.categories.some((c) => product.categories.some((pc) => pc.id === c.id))
+  );
+  const matchingIds = new Set(matchingRelated.map((p) => p.id));
+  const fallbackRelated = allPublished.filter((p) => !matchingIds.has(p.id));
+  const relatedProducts = [...matchingRelated, ...fallbackRelated].slice(0, 8);
 
   const initialReviews = db.getReviewsByProduct(product.id);
 

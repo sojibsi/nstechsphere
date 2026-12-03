@@ -14,6 +14,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/webp',
   'image/gif',
   'image/avif',
+  'image/svg+xml',
 ]);
 
 const ALLOWED_VIDEO_TYPES = new Set([
@@ -42,11 +43,12 @@ export async function POST(request: Request) {
     const contentType = String(body?.contentType || '').toLowerCase().trim();
     const fileSize = Number(body?.fileSize || 0);
     const mediaType = body?.mediaType === 'video' ? 'video' : 'image';
+    const customFolder = body?.folder === 'brands' ? 'brands' : '';
 
     if (mediaType === 'image') {
       if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
         return NextResponse.json(
-          { error: 'Unsupported image format. Allowed: JPG, PNG, WebP, AVIF, GIF.' },
+          { error: 'Unsupported image format. Allowed: PNG, JPG, WebP, SVG, AVIF, GIF.' },
           { status: 400 }
         );
       }
@@ -77,9 +79,19 @@ export async function POST(request: Request) {
 
     // Ensure bucket exists (idempotent check)
     const { data: buckets } = await sb.storage.listBuckets();
-    const exists = buckets?.some((b) => b.name === BUCKET_NAME);
-    if (!exists) {
+    const existingBucket = buckets?.find((b) => b.name === BUCKET_NAME);
+    if (!existingBucket) {
       await sb.storage.createBucket(BUCKET_NAME, {
+        public: true,
+        fileSizeLimit: MAX_VIDEO_SIZE,
+        allowedMimeTypes: [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES],
+      });
+    } else if (
+      contentType === 'image/svg+xml' &&
+      Array.isArray(existingBucket.allowed_mime_types) &&
+      !existingBucket.allowed_mime_types.includes('image/svg+xml')
+    ) {
+      await sb.storage.updateBucket(BUCKET_NAME, {
         public: true,
         fileSizeLimit: MAX_VIDEO_SIZE,
         allowedMimeTypes: [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES],
@@ -91,8 +103,11 @@ export async function POST(request: Request) {
       ? fileName.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '')
       : '';
     const fallbackExt =
-      contentType.split('/')[1]?.replace('jpeg', 'jpg').replace('quicktime', 'mov') ||
-      (mediaType === 'video' ? 'mp4' : 'jpg');
+      contentType
+        .split('/')[1]
+        ?.replace('jpeg', 'jpg')
+        .replace('quicktime', 'mov')
+        .replace('svg+xml', 'svg') || (mediaType === 'video' ? 'mp4' : 'png');
     const safeExt = extFromName || fallbackExt;
     const baseName = fileName
       .replace(/\.[^/.]+$/, '')
@@ -101,7 +116,7 @@ export async function POST(request: Request) {
       .replace(/-+/g, '-')
       .slice(0, 40) || mediaType;
 
-    const folder = mediaType === 'video' ? 'videos' : 'images';
+    const folder = customFolder || (mediaType === 'video' ? 'videos' : 'images');
     const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${baseName}.${safeExt}`;
 
     const { data: signed, error: signErr } = await sb.storage

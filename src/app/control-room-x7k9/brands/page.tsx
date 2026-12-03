@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Brand } from '@/types';
 import {
   Plus,
@@ -10,6 +10,10 @@ import {
   Eye,
   EyeOff,
   Search,
+  Upload,
+  Loader2,
+  Image as ImageIcon,
+  AlertCircle,
 } from 'lucide-react';
 
 export default function AdminBrandsPage() {
@@ -25,6 +29,11 @@ export default function AdminBrandsPage() {
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoUploadProgress, setLogoUploadProgress] = useState(0);
+  const [logoUploadError, setLogoUploadError] = useState('');
+  const [isDraggingLogo, setIsDraggingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   const loadBrands = () => {
     fetch(`/api/brands?all=true&_t=${Date.now()}`, { cache: 'no-store' })
@@ -41,7 +50,9 @@ export default function AdminBrandsPage() {
     setName('');
     setSlug('');
     setDescription('');
-    setLogoUrl('https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg');
+    setLogoUrl('');
+    setLogoUploadError('');
+    setLogoUploadProgress(0);
     setIsModalOpen(true);
   };
 
@@ -51,18 +62,82 @@ export default function AdminBrandsPage() {
     setSlug(b.slug);
     setDescription(b.description || '');
     setLogoUrl(b.logo_url || '');
+    setLogoUploadError('');
+    setLogoUploadProgress(0);
     setIsModalOpen(true);
+  };
+
+  const handleUploadLogoFile = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const file = fileList[0];
+    setLogoUploadError('');
+    setIsUploadingLogo(true);
+    setLogoUploadProgress(8);
+
+    try {
+      const contentType =
+        file.type || (file.name.toLowerCase().endsWith('.svg') ? 'image/svg+xml' : 'image/png');
+      const prepRes = await fetch('/api/admin/upload-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileName: file.name,
+          contentType,
+          fileSize: file.size,
+          mediaType: 'image',
+          folder: 'brands',
+        }),
+      });
+
+      const prepData = await prepRes.json();
+      if (!prepRes.ok || !prepData.signedUrl) {
+        throw new Error(prepData?.error || 'Could not initialize logo upload.');
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', prepData.signedUrl, true);
+        xhr.setRequestHeader('Content-Type', contentType);
+        xhr.setRequestHeader('x-upsert', 'true');
+
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            setLogoUploadProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            setLogoUploadProgress(100);
+            resolve();
+          } else {
+            reject(new Error(`Logo upload failed (${xhr.status})`));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('Network error during logo upload.'));
+        xhr.send(file);
+      });
+
+      setLogoUrl(prepData.publicUrl);
+    } catch (err: any) {
+      setLogoUploadError(err?.message || 'Logo upload failed. Please try again.');
+    } finally {
+      setIsUploadingLogo(false);
+      setLogoUploadProgress(0);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name) return;
+    if (!name || isUploadingLogo) return;
 
     const payload = {
       name,
       slug: slug || name.toLowerCase().replace(/\s+/g, '-'),
       description,
-      logo_url: logoUrl || 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg',
+      logo_url: logoUrl.trim(),
     };
 
     if (editingBrand) {
@@ -292,7 +367,7 @@ export default function AdminBrandsPage() {
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <input
                     type="checkbox"
                     checked={isSelected}
@@ -300,8 +375,22 @@ export default function AdminBrandsPage() {
                     aria-label={`Select ${b.name}`}
                     className="w-4 h-4 rounded border-neutral-300 dark:border-neutral-700 text-black dark:text-white cursor-pointer accent-black dark:accent-white shrink-0"
                   />
-                  <div>
-                    <span className="font-extrabold text-sm text-foreground uppercase tracking-wider block">
+                  <div className="w-10 h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
+                    {b.logo_url ? (
+                      <img
+                        src={b.logo_url}
+                        alt={b.name}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <ImageIcon className="w-4 h-4 text-neutral-300" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-extrabold text-sm text-foreground uppercase tracking-wider block truncate">
                       {b.name}
                     </span>
                     <span className="font-mono text-[10px] text-neutral-400">/{b.slug}</span>
@@ -407,14 +496,115 @@ export default function AdminBrandsPage() {
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                  Logo URL
+              {/* Brand Logo Uploader (File Upload + Live Preview + Optional URL) */}
+              <div className="space-y-2.5">
+                <label className="text-xs font-semibold text-neutral-500 block">
+                  Brand Logo (Upload from File or Paste URL)
                 </label>
+
+                {logoUploadError && (
+                  <div className="p-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-[11px] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{logoUploadError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLogoUploadError('')}
+                      className="p-0.5 hover:opacity-75"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDraggingLogo(true);
+                  }}
+                  onDragLeave={() => setIsDraggingLogo(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDraggingLogo(false);
+                    handleUploadLogoFile(e.dataTransfer.files);
+                  }}
+                  className={`p-3 rounded-2xl border-2 border-dashed transition-colors flex items-center gap-3 ${
+                    isDraggingLogo
+                      ? 'border-black dark:border-white bg-neutral-100 dark:bg-neutral-900'
+                      : 'border-neutral-300 dark:border-neutral-700 bg-neutral-50/70 dark:bg-neutral-900/40'
+                  }`}
+                >
+                  {/* Live Logo Preview Box */}
+                  <div className="relative w-14 h-14 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
+                    {logoUrl ? (
+                      <>
+                        <img
+                          src={logoUrl}
+                          alt="Brand Logo Preview"
+                          className="w-full h-full object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setLogoUrl('')}
+                          title="Remove logo"
+                          className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-black text-white flex items-center justify-center hover:bg-red-600 transition-colors"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <ImageIcon className="w-5 h-5 text-neutral-300" />
+                    )}
+                  </div>
+
+                  {/* Upload Controls */}
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml,image/avif,.svg,.png,.jpg,.jpeg,.webp,.avif"
+                      onChange={(e) => handleUploadLogoFile(e.target.files)}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={isUploadingLogo}
+                      onClick={() => logoInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                    >
+                      {isUploadingLogo ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Uploading {logoUploadProgress}%...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{logoUrl ? 'Change Logo File' : 'Upload Logo from File'}</span>
+                        </>
+                      )}
+                    </button>
+                    <p className="text-[10.5px] text-neutral-400">
+                      PNG, SVG, JPG or WebP (max 10MB). Drag & drop supported.
+                    </p>
+                    {isUploadingLogo && (
+                      <div className="w-full h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+                        <div
+                          className="h-full bg-black dark:bg-white transition-all duration-200"
+                          style={{ width: `${logoUploadProgress}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Optional Direct Logo URL Input */}
                 <input
                   type="url"
                   value={logoUrl}
                   onChange={(e) => setLogoUrl(e.target.value)}
+                  placeholder="Or paste direct image URL (https://...)"
                   className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
                 />
               </div>
@@ -441,9 +631,10 @@ export default function AdminBrandsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90"
+                  disabled={isUploadingLogo}
+                  className="px-5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-50"
                 >
-                  {editingBrand ? 'Save Changes' : 'Create'}
+                  {isUploadingLogo ? 'Uploading...' : editingBrand ? 'Save Changes' : 'Create'}
                 </button>
               </div>
             </form>
