@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
+import { getSessionCustomerId } from '@/lib/auth/customer-auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -37,14 +38,43 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const { productId, customerName, rating, comment } = await request.json();
-    if (!productId || !customerName || !rating || !comment) {
+    const customerId = await getSessionCustomerId();
+
+    if (!productId || !rating || !comment) {
       return NextResponse.json(
         { error: 'All fields are required' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const review = await db.atomicMutate('reviews', [], [], () =>
-      db.addReview(productId, customerName, Number(rating), comment)
+
+    const review = await db.atomicMutate(
+      'reviews',
+      customerId ? ['customers', 'products'] : [],
+      customerId ? ['customers'] : [],
+      () => {
+        const loggedCustomer = customerId ? db.getCustomerById(customerId) : undefined;
+        const resolvedName = loggedCustomer?.full_name || String(customerName || '').trim();
+        if (!resolvedName) {
+          throw new Error('Customer name is required');
+        }
+        const created = db.addReview(
+          productId,
+          resolvedName,
+          Number(rating),
+          comment,
+          loggedCustomer?.id
+        );
+        if (loggedCustomer) {
+          const prod = db.getProductById(productId);
+          db.recordCustomerActivity(
+            loggedCustomer.id,
+            'REVIEW',
+            `Reviewed ${prod?.name || 'a product'} (${Number(rating)}★)`,
+            prod?.slug ? `/products/${prod.slug}` : undefined
+          );
+        }
+        return created;
+      }
     );
     return NextResponse.json(review, { status: 201, headers: NO_STORE_HEADERS });
   } catch (error: any) {

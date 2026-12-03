@@ -1,8 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
-import { Language, Theme, Cart, CartItem, Product, ProductVariant, WebsiteSettings } from '@/types';
+import { Language, Theme, Cart, CartItem, Product, ProductVariant, WebsiteSettings, PublicCustomer } from '@/types';
 import { translations } from '@/lib/i18n/translations';
 
 interface Toast {
@@ -39,6 +39,11 @@ interface AppContextType {
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
   deliveryZone: 'inside_dhaka' | 'outside_dhaka';
   setDeliveryZone: (zone: 'inside_dhaka' | 'outside_dhaka') => void;
+  customer: PublicCustomer | null;
+  isAuthLoading: boolean;
+  setCustomer: (customer: PublicCustomer | null) => void;
+  refreshCustomer: () => Promise<PublicCustomer | null>;
+  logoutCustomer: () => Promise<void>;
 }
 
 const defaultSettings: WebsiteSettings = {
@@ -95,6 +100,8 @@ export function AppProvider({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<WebsiteSettings>(initialSettings || defaultSettings);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [customer, setCustomer] = useState<PublicCustomer | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
 
   // Load persisted client preferences safely
   useEffect(() => {
@@ -153,6 +160,72 @@ export function AppProvider({
     document.documentElement.lang = effectiveLang;
     document.documentElement.classList.toggle('font-bengali', effectiveLang === 'bn');
   }, [language, isAdminRoute]);
+
+  // Restore signed-in customer session on storefront
+  const refreshCustomer = useCallback(async (): Promise<PublicCustomer | null> => {
+    try {
+      const res = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!res.ok) {
+        setCustomer(null);
+        return null;
+      }
+      const data = await res.json();
+      const next = data?.customer || null;
+      setCustomer(next);
+      return next;
+    } catch {
+      setCustomer(null);
+      return null;
+    } finally {
+      setIsAuthLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAdminRoute) {
+      setIsAuthLoading(false);
+      return;
+    }
+    refreshCustomer();
+  }, [isAdminRoute, refreshCustomer]);
+
+  // Real-time customer presence heartbeat (every 45s + on route change + visibility focus)
+  useEffect(() => {
+    if (isAdminRoute || !customer?.id) return;
+
+    const sendHeartbeat = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      fetch('/api/auth/heartbeat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: pathname || '/' }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    sendHeartbeat();
+    const interval = setInterval(sendHeartbeat, 45_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        sendHeartbeat();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isAdminRoute, customer?.id, pathname]);
+
+  const logoutCustomer = useCallback(async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
+    setCustomer(null);
+    const msg = language === 'bn' ? 'সফলভাবে লগআউট হয়েছে' : 'Signed out successfully';
+    showToast(msg, 'info');
+  }, [language]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
@@ -371,6 +444,11 @@ export function AppProvider({
         showToast,
         deliveryZone,
         setDeliveryZone,
+        customer,
+        isAuthLoading,
+        setCustomer,
+        refreshCustomer,
+        logoutCustomer,
       }}
     >
       {children}

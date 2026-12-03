@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 import { syncOrderToGoogleSheet } from '@/lib/services/google-sheets';
+import { getSessionCustomerId } from '@/lib/auth/customer-auth';
 import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
@@ -107,11 +108,29 @@ export async function POST(request: Request) {
       );
     }
 
+    const customerId = await getSessionCustomerId();
+
     const order = await db.atomicMutate(
       'orders',
-      ['products', 'coupons', 'settings', 'logs'],
-      ['products', 'logs'],
-      () => db.createOrder(validated.data)
+      customerId
+        ? ['products', 'coupons', 'settings', 'logs', 'customers']
+        : ['products', 'coupons', 'settings', 'logs'],
+      customerId ? ['products', 'logs', 'customers'] : ['products', 'logs'],
+      () => {
+        const created = db.createOrder({
+          ...validated.data,
+          user_id: customerId || undefined,
+        });
+        if (customerId) {
+          db.recordCustomerActivity(
+            customerId,
+            'ORDER',
+            `Placed order #${created.order_number} (৳${created.grand_total})`,
+            '/checkout'
+          );
+        }
+        return created;
+      }
     );
 
     try {

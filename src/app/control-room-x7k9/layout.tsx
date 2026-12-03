@@ -253,6 +253,7 @@ export default function AdminLayout({
       title: 'COMMERCE & ORDERS',
       items: [
         { label: 'Orders & Sales', href: `${adminBase}/orders`, icon: ShoppingBag },
+        { label: 'Customers', href: `${adminBase}/customers`, icon: Users },
         { label: 'Support Messages', href: `${adminBase}/messages`, icon: Mail },
         { label: 'Coupons & Promos', href: `${adminBase}/coupons`, icon: Tag },
         { label: 'Reviews Moderation', href: `${adminBase}/reviews`, icon: Star },

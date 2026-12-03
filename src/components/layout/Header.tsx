@@ -32,6 +32,9 @@ import {
   Info,
   ShieldCheck,
   RotateCcw,
+  LogIn,
+  LogOut,
+  History,
 } from 'lucide-react';
 
 type ActiveDockMenu =
@@ -61,6 +64,8 @@ export function Header({
     setIsCartDrawerOpen,
     settings,
     showToast,
+    customer,
+    logoutCustomer,
   } = useApp();
 
   const isBn = language === 'bn';
@@ -905,25 +910,66 @@ export function Header({
           </div>
         )}
 
-        {/* E. Profile Upward Hover/Click Popup (Includes Track Order, Theme & Language!) */}
+        {/* E. Profile Upward Hover/Click Popup (Includes Login/Register, Customer Info, Track Order, Theme & Language!) */}
         {activeMenu === 'profile' && (
           <div
             onMouseEnter={cancelCloseHoverMenu}
             onMouseLeave={scheduleCloseHoverMenu}
             className="absolute bottom-full right-0 sm:right-2 pb-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            <div className="w-64 rounded-[24px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] py-3">
-              <div className="px-4 pb-2 mb-1 border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-neutral-300 dark:ring-neutral-700 shrink-0">
-                  <Image src={logoUrl} alt={brandName} width={32} height={32} className="w-full h-full object-cover" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-black text-neutral-950 dark:text-white truncate">{brandName}</div>
-                  <div className="text-[10px] text-neutral-500 font-bold">
-                    {isBn ? 'কাস্টমার প্রোফাইল' : 'Customer Account'}
+            <div className="w-72 rounded-[24px] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_rgba(0,0,0,0.2)] py-3">
+              {/* Header: Logged-in customer info OR Brand + Login/Register CTA */}
+              {customer ? (
+                <div className="px-4 pb-2.5 mb-1 border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-2.5">
+                  <div className="relative w-9 h-9 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-xs font-black shrink-0 uppercase">
+                    {(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}
+                    <span
+                      title="Active"
+                      className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-black text-neutral-950 dark:text-white truncate">
+                      {customer.full_name}
+                    </div>
+                    <div className="text-[10.5px] text-neutral-500 font-medium truncate">
+                      {customer.phone || customer.email}
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="px-4 pb-3 mb-1 border-b border-neutral-100 dark:border-neutral-800 space-y-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-neutral-300 dark:ring-neutral-700 shrink-0">
+                      <Image src={logoUrl} alt={brandName} width={32} height={32} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-black text-neutral-950 dark:text-white truncate">{brandName}</div>
+                      <div className="text-[10px] text-neutral-500 font-bold">
+                        {isBn ? 'কাস্টমার প্রোফাইল' : 'Customer Profile'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link
+                      href="/account?mode=login"
+                      onClick={() => setActiveMenu(null)}
+                      className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-xs font-extrabold transition-colors"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>{isBn ? 'লগইন' : 'Login'}</span>
+                    </Link>
+                    <Link
+                      href="/account?mode=register"
+                      onClick={() => setActiveMenu(null)}
+                      className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white hover:border-black dark:hover:border-white text-xs font-extrabold transition-colors"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      <span>{isBn ? 'সাইন আপ' : 'Sign Up'}</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
 
               <Link
                 href="/account"
@@ -931,16 +977,26 @@ export function Header({
                 className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#B91C1C] transition-colors"
               >
                 <User className="w-4 h-4 text-black dark:text-white" />
-                <span>{t.myAccount}</span>
+                <span>{customer ? (isBn ? 'আমার প্রোফাইল' : 'My Profile') : t.myAccount}</span>
               </Link>
               <Link
-                href="/account/orders"
+                href={customer ? '/account?tab=orders' : '/account/orders'}
                 onClick={() => setActiveMenu(null)}
                 className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#B91C1C] transition-colors"
               >
                 <Package className="w-4 h-4 text-black dark:text-white" />
                 <span>{t.myOrders}</span>
               </Link>
+              {customer && (
+                <Link
+                  href="/account?tab=activity"
+                  onClick={() => setActiveMenu(null)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#B91C1C] transition-colors"
+                >
+                  <History className="w-4 h-4 text-black dark:text-white" />
+                  <span>{isBn ? 'অ্যাকাউন্ট হিস্ট্রি' : 'Account History'}</span>
+                </Link>
+              )}
               <Link
                 href="/track-order"
                 onClick={() => setActiveMenu(null)}
@@ -969,6 +1025,20 @@ export function Header({
                 <Phone className="w-4 h-4 text-black dark:text-white" />
                 <span>WhatsApp ({rawNumber})</span>
               </a>
+
+              {customer && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setActiveMenu(null);
+                    await logoutCustomer();
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#B91C1C] hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>{isBn ? 'লগআউট করুন' : 'Logout'}</span>
+                </button>
+              )}
 
               <div className="my-2 border-t border-neutral-100 dark:border-neutral-800" />
               <div className="px-3 flex items-center justify-between gap-2">
@@ -1341,13 +1411,16 @@ export function Header({
                 onMouseEnter={() => openHoverMenu('profile')}
                 onClick={() => toggleDockMenu('profile')}
                 aria-label="Customer Profile"
-                className={`p-1.5 rounded-full transition-colors ${
+                className={`relative p-1.5 rounded-full transition-colors ${
                   activeMenu === 'profile'
                     ? 'bg-white/15 text-[#EF4444]'
                     : 'text-white/90 hover:text-[#EF4444] hover:bg-white/10'
                 }`}
               >
                 <User className="w-5 h-5 stroke-[1.8]" />
+                {customer && (
+                  <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-black" />
+                )}
               </button>
 
               {/* Wishlist Link with Tekzo White Circular Counter */}
@@ -1536,9 +1609,11 @@ export function Header({
                   activeMenu === 'profile' ? 'text-white' : 'text-white/90'
                 }`}
               />
-              {wishlist.length > 0 && (
+              {customer ? (
+                <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-black" />
+              ) : wishlist.length > 0 ? (
                 <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#e55a40] ring-1 ring-black" />
-              )}
+              ) : null}
             </div>
             <span
               className={`text-[11px] leading-tight mt-0.5 font-bold ${

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { Review, ReviewReactionType } from '@/types';
 import { useApp } from '@/lib/context/app-context';
 import {
@@ -13,6 +14,8 @@ import {
   BadgeCheck,
   X,
   ArrowUpRight,
+  User,
+  LogIn,
 } from 'lucide-react';
 
 interface ProductReviewsSectionProps {
@@ -61,7 +64,7 @@ export function ProductReviewsSection({
   reviews,
   setReviews,
 }: ProductReviewsSectionProps) {
-  const { language, t, showToast, settings } = useApp();
+  const { language, t, showToast, settings, customer } = useApp();
   const isBn = language === 'bn';
 
   // New Review Form State
@@ -98,6 +101,14 @@ export function ProductReviewsSection({
       }
     } catch {}
   }, []);
+
+  // Auto-fill reviewer and reply name from signed-in customer profile
+  useEffect(() => {
+    if (customer?.full_name) {
+      setReviewerName(customer.full_name);
+      setReplyAuthorName(customer.full_name);
+    }
+  }, [customer?.full_name]);
 
   // Lock background scroll & support Escape key when All Reviews modal is open
   useEffect(() => {
@@ -150,7 +161,8 @@ export function ProductReviewsSection({
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewerName.trim() || !comment.trim()) {
+    const resolvedName = customer?.full_name || reviewerName.trim();
+    if (!resolvedName || !comment.trim()) {
       showToast(
         isBn ? 'অনুগ্রহ করে আপনার নাম ও মতামত লিখুন' : 'Please provide your name and review comment',
         'error'
@@ -165,7 +177,7 @@ export function ProductReviewsSection({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productId,
-          customerName: reviewerName.trim(),
+          customerName: resolvedName,
           rating,
           comment: comment.trim(),
         }),
@@ -175,10 +187,10 @@ export function ProductReviewsSection({
         const newReview = await res.json();
         setReviews((prev) => [newReview, ...prev]);
         try {
-          localStorage.setItem('ns_visitor_name', reviewerName.trim());
-          setReplyAuthorName(reviewerName.trim());
+          localStorage.setItem('ns_visitor_name', resolvedName);
+          setReplyAuthorName(resolvedName);
         } catch {}
-        setReviewerName('');
+        if (!customer) setReviewerName('');
         setComment('');
         showToast(
           isBn ? 'আপনার মতামত সফলভাবে জমা হয়েছে' : 'Review submitted successfully!',
@@ -334,8 +346,16 @@ export function ProductReviewsSection({
               {r.customer_name?.trim().charAt(0) || 'C'}
             </div>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-foreground truncate">
-                {r.customer_name}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+                  {r.customer_name}
+                </span>
+                {r.user_id && (
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-[9px] font-extrabold text-neutral-700 dark:text-neutral-300">
+                    <BadgeCheck className="w-2.5 h-2.5" />
+                    <span>{isBn ? 'ভেরিফায়েড' : 'Member'}</span>
+                  </span>
+                )}
               </div>
               {r.created_at && (
                 <div className="text-[10px] text-neutral-400">{formatDate(r.created_at)}</div>
@@ -544,19 +564,54 @@ export function ProductReviewsSection({
         <h3 className="text-xs font-bold uppercase tracking-wider">
           {isBn ? 'মতামত লিখুন' : 'Leave a Review'}
         </h3>
-        <div>
-          <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
-            {isBn ? 'আপনার পূর্ণ নাম' : 'Your Full Name'}
-          </label>
-          <input
-            type="text"
-            value={reviewerName}
-            onChange={(e) => setReviewerName(e.target.value)}
-            placeholder={isBn ? 'যেমন: তানভীর আহমেদ' : 'e.g. Tanvir Ahmed'}
-            className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
-            required
-          />
-        </div>
+
+        {customer ? (
+          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-6 h-6 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-[10px] font-black uppercase shrink-0">
+                {(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-foreground truncate">
+                  {customer.full_name}
+                </div>
+                <div className="text-[10px] text-neutral-500">
+                  {isBn ? 'আপনার প্রোফাইল থেকে রিভিউ পোস্ট হবে' : 'Posting with your verified profile'}
+                </div>
+              </div>
+            </div>
+            <BadgeCheck className="w-4 h-4 text-foreground shrink-0" />
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-[11px]">
+              <span className="text-neutral-600 dark:text-neutral-300 font-medium inline-flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 shrink-0" />
+                {isBn ? 'প্রোফাইল দিয়ে রিভিউ দিতে লগইন করুন' : 'Sign in to link review to your profile'}
+              </span>
+              <Link
+                href="/account?mode=login"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-[10px] font-extrabold shrink-0 transition-colors"
+              >
+                <LogIn className="w-3 h-3" />
+                <span>{isBn ? 'লগইন' : 'Login'}</span>
+              </Link>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-neutral-500 block mb-1">
+                {isBn ? 'আপনার পূর্ণ নাম' : 'Your Full Name'}
+              </label>
+              <input
+                type="text"
+                value={reviewerName}
+                onChange={(e) => setReviewerName(e.target.value)}
+                placeholder={isBn ? 'যেমন: তানভীর আহমেদ' : 'e.g. Tanvir Ahmed'}
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
+                required
+              />
+            </div>
+          </>
+        )}
 
         <div>
           <label className="text-[11px] font-semibold text-neutral-500 block mb-1">

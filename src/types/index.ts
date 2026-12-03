@@ -262,6 +262,54 @@ export interface UserProfile {
   created_at: string;
 }
 
+export interface CustomerActivityItem {
+  id: string;
+  action: 'SIGNUP' | 'LOGIN' | 'LOGOUT' | 'PROFILE_UPDATE' | 'PASSWORD_RESET' | 'ORDER' | 'REVIEW';
+  detail: string;
+  page?: string;
+  created_at: string;
+}
+
+export interface CustomerAccount {
+  id: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  password_hash: string;
+  address?: string;
+  city?: string;
+  status: 'active' | 'suspended';
+  is_logged_in?: boolean;
+  last_login_at?: string;
+  last_active_at?: string;
+  last_page?: string;
+  reset_code?: string | null;
+  reset_code_expires_at?: string | null;
+  activity_history?: CustomerActivityItem[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicCustomer {
+  id: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  address?: string;
+  city?: string;
+  status: 'active' | 'suspended';
+  is_online: boolean;
+  last_login_at?: string;
+  last_active_at?: string;
+  last_page?: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface StaticPage {
   id: string;
   title: string;

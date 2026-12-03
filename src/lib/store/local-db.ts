@@ -34,7 +34,8 @@ export type StoreCollection =
   | 'pages'
   | 'settings'
   | 'logs'
-  | 'messages';
+  | 'messages'
+  | 'customers';
 
 const ALL_COLLECTIONS: StoreCollection[] = [
   'products',
@@ -48,6 +49,7 @@ const ALL_COLLECTIONS: StoreCollection[] = [
   'settings',
   'logs',
   'messages',
+  'customers',
 ];
 
 const COLLECTION_KEYS: Record<StoreCollection, string> = {
@@ -62,6 +64,7 @@ const COLLECTION_KEYS: Record<StoreCollection, string> = {
   settings: 'store_settings',
   logs: 'store_logs',
   messages: 'store_messages',
+  customers: 'store_customers',
 };
 
 let cachedSupabaseClient: SupabaseClient | null | undefined = undefined;
@@ -108,8 +111,25 @@ import {
   OrderStatus,
   PaymentStatus,
   SupportMessage,
+  CustomerAccount,
+  CustomerActivityItem,
 } from '@/types';
 import { generateOrderNumber } from '@/lib/utils';
+
+function normalizeEmail(email: string): string {
+  return String(email || '').trim().toLowerCase();
+}
+
+function normalizePhone(phone: string): string {
+  const digits = String(phone || '').replace(/[^0-9]/g, '');
+  if (digits.startsWith('8801') && digits.length === 13) {
+    return `0${digits.slice(3)}`;
+  }
+  if (digits.startsWith('1') && digits.length === 10) {
+    return `0${digits}`;
+  }
+  return digits;
+}
 
 // Default initial website settings for NS TechSphere
 const initialSettings: WebsiteSettings = {
@@ -904,6 +924,7 @@ class LocalDatabase {
   private pages: StaticPage[] = [...initialPages];
   private logs: ActivityLog[] = [...initialLogs];
   private messages: SupportMessage[] = [];
+  private customers: CustomerAccount[] = [];
   private settings: WebsiteSettings = { ...initialSettings };
   private lastSyncedAt: Partial<Record<StoreCollection, number>> = {};
   private inflightSyncs: Map<string, Promise<void>> = new Map();
@@ -925,6 +946,7 @@ class LocalDatabase {
       case 'settings': return this.settings;
       case 'logs': return this.logs;
       case 'messages': return this.messages;
+      case 'customers': return this.customers;
     }
   }
 
@@ -979,6 +1001,9 @@ class LocalDatabase {
         break;
       case 'messages':
         if (Array.isArray(value)) this.messages = value;
+        break;
+      case 'customers':
+        if (Array.isArray(value)) this.customers = value;
         break;
     }
   }
@@ -1627,6 +1652,7 @@ class LocalDatabase {
   }
 
   createOrder(orderData: {
+    user_id?: string;
     customer_name: string;
     customer_email?: string;
     customer_phone: string;
@@ -1720,6 +1746,7 @@ class LocalDatabase {
     const newOrder: Order = {
       id: orderId,
       order_number: orderNumber,
+      user_id: orderData.user_id,
       customer_name: orderData.customer_name,
       customer_email: orderData.customer_email,
       customer_phone: orderData.customer_phone,
@@ -1967,10 +1994,17 @@ class LocalDatabase {
     return this.reviews;
   }
 
-  addReview(productId: string, customerName: string, rating: number, comment: string): Review {
+  addReview(
+    productId: string,
+    customerName: string,
+    rating: number,
+    comment: string,
+    userId?: string
+  ): Review {
     const newReview: Review = {
       id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       product_id: productId,
+      user_id: userId,
       customer_name: customerName,
       rating: Math.min(5, Math.max(1, rating)),
       comment,
@@ -2181,6 +2215,162 @@ class LocalDatabase {
     const before = this.messages.length;
     this.messages = this.messages.filter((m) => !idSet.has(m.id));
     return before - this.messages.length;
+  }
+
+  // --- Customers & Presence ---
+  getCustomers(): CustomerAccount[] {
+    return this.customers;
+  }
+
+  getCustomerById(id: string): CustomerAccount | undefined {
+    return this.customers.find((c) => c.id === id);
+  }
+
+  findCustomerByEmail(email: string): CustomerAccount | undefined {
+    const target = normalizeEmail(email);
+    if (!target) return undefined;
+    return this.customers.find((c) => normalizeEmail(c.email) === target);
+  }
+
+  findCustomerByPhone(phone: string): CustomerAccount | undefined {
+    const target = normalizePhone(phone);
+    if (!target) return undefined;
+    return this.customers.find((c) => normalizePhone(c.phone) === target);
+  }
+
+  findCustomerByIdentifier(identifier: string): CustomerAccount | undefined {
+    const trimmed = identifier.trim();
+    if (!trimmed) return undefined;
+    if (trimmed.includes('@')) {
+      return this.findCustomerByEmail(trimmed);
+    }
+    return this.findCustomerByPhone(trimmed) || this.findCustomerByEmail(trimmed);
+  }
+
+  createCustomer(data: {
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    password_hash: string;
+  }): CustomerAccount {
+    const now = new Date().toISOString();
+    const firstName = data.first_name.trim();
+    const lastName = data.last_name.trim();
+    const fullName = `${firstName} ${lastName}`.trim();
+    const cleanEmail = normalizeEmail(data.email);
+    const cleanPhone = normalizePhone(data.phone);
+
+    const newCustomer: CustomerAccount = {
+      id: `cust-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      first_name: firstName,
+      last_name: lastName,
+      full_name: fullName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      password_hash: data.password_hash,
+      status: 'active',
+      created_at: now,
+      updated_at: now,
+      last_login_at: now,
+      last_active_at: now,
+      last_page: '/account',
+      is_logged_in: true,
+      activity_history: [
+        {
+          id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          action: 'SIGNUP',
+          detail: 'Customer account registered',
+          page: '/account',
+          created_at: now,
+        },
+      ],
+    };
+
+    this.customers.unshift(newCustomer);
+    this.logActivity(cleanEmail, 'CUSTOMER_REGISTER', 'CUSTOMER', newCustomer.id, {
+      full_name: fullName,
+      phone: cleanPhone,
+    });
+    return newCustomer;
+  }
+
+  updateCustomer(id: string, updates: Partial<CustomerAccount>): CustomerAccount | null {
+    const idx = this.customers.findIndex((c) => c.id === id);
+    if (idx === -1) return null;
+    const existing = this.customers[idx];
+    const nextFirst =
+      updates.first_name !== undefined ? updates.first_name.trim() : existing.first_name;
+    const nextLast =
+      updates.last_name !== undefined ? updates.last_name.trim() : existing.last_name;
+    const nextEmail =
+      updates.email !== undefined ? normalizeEmail(updates.email) : existing.email;
+    const nextPhone =
+      updates.phone !== undefined ? normalizePhone(updates.phone) : existing.phone;
+
+    this.customers[idx] = {
+      ...existing,
+      ...updates,
+      first_name: nextFirst,
+      last_name: nextLast,
+      full_name: `${nextFirst} ${nextLast}`.trim(),
+      email: nextEmail,
+      phone: nextPhone,
+      updated_at: new Date().toISOString(),
+    };
+    return this.customers[idx];
+  }
+
+  deleteCustomer(id: string): boolean {
+    const idx = this.customers.findIndex((c) => c.id === id);
+    if (idx === -1) return false;
+    const removed = this.customers.splice(idx, 1)[0];
+    this.logActivity('admin@nstechsphere.store', 'DELETE_CUSTOMER', 'CUSTOMER', removed.id, {
+      email: removed.email,
+      full_name: removed.full_name,
+    });
+    return true;
+  }
+
+  recordCustomerActivity(
+    id: string,
+    action: CustomerActivityItem['action'],
+    detail: string,
+    page?: string
+  ): void {
+    const customer = this.customers.find((c) => c.id === id);
+    if (!customer) return;
+    if (!Array.isArray(customer.activity_history)) {
+      customer.activity_history = [];
+    }
+    customer.activity_history.unshift({
+      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      action,
+      detail,
+      page,
+      created_at: new Date().toISOString(),
+    });
+    if (customer.activity_history.length > 50) {
+      customer.activity_history = customer.activity_history.slice(0, 50);
+    }
+  }
+
+  touchCustomerPresence(id: string, page?: string): CustomerAccount | null {
+    const customer = this.customers.find((c) => c.id === id);
+    if (!customer) return null;
+    customer.last_active_at = new Date().toISOString();
+    customer.is_logged_in = true;
+    if (page) {
+      customer.last_page = page;
+    }
+    return customer;
+  }
+
+  markCustomerOffline(id: string): void {
+    const customer = this.customers.find((c) => c.id === id);
+    if (!customer) return;
+    customer.is_logged_in = false;
+    this.recordCustomerActivity(id, 'LOGOUT', 'Signed out of account');
   }
 
   // --- Activity Logs ---

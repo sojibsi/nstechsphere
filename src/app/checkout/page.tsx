@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context/app-context';
 import { formatPrice } from '@/lib/utils';
@@ -28,6 +28,7 @@ export default function CheckoutPage() {
     t,
     language,
     showToast,
+    customer,
   } = useApp();
   const isBn = language === 'bn';
   const router = useRouter();
@@ -44,6 +45,18 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'bkash' | 'nagad' | 'sslcommerz'>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Auto-fill checkout details when a customer is signed in
+  useEffect(() => {
+    if (!customer) return;
+    setFullName((prev) => prev || customer.full_name || '');
+    setPhone((prev) => prev || customer.phone || '');
+    setEmail((prev) => prev || customer.email || '');
+    setFullAddress((prev) => prev || customer.address || '');
+    if (customer.city) {
+      setDistrict((prev) => (prev === 'Dhaka' ? customer.city! : prev));
+    }
+  }, [customer]);
 
   if (cart.items.length === 0) {
     return (
