@@ -76,6 +76,7 @@ export function Header({
   const [popupCategory, setPopupCategory] = useState<Category | null>(null);
   const [hoveredSubCategoryId, setHoveredSubCategoryId] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileDockHidden, setIsMobileDockHidden] = useState(false);
 
   // Search States
   const [searchQuery, setSearchQuery] = useState('');
@@ -91,6 +92,7 @@ export function Header({
   const categoryPopupRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isCategoryPopupOpenRef = useRef<boolean>(false);
+  const lastScrollYRef = useRef<number>(0);
 
   useEffect(() => {
     isCategoryPopupOpenRef.current = Boolean(popupCategory);
@@ -200,16 +202,48 @@ export function Header({
     setPopupCategory(null);
     setHoveredSubCategoryId(null);
     setIsSearchFocused(false);
+    setIsMobileDockHidden(false);
+    lastScrollYRef.current = typeof window !== 'undefined' ? window.scrollY : 0;
   }, [pathname]);
 
-  // Scroll listener
+  // Scroll listener (Top search bar + Mobile bottom dock smooth auto-hide / fast reveal)
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 36);
+    let rafId: number | null = null;
+    lastScrollYRef.current = window.scrollY || 0;
+
+    const updateOnScroll = () => {
+      rafId = null;
+      const currentY = Math.max(0, window.scrollY);
+      setIsScrolled(currentY > 36);
+
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY < 40) {
+        // Always show near top of page
+        setIsMobileDockHidden(false);
+      } else if (delta > 6 && currentY > 64) {
+        // Finger swiping bottom-to-top (scrolling down): smoothly hide downward & fade out
+        setIsMobileDockHidden(true);
+      } else if (delta < -2) {
+        // Finger swiping top-to-bottom (scrolling up): reveal VERY FAST & fade in
+        setIsMobileDockHidden(false);
+      }
+
+      lastScrollYRef.current = currentY;
     };
-    handleScroll();
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateOnScroll);
+      }
+    };
+
+    updateOnScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -661,7 +695,11 @@ export function Header({
         ref={dockWrapperRef}
         onMouseLeave={scheduleCloseHoverMenu}
         onMouseEnter={cancelCloseHoverMenu}
-        className="fixed bottom-[3px] sm:bottom-1.5 lg:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1040px]"
+        className={`fixed bottom-[3px] sm:bottom-1.5 lg:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1040px] will-change-transform transition-[transform,opacity] lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto ${
+          isMobileDockHidden && !activeMenu && !popupCategory
+            ? 'translate-y-[125%] opacity-0 pointer-events-none duration-300 ease-out'
+            : 'translate-y-0 opacity-100 pointer-events-auto duration-200 ease-out'
+        }`}
       >
         {/* Soft Backdrop only for Mobile Drawer */}
         {activeMenu === 'mobile-menu' && (
