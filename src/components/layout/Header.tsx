@@ -338,6 +338,19 @@ export function Header({
     setActiveMenu((prev) => (prev === menu ? null : menu));
   };
 
+  const shouldHideMobileChrome =
+    isMobileDockHidden && !activeMenu && !popupCategory;
+
+  // Broadcast synchronized mobile dock visibility state to WhatsApp button & Sticky Buy Bar
+  useEffect(() => {
+    document.documentElement.dataset.mobileDockHidden = shouldHideMobileChrome
+      ? 'true'
+      : 'false';
+    return () => {
+      document.documentElement.dataset.mobileDockHidden = 'false';
+    };
+  }, [shouldHideMobileChrome]);
+
   const totalCartItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
   // WhatsApp URL formatter
@@ -558,10 +571,14 @@ export function Header({
       ====================================================================== */}
       <div
         ref={searchWrapperRef}
-        className={`fixed top-0 left-1/2 -translate-x-1/2 z-40 pointer-events-auto transition-all duration-300 ${
+        className={`fixed top-0 left-1/2 -translate-x-1/2 z-40 will-change-transform transition-[transform,opacity,width,max-width] lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto ${
           isHomePage && !isScrolled
             ? 'w-[92%] max-w-[660px]'
             : 'w-[90%] max-w-[360px] sm:max-w-[400px] lg:max-w-[460px]'
+        } ${
+          shouldHideMobileChrome && !isSearchFocused && !isListening
+            ? '-translate-y-[125%] opacity-0 pointer-events-none duration-300 ease-out'
+            : 'translate-y-0 opacity-100 pointer-events-auto duration-200 ease-out'
         }`}
       >
         {isHomePage && !isScrolled ? (
@@ -696,7 +713,7 @@ export function Header({
         onMouseLeave={scheduleCloseHoverMenu}
         onMouseEnter={cancelCloseHoverMenu}
         className={`fixed bottom-[3px] sm:bottom-1.5 lg:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1040px] will-change-transform transition-[transform,opacity] lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto ${
-          isMobileDockHidden && !activeMenu && !popupCategory
+          shouldHideMobileChrome
             ? 'translate-y-[125%] opacity-0 pointer-events-none duration-300 ease-out'
             : 'translate-y-0 opacity-100 pointer-events-auto duration-200 ease-out'
         }`}

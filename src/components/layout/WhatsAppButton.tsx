@@ -34,7 +34,7 @@ export function WhatsAppButton() {
       rel="noopener noreferrer"
       aria-label={labelText}
       title={labelText}
-      className="fixed bottom-[72px] right-3 lg:bottom-3 lg:right-4 z-40 flex items-center justify-center w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#25D366] text-white shadow-xl hover:scale-110 active:scale-95 transition-transform duration-200 whatsapp-glow group focus:outline-none"
+      className="fixed bottom-[72px] right-3 lg:bottom-3 lg:right-4 z-40 flex items-center justify-center w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#25D366] text-white shadow-xl hover:scale-110 active:scale-95 mobile-dock-sync whatsapp-glow group focus:outline-none"
     >
       {/* Official WhatsApp SVG Logo Icon */}
       <svg
