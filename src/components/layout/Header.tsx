@@ -90,7 +90,6 @@ export function Header({
   const dockWrapperRef = useRef<HTMLDivElement>(null);
   const categoryPopupRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const categoryHoverTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isCategoryPopupOpenRef = useRef<boolean>(false);
 
   useEffect(() => {
@@ -271,25 +270,7 @@ export function Header({
     }
   };
 
-  const cancelCategoryHoverOpen = () => {
-    if (categoryHoverTimerRef.current) {
-      clearTimeout(categoryHoverTimerRef.current);
-      categoryHoverTimerRef.current = null;
-    }
-  };
-
-  const scheduleOpenCategoryPopup = (cat: Category) => {
-    cancelCategoryHoverOpen();
-    const subs = (cat.subcategories || []).filter((s) => s.is_active !== false);
-    if (subs.length === 0) return;
-    categoryHoverTimerRef.current = setTimeout(() => {
-      setPopupCategory(cat);
-      setHoveredSubCategoryId(null);
-    }, 240);
-  };
-
   const openCategoryPopupNow = (cat: Category) => {
-    cancelCategoryHoverOpen();
     cancelCloseHoverMenu();
     setPopupCategory(cat);
     setHoveredSubCategoryId(null);
@@ -298,7 +279,6 @@ export function Header({
   const openHoverMenu = (menu: ActiveDockMenu) => {
     cancelCloseHoverMenu();
     if (menu !== 'categories') {
-      cancelCategoryHoverOpen();
       setPopupCategory(null);
       setHoveredSubCategoryId(null);
     }
@@ -307,7 +287,6 @@ export function Header({
 
   const scheduleCloseHoverMenu = () => {
     cancelCloseHoverMenu();
-    cancelCategoryHoverOpen();
     if (isCategoryPopupOpenRef.current) return;
     hoverCloseTimerRef.current = setTimeout(() => {
       if (!isCategoryPopupOpenRef.current) {
@@ -318,7 +297,6 @@ export function Header({
 
   const toggleDockMenu = (menu: ActiveDockMenu) => {
     cancelCloseHoverMenu();
-    cancelCategoryHoverOpen();
     if (menu !== 'categories') {
       setPopupCategory(null);
       setHoveredSubCategoryId(null);
@@ -714,8 +692,6 @@ export function Header({
                     <button
                       key={cat.id}
                       type="button"
-                      onMouseEnter={() => scheduleOpenCategoryPopup(cat)}
-                      onMouseLeave={cancelCategoryHoverOpen}
                       onClick={() => {
                         if (subCount > 0) {
                           openCategoryPopupNow(cat);
@@ -1633,13 +1609,12 @@ export function Header({
                       <Link
                         key={sub.id}
                         href={`/category/${sub.slug}`}
-                        onMouseEnter={() =>
-                          setHoveredSubCategoryId(hasLevel3 ? sub.id : null)
-                        }
                         onClick={(e) => {
-                          if (hasLevel3 && !isSubFocused && window.innerWidth < 1024) {
+                          if (hasLevel3) {
                             e.preventDefault();
-                            setHoveredSubCategoryId(sub.id);
+                            setHoveredSubCategoryId((prev) =>
+                              prev === sub.id ? null : sub.id
+                            );
                             return;
                           }
                           setPopupCategory(null);
@@ -1655,9 +1630,9 @@ export function Header({
                         <span>{isBn && sub.name_bn ? sub.name_bn : sub.name}</span>
                         {hasLevel3 && (
                           <span
-                            className={`text-[11px] leading-none ${
+                            className={`text-[11px] leading-none transition-transform duration-150 ${
                               isSubFocused
-                                ? 'text-[#F87171] dark:text-[#B91C1C]'
+                                ? 'rotate-90 text-[#F87171] dark:text-[#B91C1C]'
                                 : 'text-[#B91C1C] dark:text-[#F87171]'
                             }`}
                           >
