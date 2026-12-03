@@ -1999,13 +1999,15 @@ class LocalDatabase {
     customerName: string,
     rating: number,
     comment: string,
-    userId?: string
+    userId?: string,
+    customerAvatar?: string
   ): Review {
     const newReview: Review = {
       id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       product_id: productId,
       user_id: userId,
       customer_name: customerName,
+      customer_avatar: customerAvatar || undefined,
       rating: Math.min(5, Math.max(1, rating)),
       comment,
       is_approved: true,

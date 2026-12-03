@@ -62,7 +62,8 @@ export async function POST(request: Request) {
           resolvedName,
           Number(rating),
           comment,
-          loggedCustomer?.id
+          loggedCustomer?.id,
+          loggedCustomer?.avatar_url
         );
         if (loggedCustomer) {
           const prod = db.getProductById(productId);

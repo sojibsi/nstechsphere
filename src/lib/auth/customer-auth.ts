@@ -115,6 +115,7 @@ export function toPublicCustomer(c: CustomerAccount): PublicCustomer {
     full_name: `${c.first_name} ${c.last_name}`.trim(),
     email: c.email,
     phone: c.phone,
+    avatar_url: c.avatar_url || '',
     address: c.address || '',
     city: c.city || '',
     status: c.status || 'active',

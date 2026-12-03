@@ -209,7 +209,17 @@ export default function AdminDashboardPage() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative w-9 h-9 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-xs font-black uppercase shrink-0">
-                    {(cust.first_name?.[0] || 'U') + (cust.last_name?.[0] || '')}
+                    <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                      {cust.avatar_url ? (
+                        <img
+                          src={cust.avatar_url}
+                          alt={cust.full_name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span>{(cust.first_name?.[0] || 'U') + (cust.last_name?.[0] || '')}</span>
+                      )}
+                    </div>
                     <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-900" />
                   </div>
                   <div className="min-w-0">

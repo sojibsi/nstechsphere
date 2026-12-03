@@ -245,6 +245,7 @@ export interface Review {
   product_id: string;
   user_id?: string;
   customer_name: string;
+  customer_avatar?: string;
   rating: number;
   comment: string;
   is_approved: boolean;
@@ -278,6 +279,7 @@ export interface CustomerAccount {
   email: string;
   phone: string;
   password_hash: string;
+  avatar_url?: string;
   address?: string;
   city?: string;
   status: 'active' | 'suspended';
@@ -299,6 +301,7 @@ export interface PublicCustomer {
   full_name: string;
   email: string;
   phone: string;
+  avatar_url?: string;
   address?: string;
   city?: string;
   status: 'active' | 'suspended';

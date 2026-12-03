@@ -342,8 +342,16 @@ export function ProductReviewsSection({
         {/* Review Header */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-xs font-black text-foreground shrink-0 uppercase">
-              {r.customer_name?.trim().charAt(0) || 'C'}
+            <div className="w-8 h-8 rounded-full overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-xs font-black text-foreground shrink-0 uppercase">
+              {r.customer_avatar ? (
+                <img
+                  src={r.customer_avatar}
+                  alt={r.customer_name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                r.customer_name?.trim().charAt(0) || 'C'
+              )}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -568,8 +576,16 @@ export function ProductReviewsSection({
         {customer ? (
           <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-[10px] font-black uppercase shrink-0">
-                {(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}
+              <div className="w-7 h-7 rounded-full overflow-hidden bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-[10px] font-black uppercase shrink-0">
+                {customer.avatar_url ? (
+                  <img
+                    src={customer.avatar_url}
+                    alt={customer.full_name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  (customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')
+                )}
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] font-bold text-foreground truncate">

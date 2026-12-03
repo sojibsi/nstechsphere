@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context/app-context';
@@ -29,6 +29,9 @@ import {
   Phone,
   Mail,
   MapPin,
+  Camera,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 
 type AuthMode = 'login' | 'register' | 'forgot';
@@ -124,6 +127,121 @@ function AccountPortalContent() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
+
+  // Avatar Upload state
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  const resizeSquareAvatar = (file: File): Promise<File> => {
+    return new Promise((resolve) => {
+      if (file.type === 'image/gif') {
+        resolve(file);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const size = 400;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(file);
+              return;
+            }
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            canvas.toBlob(
+              (blob) => {
+                if (blob) {
+                  resolve(new File([blob], 'avatar.jpg', { type: 'image/jpeg' }));
+                } else {
+                  resolve(file);
+                }
+              },
+              'image/jpeg',
+              0.88
+            );
+          } catch {
+            resolve(file);
+          }
+        };
+        img.onerror = () => resolve(file);
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      showToast(isBn ? 'অনুগ্রহ করে একটি সঠিক ছবির ফাইল নির্বাচন করুন' : 'Please select a valid image file', 'error');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const processedFile = await resizeSquareAvatar(file);
+      const formData = new FormData();
+      formData.append('file', processedFile);
+
+      const res = await fetch('/api/auth/avatar', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(
+          data.error || (isBn ? 'ছবি আপলোড করা যায়নি' : 'Failed to upload photo'),
+          'error'
+        );
+        return;
+      }
+      if (data.customer) {
+        setCustomer(data.customer);
+      }
+      showToast(
+        isBn ? 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!' : 'Profile picture updated!',
+        'success'
+      );
+      loadFullHistory();
+    } catch {
+      showToast(isBn ? 'নেটওয়ার্ক সমস্যা হয়েছে' : 'Network error while uploading photo', 'error');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setUploadingAvatar(true);
+    try {
+      const res = await fetch('/api/auth/avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'remove' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.customer) {
+        setCustomer(data.customer);
+        showToast(isBn ? 'প্রোফাইল ছবি মুছে ফেলা হয়েছে' : 'Profile picture removed', 'info');
+        loadFullHistory();
+      }
+    } catch {
+      showToast(isBn ? 'নেটওয়ার্ক সমস্যা হয়েছে' : 'Network error', 'error');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const loadFullHistory = useCallback(async () => {
     setHistoryLoading(true);
@@ -865,13 +983,54 @@ function AccountPortalContent() {
         </p>
       </div>
 
+      {/* Hidden File Input for Avatar Upload */}
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        onChange={handleAvatarFileChange}
+        className="hidden"
+      />
+
       {/* Top Profile Summary Strip */}
       <div className="rounded-[24px] border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="relative w-14 h-14 rounded-2xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-lg font-black uppercase shrink-0">
-            {(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}
+          <button
+            type="button"
+            onClick={() => avatarInputRef.current?.click()}
+            disabled={uploadingAvatar}
+            title={isBn ? 'প্রোফাইল ছবি পরিবর্তন করুন' : 'Change profile picture'}
+            className="group relative w-16 h-16 rounded-2xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-lg font-black uppercase shrink-0 overflow-visible focus:outline-none"
+          >
+            <div className="w-full h-full rounded-2xl overflow-hidden flex items-center justify-center border border-neutral-200 dark:border-neutral-800">
+              {customer.avatar_url ? (
+                <img
+                  src={customer.avatar_url}
+                  alt={customer.full_name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span>{(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}</span>
+              )}
+            </div>
+            {/* Hover / Uploading Camera Overlay */}
+            <span className="absolute inset-0 rounded-2xl bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+              {uploadingAvatar ? (
+                <Loader2 className="w-5 h-5 text-white animate-spin" />
+              ) : (
+                <Camera className="w-5 h-5 text-white" />
+              )}
+            </span>
+            {/* Small Always-Visible Camera Badge */}
+            <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white flex items-center justify-center shadow-xs group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors">
+              {uploadingAvatar ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Camera className="w-3 h-3" />
+              )}
+            </span>
             <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950" />
-          </div>
+          </button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base sm:text-lg font-black text-foreground truncate">
@@ -1008,6 +1167,65 @@ function AccountPortalContent() {
               <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
                 {isBn ? 'ব্যক্তিগত তথ্য আপডেট করুন' : 'Edit Personal Information'}
               </h3>
+            </div>
+
+            {/* Profile Picture Upload Control */}
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200/70 dark:border-neutral-800">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-sm font-black uppercase shrink-0 border border-neutral-200 dark:border-neutral-700">
+                  {customer.avatar_url ? (
+                    <img
+                      src={customer.avatar_url}
+                      alt={customer.full_name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>{(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}</span>
+                  )}
+                </div>
+                <div>
+                  <div className="text-xs font-extrabold text-foreground">
+                    {isBn ? 'প্রোফাইল ছবি' : 'Profile Picture'}
+                  </div>
+                  <div className="text-[11px] text-neutral-500">
+                    {isBn ? 'JPG, PNG বা WebP (সর্বোচ্চ ৫ মেগাবাইট)' : 'JPG, PNG or WebP (max 5 MB)'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={uploadingAvatar}
+                  onClick={() => avatarInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-xs font-extrabold transition-colors disabled:opacity-50"
+                >
+                  {uploadingAvatar ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {customer.avatar_url
+                      ? isBn
+                        ? 'ছবি পরিবর্তন'
+                        : 'Change Photo'
+                      : isBn
+                      ? 'ছবি আপলোড'
+                      : 'Upload Photo'}
+                  </span>
+                </button>
+                {customer.avatar_url && (
+                  <button
+                    type="button"
+                    disabled={uploadingAvatar}
+                    onClick={handleRemoveAvatar}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:border-red-500 hover:text-red-600 transition-colors disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{isBn ? 'মুছুন' : 'Remove'}</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

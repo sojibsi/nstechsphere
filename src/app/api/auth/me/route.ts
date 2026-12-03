@@ -126,6 +126,8 @@ export async function PUT(request: Request) {
     const phone = body.phone !== undefined ? normalizePhone(String(body.phone)) : undefined;
     const address = body.address !== undefined ? String(body.address).trim() : undefined;
     const city = body.city !== undefined ? String(body.city).trim() : undefined;
+    const avatarUrl =
+      body.avatar_url !== undefined ? String(body.avatar_url).trim() : undefined;
     const currentPassword = String(body.currentPassword ?? '');
     const newPassword = String(body.newPassword ?? '');
 
@@ -187,6 +189,7 @@ export async function PUT(request: Request) {
       if (phone !== undefined) updates.phone = phone;
       if (address !== undefined) updates.address = address;
       if (city !== undefined) updates.city = city;
+      if (avatarUrl !== undefined) updates.avatar_url = avatarUrl;
 
       if (newPassword) {
         if (!currentPassword || !verifyPassword(currentPassword, existing.password_hash)) {

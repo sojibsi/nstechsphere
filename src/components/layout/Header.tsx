@@ -922,7 +922,17 @@ export function Header({
               {customer ? (
                 <div className="px-4 pb-2.5 mb-1 border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-2.5">
                   <div className="relative w-9 h-9 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-xs font-black shrink-0 uppercase">
-                    {(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}
+                    <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                      {customer.avatar_url ? (
+                        <img
+                          src={customer.avatar_url}
+                          alt={customer.full_name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span>{(customer.first_name?.[0] || 'U') + (customer.last_name?.[0] || '')}</span>
+                      )}
+                    </div>
                     <span
                       title="Active"
                       className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950"
@@ -1417,7 +1427,15 @@ export function Header({
                     : 'text-white/90 hover:text-[#EF4444] hover:bg-white/10'
                 }`}
               >
-                <User className="w-5 h-5 stroke-[1.8]" />
+                {customer?.avatar_url ? (
+                  <img
+                    src={customer.avatar_url}
+                    alt={customer.full_name}
+                    className="w-6 h-6 rounded-full object-cover ring-1 ring-white/40"
+                  />
+                ) : (
+                  <User className="w-5 h-5 stroke-[1.8]" />
+                )}
                 {customer && (
                   <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-black" />
                 )}
@@ -1604,11 +1622,19 @@ export function Header({
             className="relative z-10 flex flex-col items-center justify-center w-full py-0.5 focus:outline-none"
           >
             <div className="relative">
-              <User
-                className={`w-4.5 h-4.5 ${
-                  activeMenu === 'profile' ? 'text-white' : 'text-white/90'
-                }`}
-              />
+              {customer?.avatar_url ? (
+                <img
+                  src={customer.avatar_url}
+                  alt={customer.full_name}
+                  className="w-5 h-5 rounded-full object-cover ring-1 ring-white/50"
+                />
+              ) : (
+                <User
+                  className={`w-4.5 h-4.5 ${
+                    activeMenu === 'profile' ? 'text-white' : 'text-white/90'
+                  }`}
+                />
+              )}
               {customer ? (
                 <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-black" />
               ) : wishlist.length > 0 ? (

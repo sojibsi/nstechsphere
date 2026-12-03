@@ -350,7 +350,17 @@ function AdminCustomersContent() {
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
                         <div className="relative w-10 h-10 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-xs font-black uppercase shrink-0">
-                          {(c.first_name?.[0] || 'U') + (c.last_name?.[0] || '')}
+                          <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                            {c.avatar_url ? (
+                              <img
+                                src={c.avatar_url}
+                                alt={c.full_name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span>{(c.first_name?.[0] || 'U') + (c.last_name?.[0] || '')}</span>
+                            )}
+                          </div>
                           {c.is_online && (
                             <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950" />
                           )}
@@ -453,8 +463,20 @@ function AdminCustomersContent() {
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
                   <div className="flex items-center gap-3.5">
                     <div className="relative w-14 h-14 rounded-2xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-lg font-black uppercase">
-                      {(detailData.customer.first_name?.[0] || 'U') +
-                        (detailData.customer.last_name?.[0] || '')}
+                      <div className="w-full h-full rounded-2xl overflow-hidden flex items-center justify-center">
+                        {detailData.customer.avatar_url ? (
+                          <img
+                            src={detailData.customer.avatar_url}
+                            alt={detailData.customer.full_name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span>
+                            {(detailData.customer.first_name?.[0] || 'U') +
+                              (detailData.customer.last_name?.[0] || '')}
+                          </span>
+                        )}
+                      </div>
                       {detailData.customer.is_online && (
                         <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950" />
                       )}
