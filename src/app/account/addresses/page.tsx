@@ -71,34 +71,33 @@ export default function AddressesPage() {
   };
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 space-y-8">
-      <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-foreground">
-          {isBn ? 'হোম' : 'Home'}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <Link href="/account" className="hover:text-foreground">
-          {t.myAccount}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">{t.savedAddresses}</span>
-      </nav>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-8 space-y-5">
+      {/* Compact Centered Header Directly Below Search Bar */}
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <nav className="flex items-center justify-center gap-1 text-[11px] text-neutral-400">
+          <Link href="/" className="hover:text-[#B91C1C] transition-colors">
+            {isBn ? 'হোম' : 'Home'}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <Link href="/account" className="hover:text-[#B91C1C] transition-colors">
+            {t.myAccount}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-semibold">{t.savedAddresses}</span>
+        </nav>
 
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            {isBn ? 'সংরক্ষিত ডেলিভারি ঠিকানা' : 'Saved Delivery Addresses'}
-          </h1>
-          <p className="text-xs text-neutral-400 mt-1">
-            {isBn
-              ? 'দ্রুত চেকআউটের জন্য আপনার ডেলিভারি ঠিকানাগুলো সংরক্ষণ করে রাখুন।'
-              : 'Maintain quick delivery destinations for one-click checkout.'}
-          </p>
-        </div>
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
+          {isBn ? 'সংরক্ষিত ডেলিভারি ঠিকানা' : 'Saved Delivery Addresses'}
+        </h1>
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-xl">
+          {isBn
+            ? 'দ্রুত চেকআউটের জন্য আপনার ডেলিভারি ঠিকানাগুলো সংরক্ষণ করে রাখুন।'
+            : 'Maintain quick delivery destinations for one-click checkout.'}
+        </p>
 
         <button
           onClick={() => setIsAdding(!isAdding)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-smooth shrink-0"
+          className="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-xs font-bold transition-colors shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{isAdding ? (isBn ? 'বাতিল' : 'Cancel') : t.addAddress}</span>

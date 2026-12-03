@@ -42,7 +42,7 @@ export function StorefrontShell({
             ? 'pt-0'
             : isInlineFilterPage
             ? 'pt-[54px] md:pt-2'
-            : 'pt-[54px] md:pt-[58px]'
+            : 'pt-[52px] md:pt-[54px]'
         }`}
       >
         {children}

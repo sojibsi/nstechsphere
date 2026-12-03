@@ -11,31 +11,25 @@ export function CategoriesClient({ categories }: { categories: Category[] }) {
   const isBn = language === 'bn';
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-6 space-y-5">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-[#B91C1C]">
-          {isBn ? 'হোম' : 'Home'}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
-      </nav>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-8 space-y-5">
+      {/* Compact Centered Header Directly Below Search Bar */}
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <nav className="flex items-center justify-center gap-1 text-[11px] text-neutral-400">
+          <Link href="/" className="hover:text-[#B91C1C] transition-colors">
+            {isBn ? 'হোম' : 'Home'}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-semibold">{isBn ? 'ক্যাটাগরি' : 'Categories'}</span>
+        </nav>
 
-      {/* Hero Banner — Solid Monochrome Black & White */}
-      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white p-6 sm:p-9 relative overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.14)]">
-        <div className="max-w-xl space-y-2.5 relative z-10">
-          <div className="inline-flex items-center px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[10px] font-bold uppercase tracking-wider text-neutral-200">
-            <span>{isBn ? 'পণ্য ক্যাটালগ' : 'Product Catalog'}</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-            {isBn ? 'সকল ক্যাটাগরি দেখুন' : 'Explore All Categories'}
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-            {isBn
-              ? 'অরিজিনাল গ্যাজেট, মোবাইল অ্যাক্সেসরিজ, অডিও ডিভাইস এবং স্মার্ট হোম প্রযুক্তির সম্পূর্ণ কালেকশন ব্রাউজ করুন।'
-              : 'Browse our complete selection of authentic gadgets, mobile accessories, audio, and smart home technology.'}
-          </p>
-        </div>
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
+          {isBn ? 'সকল ক্যাটাগরি দেখুন' : 'Explore All Categories'}
+        </h1>
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed">
+          {isBn
+            ? 'অরিজিনাল গ্যাজেট, মোবাইল অ্যাক্সেসরিজ, অডিও ডিভাইস এবং স্মার্ট হোম প্রযুক্তির সম্পূর্ণ কালেকশন ব্রাউজ করুন।'
+            : 'Browse our complete selection of authentic gadgets, mobile accessories, audio, and smart home technology.'}
+        </p>
       </div>
 
       {/* Categories Grid (Exact Same Card Design + Clickable Subcategory Chips) */}

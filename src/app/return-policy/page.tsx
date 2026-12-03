@@ -18,28 +18,23 @@ export default function ReturnPolicyPage() {
   const isBn = language === 'bn';
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 sm:py-12 space-y-10">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-foreground">
-          {isBn ? 'হোম' : 'Home'}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">
-          {isBn ? 'রিটার্ন ও রিফান্ড পলিসি' : 'Return & Refund Policy'}
-        </span>
-      </nav>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-10 space-y-6">
+      {/* Compact Centered Header Directly Below Search Bar */}
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <nav className="flex items-center justify-center gap-1 text-[11px] text-neutral-400">
+          <Link href="/" className="hover:text-[#B91C1C] transition-colors">
+            {isBn ? 'হোম' : 'Home'}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-semibold">
+            {isBn ? 'রিটার্ন ও রিফান্ড পলিসি' : 'Return & Refund Policy'}
+          </span>
+        </nav>
 
-      {/* Hero Header */}
-      <div className="rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 liquid-glass-elevated p-6 sm:p-10 relative overflow-hidden space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-foreground">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>{isBn ? 'গ্রাহক সুরক্ষা গ্যারান্টি' : 'Customer Protection Guarantee'}</span>
-        </div>
-        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
           {isBn ? 'রিটার্ন, রিপ্লেসমেন্ট ও রিফান্ড নীতিমালা' : 'Return, Replacement & Refund Policy'}
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed">
           {isBn ? (
             <>
               NS TechSphere-এ গ্রাহক সন্তুষ্টিই আমাদের সর্বোচ্চ অগ্রাধিকার। আমাদের প্রতিটি অরিজিনাল পণ্যে রয়েছে স্বচ্ছ <strong>৭ দিনের রিপ্লেসমেন্ট গ্যারান্টি</strong>।

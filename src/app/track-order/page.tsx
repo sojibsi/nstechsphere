@@ -162,24 +162,23 @@ function TrackOrderContent() {
   )}`;
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 sm:py-12 space-y-8">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-foreground">
-          {isBn ? 'হোম' : 'Home'}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">
-          {isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'}
-        </span>
-      </nav>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-10 space-y-6">
+      {/* Compact Centered Header Directly Below Search Bar */}
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <nav className="flex items-center justify-center gap-1 text-[11px] text-neutral-400">
+          <Link href="/" className="hover:text-[#B91C1C] transition-colors">
+            {isBn ? 'হোম' : 'Home'}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-semibold">
+            {isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'}
+          </span>
+        </nav>
 
-      {/* Hero Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
           {language === 'bn' ? 'অর্ডার লাইভ ট্র্যাকিং' : 'Track Your Order'}
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-400 max-w-lg mx-auto">
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-lg mx-auto">
           {language === 'bn'
             ? 'আপনার অর্ডার নম্বর এবং ফোন নম্বর দিয়ে লাইভ স্ট্যাটাস ও ডেলিভারি অগ্রগতি যাচাই করুন।'
             : 'Enter your order reference number and phone number to monitor live shipment status.'}

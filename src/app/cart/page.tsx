@@ -33,12 +33,12 @@ export default function CartPage() {
   };
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-8 space-y-5 sm:space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-8 space-y-5">
+      <div className="text-center flex flex-col items-center space-y-1 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
           {t.shoppingCart}
         </h1>
-        <p className="text-xs text-neutral-400 mt-1">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
           {isBn
             ? `${cart.items.length}টি পণ্য অর্ডার নিশ্চিতকরণের জন্য প্রস্তুত`
             : `${cart.items.length} devices ready for order confirmation`}

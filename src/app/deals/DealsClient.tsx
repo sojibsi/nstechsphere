@@ -11,33 +11,29 @@ export function DealsClient({ products }: { products: Product[] }) {
   const isBn = language === 'bn';
 
   return (
-    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-2 pb-6 space-y-5">
-      <div className="rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white p-6 sm:p-10 relative overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.16)]">
-        <div className="relative z-10 max-w-xl space-y-2.5 sm:space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[10px] font-bold uppercase tracking-wider text-neutral-200">
-            <Tag className="w-3.5 h-3.5 text-white" />
-            <span>{isBn ? 'সীমিত সময়ের অফার' : 'Limited Savings'}</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
-            {isBn ? 'এক্সক্লুসিভ ডিলস ও ডিসকাউন্ট' : 'Exclusive Deals & Discounts'}
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-300">
-            {isBn
-              ? 'সার্টিফায়েড অরিজিনাল ইলেকট্রনিক্স, হেডফোন, স্মার্ট ডিভাইস ও অ্যাক্সেসরিজের ওপর বিশেষ মূল্যছাড় উপভোগ করুন।'
-              : 'Take advantage of special BDT discounts on certified authentic electronics, headphones, smart devices, and accessories.'}
-          </p>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-8 space-y-5">
+      {/* Compact Centered Deals Header Directly Below Search Bar */}
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold uppercase tracking-wider">
+          <Tag className="w-3 h-3" />
+          <span>{isBn ? 'সীমিত সময়ের অফার' : 'Limited Savings'}</span>
         </div>
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
+          {isBn ? 'এক্সক্লুসিভ ডিলস ও ডিসকাউন্ট' : 'Exclusive Deals & Discounts'}
+        </h1>
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-2xl">
+          {isBn
+            ? 'সার্টিফায়েড অরিজিনাল ইলেকট্রনিক্স, হেডফোন, স্মার্ট ডিভাইস ও অ্যাক্সেসরিজের ওপর বিশেষ মূল্যছাড় উপভোগ করুন।'
+            : 'Take advantage of special BDT discounts on certified authentic electronics, headphones, smart devices, and accessories.'}
+        </p>
+        <span className="text-[11px] font-semibold text-neutral-400 pt-0.5">
+          {isBn ? `${products.length}টি অফার চলছে` : `${products.length} Deals Active`}
+        </span>
       </div>
 
       <div>
-        <div className="flex items-center justify-between mb-4 sm:mb-6">
-          <span className="text-xs font-semibold text-neutral-400">
-            {isBn ? `${products.length}টি অফার চলছে` : `${products.length} Deals Active`}
-          </span>
-        </div>
-
         {products.length === 0 ? (
-          <div className="py-20 text-center text-sm text-neutral-400">
+          <div className="py-16 text-center text-sm text-neutral-400">
             {isBn ? 'এই মুহূর্তে কোনো ডিসকাউন্ট অফার নেই।' : 'No discounted deals available right now.'}
           </div>
         ) : (

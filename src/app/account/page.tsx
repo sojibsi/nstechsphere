@@ -10,21 +10,19 @@ export default function AccountOverviewPage() {
   const isBn = language === 'bn';
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-neutral-200 dark:border-neutral-800 gap-4">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-            {isBn ? 'কাস্টমার পোর্টাল' : 'Customer Portal'}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            {t.myAccount}
-          </h1>
-          <p className="text-xs text-neutral-400 mt-1">
-            {isBn
-              ? 'আপনার অর্ডার ইতিহাস, সংরক্ষিত ঠিকানা এবং পছন্দের তালিকা পরিচালনা করুন।'
-              : 'Manage your personal electronics orders, saved delivery addresses, and wishlist.'}
-          </p>
-        </div>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-8 space-y-6">
+      <div className="text-center flex flex-col items-center space-y-1 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <span className="text-[10.5px] font-bold uppercase tracking-wider text-neutral-400">
+          {isBn ? 'কাস্টমার পোর্টাল' : 'Customer Portal'}
+        </span>
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
+          {t.myAccount}
+        </h1>
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-xl">
+          {isBn
+            ? 'আপনার অর্ডার ইতিহাস, সংরক্ষিত ঠিকানা এবং পছন্দের তালিকা পরিচালনা করুন।'
+            : 'Manage your personal electronics orders, saved delivery addresses, and wishlist.'}
+        </p>
       </div>
 
       {/* Metrics Grid */}

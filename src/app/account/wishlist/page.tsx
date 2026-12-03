@@ -23,25 +23,25 @@ export default function WishlistPage() {
   }, [wishlist]);
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8 space-y-8">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-foreground">
-          {isBn ? 'হোম' : 'Home'}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <Link href="/account" className="hover:text-foreground">
-          {t.myAccount}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-foreground font-medium">{t.wishlist}</span>
-      </nav>
+    <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-1 pb-8 space-y-5">
+      {/* Compact Centered Header Directly Below Search Bar */}
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <nav className="flex items-center justify-center gap-1 text-[11px] text-neutral-400">
+          <Link href="/" className="hover:text-[#B91C1C] transition-colors">
+            {isBn ? 'হোম' : 'Home'}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <Link href="/account" className="hover:text-[#B91C1C] transition-colors">
+            {t.myAccount}
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-semibold">{t.wishlist}</span>
+        </nav>
 
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+        <h1 className="text-xl sm:text-2xl md:text-[30px] font-black tracking-tight text-foreground leading-tight">
           {isBn ? `আমার পছন্দের তালিকা (${wishlist.length})` : `My Saved Devices (${wishlist.length})`}
         </h1>
-        <p className="text-xs text-neutral-400 mt-1">
+        <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-xl">
           {isBn
             ? 'পরবর্তীতে কেনার জন্য আপনার সংরক্ষিত গ্যাজেট ও অ্যাক্সেসরিজ।'
             : 'Your bookmarked tech gear and accessories saved for future purchase.'}
