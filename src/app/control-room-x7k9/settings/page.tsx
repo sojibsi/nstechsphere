@@ -616,6 +616,93 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* 4.5 Google SEO, Search Console & Analytics */}
+        <div className="p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 space-y-4 shadow-sm">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Google SEO, Search Console &amp; Analytics
+            </h2>
+            <p className="text-[11px] text-neutral-400 mt-0.5">
+              Connect Google Search Console &amp; Google Analytics 4 instantly without touching code.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                Google Search Console Verification Code
+              </label>
+              <input
+                type="text"
+                value={settings.seo?.google_site_verification || ''}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    seo: { ...(settings.seo || {}), google_site_verification: e.target.value },
+                  })
+                }
+                placeholder="Paste verification code or full <meta> tag"
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                Google Analytics 4 (GA4) ID
+              </label>
+              <input
+                type="text"
+                value={settings.seo?.google_analytics_id || ''}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    seo: { ...(settings.seo || {}), google_analytics_id: e.target.value },
+                  })
+                }
+                placeholder="G-XXXXXXXXXX"
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                Bing Webmaster Verification (Optional)
+              </label>
+              <input
+                type="text"
+                value={settings.seo?.bing_site_verification || ''}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    seo: { ...(settings.seo || {}), bing_site_verification: e.target.value },
+                  })
+                }
+                placeholder="Optional Bing msvalidate.01 code"
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-[11px]">
+            <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200/70 dark:border-neutral-800">
+              <div className="font-bold text-neutral-500 uppercase text-[10px] mb-0.5">
+                XML Sitemap URL (Submit in Search Console)
+              </div>
+              <div className="font-mono font-semibold text-foreground select-all break-all">
+                https://nstechsphere.store/sitemap.xml
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200/70 dark:border-neutral-800">
+              <div className="font-bold text-neutral-500 uppercase text-[10px] mb-0.5">
+                Google Merchant Center Product Feed URL
+              </div>
+              <div className="font-mono font-semibold text-foreground select-all break-all">
+                https://nstechsphere.store/api/feeds/google-shopping.xml
+              </div>
+            </div>
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={isSaving}

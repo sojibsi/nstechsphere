@@ -40,6 +40,11 @@ export interface WebsiteSettings {
     instagram: string;
     youtube: string;
   };
+  seo?: {
+    google_site_verification?: string;
+    google_analytics_id?: string;
+    bing_site_verification?: string;
+  };
   google_sheets?: GoogleSheetsSettings;
 }
 

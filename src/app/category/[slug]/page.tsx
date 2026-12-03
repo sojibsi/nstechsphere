@@ -2,6 +2,7 @@ import { db } from '@/lib/store/local-db';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { CategoryDetailClient } from './CategoryDetailClient';
+import { BreadcrumbJsonLd, CollectionPageJsonLd } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -18,13 +19,21 @@ export async function generateMetadata({
   const category = db.getCategoryBySlug(slug);
 
   if (!category) {
-    return { title: 'Category Not Found | NS TechSphere' };
+    return {
+      title: 'Category Not Found',
+      robots: { index: false, follow: true },
+    };
   }
 
-  const title = `${category.name} Price in Bangladesh | Buy Online at NS TechSphere`;
+  const title = `${category.name} Price in Bangladesh`;
   const description =
     category.description ||
-    `Explore authentic ${category.name} collection at NS TechSphere. Best prices in Bangladesh with brand warranty and fast cash on delivery.`;
+    `Explore 100% authentic ${category.name} collection in Bangladesh at NS TechSphere. Compare latest prices, official warranty, and fast Cash on Delivery nationwide.`;
+
+  const rawOgImg = category.image_url || '/images/ns-logo.jpg';
+  const ogImg = /^https?:\/\//i.test(rawOgImg)
+    ? rawOgImg
+    : `${siteUrl}${rawOgImg.startsWith('/') ? '' : '/'}${rawOgImg}`;
 
   return {
     title,
@@ -34,20 +43,20 @@ export async function generateMetadata({
       category.name_bn || '',
       `${category.name} BD`,
       `${category.name} price in Bangladesh`,
+      `Buy ${category.name} online Bangladesh`,
       'NS TechSphere',
-      'authentic electronics BD',
     ].filter(Boolean),
     alternates: {
       canonical: `${siteUrl}/category/${category.slug}`,
     },
     openGraph: {
-      title,
+      title: `${title} | NS TechSphere`,
       description,
       url: `${siteUrl}/category/${category.slug}`,
       siteName: 'NS TechSphere',
       images: [
         {
-          url: category.image_url || '/placeholder.png',
+          url: ogImg,
           width: 800,
           height: 600,
           alt: category.name,
@@ -57,9 +66,9 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | NS TechSphere`,
       description,
-      images: [category.image_url || '/placeholder.png'],
+      images: [ogImg],
     },
   };
 }
@@ -84,11 +93,34 @@ export default async function CategoryPage({
     .getProducts()
     .filter((p) => p.categories.some((c) => matchingSlugs.has(c.slug)));
 
+  const breadcrumbs = [
+    { name: 'Home', url: siteUrl },
+    { name: 'Categories', url: `${siteUrl}/category` },
+    ...ancestors.map((a) => ({
+      name: a.name,
+      url: `${siteUrl}/category/${a.slug}`,
+    })),
+    { name: category.name, url: `${siteUrl}/category/${category.slug}` },
+  ];
+
   return (
-    <CategoryDetailClient
-      category={category}
-      ancestors={ancestors}
-      products={products}
-    />
+    <>
+      <BreadcrumbJsonLd items={breadcrumbs} />
+      <CollectionPageJsonLd
+        name={`${category.name} Price in Bangladesh`}
+        description={
+          category.description ||
+          `Shop authentic ${category.name} products in Bangladesh at NS TechSphere.`
+        }
+        url={`${siteUrl}/category/${category.slug}`}
+        siteUrl={siteUrl}
+        products={products}
+      />
+      <CategoryDetailClient
+        category={category}
+        ancestors={ancestors}
+        products={products}
+      />
+    </>
   );
 }

@@ -60,22 +60,15 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  alternates: {
-    canonical: siteUrl,
-    languages: {
-      'en-BD': siteUrl,
-      'bn-BD': `${siteUrl}?lang=bn`,
-    },
-  },
   icons: {
     icon: '/images/logo.png',
     shortcut: '/images/logo.png',
-    apple: '/images/logo.png',
+    apple: '/images/ns-logo.jpg',
   },
   openGraph: {
     type: 'website',
-    locale: 'en_BD',
-    alternateLocale: ['bn_BD'],
+    locale: 'bn_BD',
+    alternateLocale: ['en_BD'],
     url: siteUrl,
     siteName: 'NS TechSphere',
     title: 'NS TechSphere | Explore the World of Technology',
@@ -83,7 +76,7 @@ export const metadata: Metadata = {
       'Buy 100% authentic tech flagships, electronics, smart gadgets, and everyday technology essentials with official warranty and express delivery in Bangladesh.',
     images: [
       {
-        url: `${siteUrl}/images/logo.png`,
+        url: `${siteUrl}/images/ns-logo.jpg`,
         width: 800,
         height: 800,
         alt: 'NS TechSphere - Explore the World of Technology',
@@ -94,7 +87,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'NS TechSphere | Explore the World of Technology',
     description: 'Official tech devices, authentic brand warranty, express nationwide delivery.',
-    images: [`${siteUrl}/images/logo.png`],
+    images: [`${siteUrl}/images/ns-logo.jpg`],
   },
   robots: {
     index: true,
@@ -122,6 +115,23 @@ export default async function RootLayout({
   const categories = db.getCategories();
   const brands = db.getBrands();
 
+  const extractVerificationCode = (raw?: string) => {
+    const val = String(raw || '').trim();
+    if (!val) return '';
+    const match = val.match(/content=["']([^"']+)["']/i);
+    return match ? match[1].trim() : val;
+  };
+
+  const googleVerification = extractVerificationCode(
+    settings.seo?.google_site_verification || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  );
+  const bingVerification = extractVerificationCode(
+    settings.seo?.bing_site_verification || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+  );
+  const gaMeasurementId = String(
+    settings.seo?.google_analytics_id || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || ''
+  ).trim();
+
   return (
     <html
       lang="bn"
@@ -129,8 +139,32 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://dyedvcyexrghgjocnaqn.supabase.co" />
+        <link rel="dns-prefetch" href="https://dyedvcyexrghgjocnaqn.supabase.co" />
+        {googleVerification && (
+          <meta name="google-site-verification" content={googleVerification} />
+        )}
+        {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
         <OrganizationJsonLd settings={settings} url={siteUrl} />
         <WebSiteJsonLd url={siteUrl} name={settings.general.brand_name} />
+        {gaMeasurementId && /^G-[A-Z0-9]+$/i.test(gaMeasurementId) && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${gaMeasurementId}', { anonymize_ip: true });
+                `,
+              }}
+            />
+          </>
+        )}
         {/* Anti-FOUC script: Light theme & Bengali default on storefront; Admin Panel stays English */}
         <script
           dangerouslySetInnerHTML={{

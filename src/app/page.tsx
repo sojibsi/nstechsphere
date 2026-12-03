@@ -1,8 +1,17 @@
+import type { Metadata } from 'next';
 import { db } from '@/lib/store/local-db';
 import { HomeClient } from '@/components/storefront/HomeClient';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nstechsphere.store';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: siteUrl,
+  },
+};
 
 export default async function HomePage() {
   await db.sync(['products', 'categories', 'brands']);

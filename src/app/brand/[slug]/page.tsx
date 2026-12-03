@@ -2,6 +2,7 @@ import { db } from '@/lib/store/local-db';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { BrandDetailClient } from './BrandDetailClient';
+import { BreadcrumbJsonLd, CollectionPageJsonLd } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -18,13 +19,21 @@ export async function generateMetadata({
   const brand = db.getBrands().find((b) => b.slug === slug);
 
   if (!brand) {
-    return { title: 'Brand Not Found | NS TechSphere' };
+    return {
+      title: 'Brand Not Found',
+      robots: { index: false, follow: true },
+    };
   }
 
-  const title = `${brand.name} Price in Bangladesh | Official Products at NS TechSphere`;
+  const title = `${brand.name} Official Products & Price in Bangladesh`;
   const description =
     brand.description ||
     `Shop 100% authentic ${brand.name} gadgets and electronics in Bangladesh with official brand warranty and fast Cash on Delivery from NS TechSphere.`;
+
+  const rawOgImg = brand.logo_url || '/images/ns-logo.jpg';
+  const ogImg = /^https?:\/\//i.test(rawOgImg)
+    ? rawOgImg
+    : `${siteUrl}${rawOgImg.startsWith('/') ? '' : '/'}${rawOgImg}`;
 
   return {
     title,
@@ -32,21 +41,21 @@ export async function generateMetadata({
     keywords: [
       brand.name,
       `${brand.name} Bangladesh`,
-      `${brand.name} price in bd`,
-      `${brand.name} official showroom`,
+      `${brand.name} price in BD`,
+      `${brand.name} official store Bangladesh`,
       'NS TechSphere',
     ],
     alternates: {
       canonical: `${siteUrl}/brand/${brand.slug}`,
     },
     openGraph: {
-      title,
+      title: `${title} | NS TechSphere`,
       description,
       url: `${siteUrl}/brand/${brand.slug}`,
       siteName: 'NS TechSphere',
       images: [
         {
-          url: brand.logo_url || '/placeholder.png',
+          url: ogImg,
           width: 400,
           height: 400,
           alt: brand.name,
@@ -55,10 +64,10 @@ export async function generateMetadata({
       type: 'website',
     },
     twitter: {
-      card: 'summary',
-      title,
+      card: 'summary_large_image',
+      title: `${title} | NS TechSphere`,
       description,
-      images: [brand.logo_url || '/placeholder.png'],
+      images: [ogImg],
     },
   };
 }
@@ -78,5 +87,25 @@ export default async function BrandPage({
 
   const products = db.getProducts().filter((p) => p.brand?.slug === slug);
 
-  return <BrandDetailClient brand={brand} products={products} />;
+  const breadcrumbs = [
+    { name: 'Home', url: siteUrl },
+    { name: brand.name, url: `${siteUrl}/brand/${brand.slug}` },
+  ];
+
+  return (
+    <>
+      <BreadcrumbJsonLd items={breadcrumbs} />
+      <CollectionPageJsonLd
+        name={`${brand.name} Official Products in Bangladesh`}
+        description={
+          brand.description ||
+          `Shop authentic ${brand.name} products in Bangladesh at NS TechSphere.`
+        }
+        url={`${siteUrl}/brand/${brand.slug}`}
+        siteUrl={siteUrl}
+        products={products}
+      />
+      <BrandDetailClient brand={brand} products={products} />
+    </>
+  );
 }

@@ -989,6 +989,11 @@ class LocalDatabase {
             shipping: { ...initialSettings.shipping, ...(value.shipping || {}) },
             payment: { ...initialSettings.payment, ...(value.payment || {}) },
             social: { ...initialSettings.social, ...(value.social || {}) },
+            seo: {
+              google_site_verification: value.seo?.google_site_verification || '',
+              google_analytics_id: value.seo?.google_analytics_id || '',
+              bing_site_verification: value.seo?.bing_site_verification || '',
+            },
             google_sheets: {
               ...initialSettings.google_sheets!,
               ...(value.google_sheets || {}),
@@ -1931,6 +1936,12 @@ class LocalDatabase {
       shipping: { ...this.settings.shipping, ...(newSettings.shipping || {}) },
       payment: { ...this.settings.payment, ...(newSettings.payment || {}) },
       social: { ...this.settings.social, ...(newSettings.social || {}) },
+      seo: {
+        google_site_verification: this.settings.seo?.google_site_verification || '',
+        google_analytics_id: this.settings.seo?.google_analytics_id || '',
+        bing_site_verification: this.settings.seo?.bing_site_verification || '',
+        ...(newSettings.seo || {}),
+      },
       google_sheets: {
         enabled: this.settings.google_sheets?.enabled ?? false,
         webhook_url: this.settings.google_sheets?.webhook_url || '',
