@@ -282,7 +282,7 @@ export function Footer() {
                   </div>
                   <Link
                     href="/contact"
-                    className="inline-flex items-center justify-center min-w-[136px] px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#0f766e] via-[#2b7a78] to-[#dc5a38] text-white text-xs font-bold tracking-wide shadow-sm hover:brightness-110 active:scale-[0.98] transition-all"
+                    className="inline-flex items-center justify-center min-w-[136px] px-5 py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold tracking-wide shadow-sm hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white active:scale-[0.98] transition-all"
                   >
                     {isBn ? 'মতামত জানান' : 'Feedback'}
                   </Link>
@@ -377,7 +377,7 @@ export function Footer() {
                   </div>
                   <Link
                     href="/track-order"
-                    className="inline-flex items-center justify-center min-w-[148px] px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#0f766e] via-[#2b7a78] to-[#dc5a38] text-white text-xs font-bold tracking-wide shadow-sm hover:brightness-110 active:scale-[0.98] transition-all"
+                    className="inline-flex items-center justify-center min-w-[148px] px-5 py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs font-bold tracking-wide shadow-sm hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white active:scale-[0.98] transition-all"
                   >
                     {isBn ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'}
                   </Link>

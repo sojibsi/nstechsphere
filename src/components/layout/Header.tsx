@@ -661,7 +661,7 @@ export function Header({
         ref={dockWrapperRef}
         onMouseLeave={scheduleCloseHoverMenu}
         onMouseEnter={cancelCloseHoverMenu}
-        className="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1040px]"
+        className="fixed bottom-[3px] sm:bottom-1.5 lg:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1040px]"
       >
         {/* Soft Backdrop only for Mobile Drawer */}
         {activeMenu === 'mobile-menu' && (
