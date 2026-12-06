@@ -27,7 +27,7 @@ import {
   AlertCircle,
   HelpCircle,
   Truck,
-  Zap,
+  Link2,
   ExternalLink,
 } from 'lucide-react';
 
@@ -610,7 +610,7 @@ export default function AdminProductsPage() {
           {quickLandingToast && (
           <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-200">
-              <Zap className="w-4 h-4 shrink-0" />
+              <Link2 className="w-4 h-4 shrink-0" />
               <span>
                 Ad Landing Page ready for <strong>{quickLandingToast.productName}</strong>! Short link copied:{' '}
                 <code className="px-1.5 py-0.5 rounded bg-white dark:bg-black font-mono">
@@ -874,7 +874,7 @@ export default function AdminProductsPage() {
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-[10px] font-extrabold transition-colors disabled:opacity-40"
                           title="1-Click Create Meta/Google Ads Landing Page"
                         >
-                          <Zap className="w-3 h-3" />
+                          <Link2 className="w-3 h-3" />
                           <span>Ad Page</span>
                         </button>
                         <button

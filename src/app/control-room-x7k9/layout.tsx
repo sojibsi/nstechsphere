@@ -33,7 +33,7 @@ import {
   EyeOff,
   AlertCircle,
   KeyRound,
-  Zap,
+  LayoutTemplate,
 } from 'lucide-react';
 
 export default function AdminLayout({
@@ -254,7 +254,7 @@ export default function AdminLayout({
       title: 'COMMERCE & ORDERS',
       items: [
         { label: 'Orders & Sales', href: `${adminBase}/orders`, icon: ShoppingBag },
-        { label: 'Landing Pages (Ads)', href: `${adminBase}/landing-pages`, icon: Zap },
+        { label: 'Landing Pages (Ads)', href: `${adminBase}/landing-pages`, icon: LayoutTemplate },
         { label: 'Customers', href: `${adminBase}/customers`, icon: Users },
         { label: 'Support Messages', href: `${adminBase}/messages`, icon: Mail },
         { label: 'Coupons & Promos', href: `${adminBase}/coupons`, icon: Tag },

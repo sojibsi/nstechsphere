@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { LandingPage, Product } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import {
-  Zap,
+  LayoutTemplate,
   Copy,
   Check,
   ExternalLink,
@@ -247,7 +247,7 @@ export default function AdminLandingPagesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-neutral-200 dark:border-neutral-800">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-foreground mb-2">
-            <Zap className="w-3.5 h-3.5" />
+            <LayoutTemplate className="w-3.5 h-3.5" />
             <span>Meta &amp; Google Ads High-Converting Funnel Builder</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
@@ -380,7 +380,7 @@ export default function AdminLandingPagesPage() {
             {isCreating ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Zap className="w-4 h-4" />
+              <Plus className="w-4 h-4" />
             )}
             <span>1-Click Create Landing Page</span>
           </button>
@@ -445,7 +445,7 @@ export default function AdminLandingPagesPage() {
           </div>
         ) : filteredPages.length === 0 ? (
           <div className="py-16 text-center space-y-2 px-4">
-            <Zap className="w-10 h-10 mx-auto text-neutral-300" />
+            <LayoutTemplate className="w-10 h-10 mx-auto text-neutral-300" />
             <div className="text-sm font-bold text-foreground">No ad landing pages created yet</div>
             <p className="text-xs text-neutral-400 max-w-md mx-auto">
               Pick any product above and click &quot;1-Click Create Landing Page&quot; to instantly launch a standalone, short-URL conversion page for your Meta &amp; Google Ads.
