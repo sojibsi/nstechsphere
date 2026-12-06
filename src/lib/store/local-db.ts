@@ -1840,7 +1840,120 @@ class LocalDatabase {
     const order = this.orders.find((o) => o.id === orderId);
     if (!order) return false;
     order.tracking_number = trackingNumber;
+    order.updated_at = new Date().toISOString();
     return true;
+  }
+
+  updateOrderDetails(
+    orderId: string,
+    updates: {
+      customer_name?: string;
+      customer_email?: string;
+      customer_phone?: string;
+      division?: string;
+      district?: string;
+      area?: string;
+      full_address?: string;
+      order_notes?: string;
+      internal_notes?: string;
+      payment_method?: Order['payment_method'];
+      payment_status?: PaymentStatus;
+      order_status?: OrderStatus;
+      tracking_number?: string;
+      shipping_charge?: number;
+      discount?: number;
+      items?: {
+        id?: string;
+        product_id?: string;
+        variant_id?: string;
+        product_name: string;
+        variant_name?: string;
+        sku?: string;
+        unit_price: number;
+        quantity: number;
+        image_url?: string;
+      }[];
+    }
+  ): Order | null {
+    const order = this.orders.find((o) => o.id === orderId || o.order_number === orderId);
+    if (!order) return null;
+
+    const previousTotal = order.grand_total;
+
+    if (updates.customer_name !== undefined) order.customer_name = updates.customer_name.trim();
+    if (updates.customer_email !== undefined) {
+      const cleanedEmail = updates.customer_email.trim();
+      order.customer_email = cleanedEmail || undefined;
+    }
+    if (updates.customer_phone !== undefined) order.customer_phone = updates.customer_phone.trim();
+    if (updates.division !== undefined) order.division = updates.division.trim();
+    if (updates.district !== undefined) order.district = updates.district.trim();
+    if (updates.area !== undefined) order.area = updates.area.trim();
+    if (updates.full_address !== undefined) order.full_address = updates.full_address.trim();
+    if (updates.order_notes !== undefined) {
+      const cleanedNotes = updates.order_notes.trim();
+      order.order_notes = cleanedNotes || undefined;
+    }
+    if (updates.internal_notes !== undefined) {
+      const cleanedInternal = updates.internal_notes.trim();
+      order.internal_notes = cleanedInternal || undefined;
+    }
+    if (updates.payment_method !== undefined) order.payment_method = updates.payment_method;
+    if (updates.payment_status !== undefined) order.payment_status = updates.payment_status;
+    if (updates.order_status !== undefined) order.order_status = updates.order_status;
+    if (updates.tracking_number !== undefined) {
+      const cleanedTracking = updates.tracking_number.trim();
+      order.tracking_number = cleanedTracking || undefined;
+    }
+
+    if (Array.isArray(updates.items) && updates.items.length > 0) {
+      const normalizedItems: Order['items'] = updates.items.map((item, idx) => {
+        const unitPrice = Math.max(0, Number(item.unit_price) || 0);
+        const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
+        const totalPrice = Math.round(unitPrice * qty * 100) / 100;
+        return {
+          id: item.id?.trim() || `oi-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          order_id: order.id,
+          product_id: item.product_id?.trim() || 'custom-item',
+          variant_id: item.variant_id?.trim() || undefined,
+          product_name: item.product_name.trim(),
+          variant_name: item.variant_name?.trim() || undefined,
+          sku: item.sku?.trim() || 'CUSTOM',
+          unit_price: unitPrice,
+          quantity: qty,
+          total_price: totalPrice,
+          image_url: item.image_url?.trim() || undefined,
+        };
+      });
+      order.items = normalizedItems;
+      order.subtotal = Math.round(
+        normalizedItems.reduce((sum, item) => sum + item.total_price, 0) * 100
+      ) / 100;
+    }
+
+    if (updates.shipping_charge !== undefined) {
+      order.shipping_charge = Math.max(0, Math.round((Number(updates.shipping_charge) || 0) * 100) / 100);
+    }
+
+    if (updates.discount !== undefined) {
+      order.discount = Math.max(0, Math.round((Number(updates.discount) || 0) * 100) / 100);
+    }
+
+    order.grand_total = Math.max(
+      0,
+      Math.round((order.subtotal - order.discount + order.shipping_charge) * 100) / 100
+    );
+    order.updated_at = new Date().toISOString();
+
+    this.logActivity('admin@nstechsphere.store', 'UPDATE_ORDER_DETAILS', 'ORDER', order.order_number, {
+      previous_total: previousTotal,
+      new_total: order.grand_total,
+      customer_name: order.customer_name,
+      customer_phone: order.customer_phone,
+      items_count: order.items.length,
+    });
+
+    return order;
   }
 
   deleteOrder(id: string): boolean {

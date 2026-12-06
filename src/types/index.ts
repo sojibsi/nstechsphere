@@ -216,6 +216,7 @@ export interface Order {
   tracking_number?: string;
   internal_notes?: string;
   client_ip?: string;
+  updated_at?: string;
   created_at: string;
   items: OrderItem[];
 }
