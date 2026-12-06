@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 import { syncOrderToGoogleSheet } from '@/lib/services/google-sheets';
 import { getSessionCustomerId } from '@/lib/auth/customer-auth';
+import { requireAdmin } from '@/lib/auth/admin-auth';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
+import { validateOrderAntiFraud } from '@/lib/security/anti-fraud';
 import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
@@ -17,32 +20,42 @@ const NO_STORE_HEADERS = {
 const OrderItemSchema = z.object({
   productId: z.string().min(1),
   variantId: z.string().optional(),
-  quantity: z.number().int().positive(),
+  quantity: z.number().int().positive().max(25),
 });
 
 const CreateOrderSchema = z.object({
-  customer_name: z.string().min(2, 'Name must be at least 2 characters'),
+  customer_name: z.string().min(2, 'Name must be at least 2 characters').max(100),
   customer_email: z.string().email().optional().or(z.literal('')),
-  customer_phone: z.string().min(10, 'Valid phone number required'),
-  division: z.string().min(1, 'Division is required'),
-  district: z.string().min(1, 'District is required'),
-  area: z.string().min(1, 'Area is required'),
-  full_address: z.string().min(5, 'Full street address is required'),
-  order_notes: z.string().optional(),
+  customer_phone: z.string().min(10, 'Valid phone number required').max(20),
+  division: z.string().min(1, 'Division is required').max(80),
+  district: z.string().min(1, 'District is required').max(80),
+  area: z.string().min(1, 'Area is required').max(100),
+  full_address: z.string().min(5, 'Full street address is required').max(300),
+  order_notes: z.string().max(400).optional(),
   payment_method: z.enum(['cod', 'bkash', 'nagad', 'sslcommerz']),
   delivery_zone: z.enum(['inside_dhaka', 'outside_dhaka']),
-  items: z.array(OrderItemSchema).min(1, 'Cart cannot be empty'),
-  couponCode: z.string().optional(),
-  landing_page_id: z.string().optional(),
+  items: z.array(OrderItemSchema).min(1, 'Cart cannot be empty').max(20),
+  couponCode: z.string().max(40).optional(),
+  landing_page_id: z.string().max(80).optional(),
+  website_url: z.string().optional(), // Invisible honeypot trap
+  form_loaded_at: z.number().optional(), // Human speed guard
 });
 
 export async function GET(request: Request) {
   try {
-    await db.sync(['orders'], { force: true });
     const { searchParams } = new URL(request.url);
     const orderNumber = searchParams.get('number')?.trim();
     const phone = searchParams.get('phone')?.trim();
 
+    // Listing ALL orders requires verified Super Admin authentication!
+    if (!orderNumber && !phone) {
+      const denied = await requireAdmin();
+      if (denied) return denied;
+      await db.sync(['orders'], { force: true });
+      return NextResponse.json(db.getOrders(), { headers: NO_STORE_HEADERS });
+    }
+
+    await db.sync(['orders'], { force: true });
     const cleanPhone = (p: string) => {
       let cleaned = p.replace(/[^0-9]/g, '');
       if (cleaned.startsWith('880')) cleaned = cleaned.slice(2);
@@ -51,45 +64,40 @@ export async function GET(request: Request) {
       return cleaned;
     };
 
-    if (orderNumber || phone) {
-      const orders = db.getOrders();
-      let matchedOrder = undefined;
+    const orders = db.getOrders();
+    let matchedOrder = undefined;
 
-      if (orderNumber && phone) {
-        const targetCleanPhone = cleanPhone(phone);
-        matchedOrder = orders.find(
-          (o) =>
-            o.order_number.toUpperCase() === orderNumber.toUpperCase() &&
-            cleanPhone(o.customer_phone) === targetCleanPhone
-        );
-        if (!matchedOrder) {
-          matchedOrder = orders.find(
-            (o) => o.order_number.toUpperCase() === orderNumber.toUpperCase()
-          );
-        }
-      } else if (orderNumber) {
+    if (orderNumber && phone) {
+      const targetCleanPhone = cleanPhone(phone);
+      matchedOrder = orders.find(
+        (o) =>
+          o.order_number.toUpperCase() === orderNumber.toUpperCase() &&
+          cleanPhone(o.customer_phone) === targetCleanPhone
+      );
+      if (!matchedOrder) {
         matchedOrder = orders.find(
           (o) => o.order_number.toUpperCase() === orderNumber.toUpperCase()
         );
-      } else if (phone) {
-        const targetCleanPhone = cleanPhone(phone);
-        matchedOrder = orders
-          .filter((o) => cleanPhone(o.customer_phone) === targetCleanPhone)
-          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0];
       }
-
-      if (!matchedOrder) {
-        return NextResponse.json(
-          { error: 'Order not found with provided details' },
-          { status: 404, headers: NO_STORE_HEADERS }
-        );
-      }
-      return NextResponse.json(matchedOrder, { headers: NO_STORE_HEADERS });
+    } else if (orderNumber) {
+      matchedOrder = orders.find(
+        (o) => o.order_number.toUpperCase() === orderNumber.toUpperCase()
+      );
+    } else if (phone) {
+      const targetCleanPhone = cleanPhone(phone);
+      matchedOrder = orders
+        .filter((o) => cleanPhone(o.customer_phone) === targetCleanPhone)
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0];
     }
 
-    const orders = db.getOrders();
-    return NextResponse.json(orders, { headers: NO_STORE_HEADERS });
-  } catch (error) {
+    if (!matchedOrder) {
+      return NextResponse.json(
+        { error: 'Order not found with provided details' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
+    return NextResponse.json(matchedOrder, { headers: NO_STORE_HEADERS });
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch orders' },
       { status: 500, headers: NO_STORE_HEADERS }
@@ -99,13 +107,49 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+
+    // Layer 1: IP-based Rate Limiting (max 3 orders per 15 min per IP)
+    const rl = checkRateLimit(`order-create:${clientIp}`, 3, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            'এই ডিভাইস থেকে অল্প সময়ে অনেকগুলো অর্ডার চেষ্টা করা হয়েছে। অনুগ্রহ করে ১৫ মিনিট পর আবার চেষ্টা করুন অথবা আমাদের কল করুন।',
+        },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const json = await request.json();
     const validated = CreateOrderSchema.safeParse(json);
 
     if (!validated.success) {
       return NextResponse.json(
-        { error: 'Validation failed', details: validated.error.format() },
+        { error: 'অনুগ্রহ করে সকল তথ্য সঠিকভাবে পূরণ করুন।', details: validated.error.format() },
         { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    // Sync orders & settings for real-time Anti-Fake-Order verification
+    await db.sync(['orders', 'settings'], { force: true });
+    const antiFraudCfg = db.getSettings().anti_fraud;
+    const fraudResult = validateOrderAntiFraud({
+      customer_name: validated.data.customer_name,
+      customer_phone: validated.data.customer_phone,
+      full_address: validated.data.full_address,
+      honeypot: validated.data.website_url,
+      form_loaded_at: validated.data.form_loaded_at,
+      existingOrders: db.getOrders(),
+      blockedPhones: antiFraudCfg?.blocked_phones || [],
+      cooldownMinutes: antiFraudCfg?.cooldown_minutes ?? 30,
+      maxPendingPerPhone: antiFraudCfg?.max_pending_per_phone ?? 2,
+    });
+
+    if (!fraudResult.allowed) {
+      return NextResponse.json(
+        { error: fraudResult.error || 'অর্ডার যাচাই ব্যর্থ হয়েছে।' },
+        { status: fraudResult.statusCode || 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -133,26 +177,25 @@ export async function POST(request: Request) {
       writeCols.push('landing_pages');
     }
 
-    const order = await db.atomicMutate(
-      'orders',
-      readCols,
-      writeCols,
-      () => {
-        const created = db.createOrder({
-          ...validated.data,
-          user_id: customerId || undefined,
-        });
-        if (customerId) {
-          db.recordCustomerActivity(
-            customerId,
-            'ORDER',
-            `Placed order #${created.order_number} (৳${created.grand_total})`,
-            hasLandingPage ? '/p' : '/checkout'
-          );
-        }
-        return created;
+    const { website_url: _hp, form_loaded_at: _fla, ...cleanOrderInput } = validated.data;
+
+    const order = await db.atomicMutate('orders', readCols, writeCols, () => {
+      const created = db.createOrder({
+        ...cleanOrderInput,
+        customer_phone: fraudResult.normalizedPhone,
+        client_ip: clientIp,
+        user_id: customerId || undefined,
+      });
+      if (customerId) {
+        db.recordCustomerActivity(
+          customerId,
+          'ORDER',
+          `Placed order #${created.order_number} (৳${created.grand_total})`,
+          hasLandingPage ? '/p' : '/checkout'
+        );
       }
-    );
+      return created;
+    });
 
     try {
       const settings = db.getSettings();
@@ -173,6 +216,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { action, ids, updates } = body || {};

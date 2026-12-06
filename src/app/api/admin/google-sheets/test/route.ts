@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { testGoogleSheetsWebhook } from '@/lib/services/google-sheets';
+import { requireAdmin } from '@/lib/auth/admin-auth';
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const json = await request.json();
     const { webhookUrl, sheetName } = json;

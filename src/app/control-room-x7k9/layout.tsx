@@ -55,20 +55,22 @@ export default function AdminLayout({
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  // Check existing session on mount
+  // Verify real server-side HttpOnly HMAC session cookie on mount
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('ns_admin_auth');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.token && parsed?.email) {
+    fetch('/api/admin/login', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((data) => {
+        if (data?.authenticated && data?.adminEmail) {
           setIsAuthenticated(true);
-          setAdminEmail(parsed.email);
-          return;
+          setAdminEmail(data.adminEmail);
+        } else {
+          try {
+            localStorage.removeItem('ns_admin_auth');
+          } catch {}
+          setIsAuthenticated(false);
         }
-      }
-    } catch {}
-    setIsAuthenticated(false);
+      })
+      .catch(() => setIsAuthenticated(false));
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -86,12 +88,9 @@ export default function AdminLayout({
       const data = await res.json();
 
       if (res.ok && data.success) {
-        localStorage.setItem(
-          'ns_admin_auth',
-          JSON.stringify({ token: data.token, email: data.adminEmail })
-        );
         setAdminEmail(data.adminEmail);
         setIsAuthenticated(true);
+        setInputPassword('');
       } else {
         setLoginError(data.message || 'Authentication failed. Incorrect email or password.');
       }
@@ -102,8 +101,9 @@ export default function AdminLayout({
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     try {
+      await fetch('/api/admin/login', { method: 'DELETE' });
       localStorage.removeItem('ns_admin_auth');
     } catch {}
     setIsAuthenticated(false);

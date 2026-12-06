@@ -64,6 +64,8 @@ export function LandingPageClient({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const formLoadedAtRef = useRef<number>(Date.now());
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const [isOrderSectionVisible, setIsOrderSectionVisible] = useState(false);
   const [hasTrackedCheckoutStart, setHasTrackedCheckoutStart] = useState(false);
@@ -210,6 +212,8 @@ export function LandingPageClient({
           payment_method: 'cod',
           delivery_zone: deliveryZone,
           landing_page_id: landingPage.id,
+          website_url: honeypot,
+          form_loaded_at: formLoadedAtRef.current,
           items: [
             {
               productId: product.id,
@@ -751,6 +755,17 @@ export function LandingPageClient({
           )}
 
           <form onSubmit={handleSubmitOrder} onFocus={trackInitiateCheckout} className="space-y-5">
+            {/* Invisible Anti-Bot Honeypot Trap */}
+            <input
+              type="text"
+              name="website_url"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only absolute -left-[9999px] opacity-0 pointer-events-none"
+            />
             {/* Selected Product & Quantity Selector */}
             <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">

@@ -45,6 +45,11 @@ export interface WebsiteSettings {
     google_analytics_id?: string;
     bing_site_verification?: string;
   };
+  anti_fraud?: {
+    blocked_phones: string[];
+    cooldown_minutes?: number;
+    max_pending_per_phone?: number;
+  };
   google_sheets?: GoogleSheetsSettings;
 }
 
@@ -210,6 +215,7 @@ export interface Order {
   payment_method: PaymentMethod;
   tracking_number?: string;
   internal_notes?: string;
+  client_ip?: string;
   created_at: string;
   items: OrderItem[];
 }

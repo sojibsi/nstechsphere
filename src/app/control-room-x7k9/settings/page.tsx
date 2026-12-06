@@ -35,6 +35,7 @@ export default function AdminSettingsPage() {
   const [isTestingWebhook, setIsTestingWebhook] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [newBlockedPhone, setNewBlockedPhone] = useState('');
 
   const handleCopyScript = () => {
     navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_CODE);
@@ -700,6 +701,140 @@ export default function AdminSettingsPage() {
                 https://nstechsphere.store/api/feeds/google-shopping.xml
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* 4.6 Anti-Fake-Order Shield & Blocked Phone Blacklist */}
+        <div className="p-6 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 space-y-4 shadow-sm">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Anti-Fake-Order Shield &amp; Phone Blacklist
+            </h2>
+            <p className="text-[11px] text-neutral-400 mt-0.5">
+              Protects your checkout &amp; ad landing pages against fake COD orders, spam bots, invalid mobile numbers, and repeat pranksters.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                Same-Phone Repeat Order Cooldown (Minutes)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="1440"
+                value={settings.anti_fraud?.cooldown_minutes ?? 30}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    anti_fraud: {
+                      blocked_phones: settings.anti_fraud?.blocked_phones || [],
+                      max_pending_per_phone: settings.anti_fraud?.max_pending_per_phone ?? 2,
+                      cooldown_minutes: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-neutral-500 block mb-1">
+                Max Active Pending Orders per Phone (24h)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="20"
+                value={settings.anti_fraud?.max_pending_per_phone ?? 2}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    anti_fraud: {
+                      blocked_phones: settings.anti_fraud?.blocked_phones || [],
+                      cooldown_minutes: settings.anti_fraud?.cooldown_minutes ?? 30,
+                      max_pending_per_phone: Math.max(1, Number(e.target.value) || 2),
+                    },
+                  })
+                }
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2.5 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+            <label className="text-xs font-semibold text-neutral-500 block">
+              Permanently Blocked Phone Numbers (Fake Order Blacklist)
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="tel"
+                value={newBlockedPhone}
+                onChange={(e) => setNewBlockedPhone(e.target.value)}
+                placeholder="e.g. 017XXXXXXXX"
+                className="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none font-mono"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const digits = newBlockedPhone.replace(/[^0-9]/g, '');
+                  const clean = digits.startsWith('8801') && digits.length === 13 ? `0${digits.slice(3)}` : digits;
+                  if (clean.length < 10) return;
+                  const existing = settings.anti_fraud?.blocked_phones || [];
+                  if (!existing.includes(clean)) {
+                    setSettings({
+                      ...settings,
+                      anti_fraud: {
+                        cooldown_minutes: settings.anti_fraud?.cooldown_minutes ?? 30,
+                        max_pending_per_phone: settings.anti_fraud?.max_pending_per_phone ?? 2,
+                        blocked_phones: [...existing, clean],
+                      },
+                    });
+                  }
+                  setNewBlockedPhone('');
+                }}
+                className="px-4 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold shrink-0"
+              >
+                + Block Number
+              </button>
+            </div>
+
+            {(settings.anti_fraud?.blocked_phones || []).length > 0 ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {(settings.anti_fraud?.blocked_phones || []).map((phone) => (
+                  <span
+                    key={phone}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 text-xs font-mono font-bold"
+                  >
+                    <span>{phone}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettings({
+                          ...settings,
+                          anti_fraud: {
+                            cooldown_minutes: settings.anti_fraud?.cooldown_minutes ?? 30,
+                            max_pending_per_phone: settings.anti_fraud?.max_pending_per_phone ?? 2,
+                            blocked_phones: (settings.anti_fraud?.blocked_phones || []).filter(
+                              (p) => p !== phone
+                            ),
+                          },
+                        })
+                      }
+                      className="text-red-500 hover:text-red-800 font-black"
+                      title="Remove from blacklist"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-neutral-400">
+                No phone numbers blocked yet. You can also block any fake orderer in 1 click directly from the Orders page.
+              </p>
+            )}
           </div>
         </div>
 

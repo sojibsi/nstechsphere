@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
+import { requireAdmin } from '@/lib/auth/admin-auth';
 import {
   isCustomerOnline,
   normalizeEmail,
@@ -18,6 +19,8 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await db.sync(['customers', 'orders', 'reviews'], { force: true });
 

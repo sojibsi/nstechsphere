@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context/app-context';
 import { formatPrice } from '@/lib/utils';
@@ -35,6 +35,8 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'bkash' | 'nagad' | 'sslcommerz'>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const formLoadedAtRef = useRef<number>(Date.now());
 
   // Auto-fill checkout details when a customer is signed in
   useEffect(() => {
@@ -104,6 +106,8 @@ export default function CheckoutPage() {
         payment_method: paymentMethod,
         delivery_zone: deliveryZone,
         couponCode: cart.couponCode,
+        website_url: honeypot,
+        form_loaded_at: formLoadedAtRef.current,
         items: cart.items.map((i) => ({
           productId: i.productId,
           variantId: i.variantId,
@@ -175,6 +179,17 @@ export default function CheckoutPage() {
       )}
 
       <form onSubmit={handleSubmitOrder}>
+        {/* Invisible Anti-Bot Honeypot Trap */}
+        <input
+          type="text"
+          name="website_url"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only absolute -left-[9999px] opacity-0 pointer-events-none"
+        />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Shipping & Delivery Details */}
           <div className="lg:col-span-2 space-y-6">

@@ -5,6 +5,7 @@ import {
   normalizeEmail,
   normalizePhone,
 } from '@/lib/auth/customer-auth';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -18,6 +19,15 @@ const NO_STORE_HEADERS = {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`cust-forgot:${ip}`, 8, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many reset attempts. Please try again after 15 minutes.' },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const body = await request.json().catch(() => ({}));
     const action = String(body.action ?? 'request');
     const email = normalizeEmail(String(body.email ?? ''));

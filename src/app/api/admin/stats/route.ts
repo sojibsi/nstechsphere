@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 import { isCustomerOnline, toPublicCustomer } from '@/lib/auth/customer-auth';
+import { requireAdmin } from '@/lib/auth/admin-auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -10,6 +11,8 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await db.sync(['orders', 'products', 'categories', 'coupons', 'customers'], { force: true });
     const orders = db.getOrders();

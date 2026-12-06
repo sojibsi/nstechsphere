@@ -1000,6 +1000,19 @@ class LocalDatabase {
               google_analytics_id: value.seo?.google_analytics_id || '',
               bing_site_verification: value.seo?.bing_site_verification || '',
             },
+            anti_fraud: {
+              blocked_phones: Array.isArray(value.anti_fraud?.blocked_phones)
+                ? value.anti_fraud.blocked_phones
+                : [],
+              cooldown_minutes:
+                typeof value.anti_fraud?.cooldown_minutes === 'number'
+                  ? value.anti_fraud.cooldown_minutes
+                  : 30,
+              max_pending_per_phone:
+                typeof value.anti_fraud?.max_pending_per_phone === 'number'
+                  ? value.anti_fraud.max_pending_per_phone
+                  : 2,
+            },
             google_sheets: {
               ...initialSettings.google_sheets!,
               ...(value.google_sheets || {}),
@@ -1684,6 +1697,7 @@ class LocalDatabase {
     }[];
     couponCode?: string;
     landing_page_id?: string;
+    client_ip?: string;
   }): Order {
     let subtotal = 0;
     let allFreeDelivery = true;
@@ -1787,6 +1801,7 @@ class LocalDatabase {
       order_status: 'pending',
       payment_status: 'unpaid',
       payment_method: orderData.payment_method,
+      client_ip: orderData.client_ip,
       created_at: new Date().toISOString(),
       items: orderItems,
     };
@@ -1948,6 +1963,12 @@ class LocalDatabase {
     return this.settings;
   }
 
+  getPublicSettings(): WebsiteSettings {
+    // Never expose admin credentials (security.admin_password / admin_email) in public responses
+    const { security: _strippedSecurity, ...safeSettings } = this.settings;
+    return safeSettings;
+  }
+
   updateSettings(newSettings: Partial<WebsiteSettings>): WebsiteSettings {
     this.settings = {
       ...this.settings,
@@ -1966,6 +1987,12 @@ class LocalDatabase {
         google_analytics_id: this.settings.seo?.google_analytics_id || '',
         bing_site_verification: this.settings.seo?.bing_site_verification || '',
         ...(newSettings.seo || {}),
+      },
+      anti_fraud: {
+        blocked_phones: this.settings.anti_fraud?.blocked_phones || [],
+        cooldown_minutes: this.settings.anti_fraud?.cooldown_minutes ?? 30,
+        max_pending_per_phone: this.settings.anti_fraud?.max_pending_per_phone ?? 2,
+        ...(newSettings.anti_fraud || {}),
       },
       google_sheets: {
         enabled: this.settings.google_sheets?.enabled ?? false,

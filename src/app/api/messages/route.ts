@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
+import { requireAdmin } from '@/lib/auth/admin-auth';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -12,6 +14,9 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     await db.sync(['messages'], { force: true });
     return NextResponse.json(db.getMessages(), { headers: NO_STORE_HEADERS });
@@ -25,6 +30,15 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`support-msg:${ip}`, 5, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many messages sent. Please wait a few minutes and try again.' },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const body = await request.json();
     const customerName = String(body?.customer_name || body?.name || '').trim();
     const customerPhone = String(body?.customer_phone || body?.phone || '').trim();
@@ -58,6 +72,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { action, ids, updates } = body || {};

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
+import { requireAdmin } from '@/lib/auth/admin-auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -12,6 +13,9 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     await db.sync(['landing_pages', 'products'], { force: true });
     const pages = db.getLandingPages();
@@ -48,6 +52,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json().catch(() => ({}));
     const productId = String(body.productId || body.product_id || '').trim();

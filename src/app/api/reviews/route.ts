@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 import { getSessionCustomerId } from '@/lib/auth/customer-auth';
+import { requireAdmin } from '@/lib/auth/admin-auth';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -37,6 +39,15 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`review-post:${ip}`, 6, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many reviews submitted. Please wait a few minutes.' },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const { productId, customerName, rating, comment } = await request.json();
     const customerId = await getSessionCustomerId();
 
@@ -87,6 +98,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { action, ids, updates } = body || {};

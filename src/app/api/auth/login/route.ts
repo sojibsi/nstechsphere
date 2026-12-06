@@ -6,6 +6,7 @@ import {
   toPublicCustomer,
   verifyPassword,
 } from '@/lib/auth/customer-auth';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -19,6 +20,15 @@ const NO_STORE_HEADERS = {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`cust-login:${ip}`, 12, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many login attempts. Please wait a few minutes and try again.' },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const body = await request.json().catch(() => ({}));
     const identifier = String(body.identifier ?? body.email ?? body.phone ?? '').trim();
     const password = String(body.password ?? '');

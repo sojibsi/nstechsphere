@@ -112,6 +112,7 @@ export default async function RootLayout({
 }>) {
   await db.sync(['settings', 'categories', 'brands']);
   const settings = db.getSettings();
+  const publicSettings = db.getPublicSettings();
   const categories = db.getCategories();
   const brands = db.getBrands();
 
@@ -223,7 +224,7 @@ export default async function RootLayout({
             alt=""
           />
         </noscript>
-        <AppProvider initialSettings={settings}>
+        <AppProvider initialSettings={publicSettings}>
           <MetaPixelTracker />
           <StorefrontShell initialCategories={categories} initialBrands={brands}>
             {children}

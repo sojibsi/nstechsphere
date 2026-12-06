@@ -18,7 +18,16 @@ import {
   FileSpreadsheet,
   RefreshCw,
   Trash2,
+  ShieldBan,
+  ShieldCheck,
 } from 'lucide-react';
+
+function normalizePhoneShort(raw: string): string {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (digits.startsWith('8801') && digits.length === 13) return `0${digits.slice(3)}`;
+  if (digits.startsWith('1') && digits.length === 10) return `0${digits}`;
+  return digits;
+}
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -29,13 +38,60 @@ export default function AdminOrdersPage() {
   const [isSyncingSheet, setIsSyncingSheet] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+  const [blockedPhones, setBlockedPhones] = useState<string[]>([]);
+  const [antiFraudMeta, setAntiFraudMeta] = useState<{
+    cooldown_minutes?: number;
+    max_pending_per_phone?: number;
+  }>({});
 
   const loadOrders = () => {
     setIsLoading(true);
-    fetch(`/api/orders?_t=${Date.now()}`, { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setOrders(Array.isArray(data) ? data : []))
+    Promise.all([
+      fetch(`/api/orders?_t=${Date.now()}`, { cache: 'no-store' }).then((res) =>
+        res.ok ? res.json() : []
+      ),
+      fetch(`/api/settings?_t=${Date.now()}`, { cache: 'no-store' }).then((res) =>
+        res.ok ? res.json() : null
+      ),
+    ])
+      .then(([ordersData, settingsData]) => {
+        setOrders(Array.isArray(ordersData) ? ordersData : []);
+        if (settingsData?.anti_fraud) {
+          setBlockedPhones(
+            Array.isArray(settingsData.anti_fraud.blocked_phones)
+              ? settingsData.anti_fraud.blocked_phones
+              : []
+          );
+          setAntiFraudMeta({
+            cooldown_minutes: settingsData.anti_fraud.cooldown_minutes,
+            max_pending_per_phone: settingsData.anti_fraud.max_pending_per_phone,
+          });
+        }
+      })
       .finally(() => setIsLoading(false));
+  };
+
+  const handleToggleBlockPhone = async (rawPhone: string) => {
+    const clean = normalizePhoneShort(rawPhone);
+    if (!clean) return;
+    const isAlreadyBlocked = blockedPhones.some((p) => normalizePhoneShort(p) === clean);
+    const nextList = isAlreadyBlocked
+      ? blockedPhones.filter((p) => normalizePhoneShort(p) !== clean)
+      : [...blockedPhones, clean];
+
+    const res = await fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        anti_fraud: {
+          ...antiFraudMeta,
+          blocked_phones: nextList,
+        },
+      }),
+    });
+    if (res.ok) {
+      setBlockedPhones(nextList);
+    }
   };
 
   useEffect(() => {
@@ -381,7 +437,34 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-foreground">{order.customer_name}</div>
-                      <div className="text-[11px] text-neutral-400">{order.customer_phone}</div>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="text-[11px] text-neutral-400 font-mono">
+                          {order.customer_phone}
+                        </span>
+                        {blockedPhones.some(
+                          (p) => normalizePhoneShort(p) === normalizePhoneShort(order.customer_phone)
+                        ) ? (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleBlockPhone(order.customer_phone)}
+                            title="Unblock this phone number"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-[9.5px] font-bold hover:opacity-80"
+                          >
+                            <ShieldCheck className="w-2.5 h-2.5" />
+                            <span>Blocked</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleBlockPhone(order.customer_phone)}
+                            title="Block fake-order phone number permanently"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 text-neutral-400 hover:border-red-400 hover:text-red-600 text-[9.5px] font-bold transition-colors"
+                          >
+                            <ShieldBan className="w-2.5 h-2.5" />
+                            <span>Block</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 font-bold text-foreground">
                       {formatPrice(order.grand_total)}

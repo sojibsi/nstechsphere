@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store/local-db';
 import { ReviewReactionType } from '@/types';
+import { getAuthenticatedAdminEmail, requireAdmin } from '@/lib/auth/admin-auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -21,12 +22,7 @@ export async function POST(
     const { id } = await params;
     const body = await request.json();
     const action = body?.action;
-    const adminToken = request.headers.get('x-admin-token');
-
-    if (adminToken) {
-      await db.sync(['settings']);
-    }
-    const isVerifiedAdmin = db.verifyAdminToken(adminToken);
+    const isVerifiedAdmin = Boolean(await getAuthenticatedAdminEmail());
 
     if (action === 'react') {
       const reactionType = body?.type as ReviewReactionType;
@@ -135,6 +131,9 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -160,6 +159,9 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -185,6 +187,9 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const result = await db.atomicMutate('reviews', [], [], () => {
