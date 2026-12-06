@@ -318,6 +318,27 @@ export interface PublicCustomer {
   updated_at: string;
 }
 
+export interface LandingPage {
+  id: string;
+  slug: string;
+  product_id: string;
+  headline: string;
+  subheadline: string;
+  offer_badge: string;
+  offer_price?: number | null;
+  regular_price_override?: number | null;
+  free_delivery: boolean;
+  delivery_banner_text: string;
+  cta_text: string;
+  highlights: string[];
+  countdown_minutes: number;
+  is_active: boolean;
+  views_count: number;
+  orders_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface StaticPage {
   id: string;
   title: string;

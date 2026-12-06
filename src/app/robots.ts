@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/', '/api/feeds/'],
         disallow: [
           `${adminRoute}/`,
+          '/p/',
           '/account',
           '/account/',
           '/cart',

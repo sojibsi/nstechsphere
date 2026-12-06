@@ -33,6 +33,7 @@ const CreateOrderSchema = z.object({
   delivery_zone: z.enum(['inside_dhaka', 'outside_dhaka']),
   items: z.array(OrderItemSchema).min(1, 'Cart cannot be empty'),
   couponCode: z.string().optional(),
+  landing_page_id: z.string().optional(),
 });
 
 export async function GET(request: Request) {
@@ -109,13 +110,33 @@ export async function POST(request: Request) {
     }
 
     const customerId = await getSessionCustomerId();
+    const hasLandingPage = Boolean(validated.data.landing_page_id);
+
+    const readCols: (
+      | 'products'
+      | 'coupons'
+      | 'settings'
+      | 'logs'
+      | 'customers'
+      | 'landing_pages'
+    )[] = ['products', 'coupons', 'settings', 'logs'];
+    const writeCols: ('products' | 'logs' | 'customers' | 'landing_pages')[] = [
+      'products',
+      'logs',
+    ];
+    if (customerId) {
+      readCols.push('customers');
+      writeCols.push('customers');
+    }
+    if (hasLandingPage) {
+      readCols.push('landing_pages');
+      writeCols.push('landing_pages');
+    }
 
     const order = await db.atomicMutate(
       'orders',
-      customerId
-        ? ['products', 'coupons', 'settings', 'logs', 'customers']
-        : ['products', 'coupons', 'settings', 'logs'],
-      customerId ? ['products', 'logs', 'customers'] : ['products', 'logs'],
+      readCols,
+      writeCols,
       () => {
         const created = db.createOrder({
           ...validated.data,
@@ -126,7 +147,7 @@ export async function POST(request: Request) {
             customerId,
             'ORDER',
             `Placed order #${created.order_number} (৳${created.grand_total})`,
-            '/checkout'
+            hasLandingPage ? '/p' : '/checkout'
           );
         }
         return created;

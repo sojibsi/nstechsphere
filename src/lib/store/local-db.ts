@@ -35,7 +35,8 @@ export type StoreCollection =
   | 'settings'
   | 'logs'
   | 'messages'
-  | 'customers';
+  | 'customers'
+  | 'landing_pages';
 
 const ALL_COLLECTIONS: StoreCollection[] = [
   'products',
@@ -50,6 +51,7 @@ const ALL_COLLECTIONS: StoreCollection[] = [
   'logs',
   'messages',
   'customers',
+  'landing_pages',
 ];
 
 const COLLECTION_KEYS: Record<StoreCollection, string> = {
@@ -65,6 +67,7 @@ const COLLECTION_KEYS: Record<StoreCollection, string> = {
   logs: 'store_logs',
   messages: 'store_messages',
   customers: 'store_customers',
+  landing_pages: 'store_landing_pages',
 };
 
 let cachedSupabaseClient: SupabaseClient | null | undefined = undefined;
@@ -113,6 +116,7 @@ import {
   SupportMessage,
   CustomerAccount,
   CustomerActivityItem,
+  LandingPage,
 } from '@/types';
 import { generateOrderNumber } from '@/lib/utils';
 
@@ -925,6 +929,7 @@ class LocalDatabase {
   private logs: ActivityLog[] = [...initialLogs];
   private messages: SupportMessage[] = [];
   private customers: CustomerAccount[] = [];
+  private landingPages: LandingPage[] = [];
   private settings: WebsiteSettings = { ...initialSettings };
   private lastSyncedAt: Partial<Record<StoreCollection, number>> = {};
   private inflightSyncs: Map<string, Promise<void>> = new Map();
@@ -947,6 +952,7 @@ class LocalDatabase {
       case 'logs': return this.logs;
       case 'messages': return this.messages;
       case 'customers': return this.customers;
+      case 'landing_pages': return this.landingPages;
     }
   }
 
@@ -1009,6 +1015,9 @@ class LocalDatabase {
         break;
       case 'customers':
         if (Array.isArray(value)) this.customers = value;
+        break;
+      case 'landing_pages':
+        if (Array.isArray(value)) this.landingPages = value;
         break;
     }
   }
@@ -1674,17 +1683,21 @@ class LocalDatabase {
       quantity: number;
     }[];
     couponCode?: string;
+    landing_page_id?: string;
   }): Order {
     let subtotal = 0;
     let allFreeDelivery = true;
     const orderItems: Order['items'] = [];
+    const activeLandingPage = orderData.landing_page_id
+      ? this.landingPages.find((lp) => lp.id === orderData.landing_page_id && lp.is_active)
+      : undefined;
 
     // Server-side price calculation and stock validation
     for (const item of orderData.items) {
       const product = this.getProductById(item.productId);
       if (!product) continue;
 
-      if (!product.free_delivery) {
+      if (!product.free_delivery && !activeLandingPage?.free_delivery) {
         allFreeDelivery = false;
       }
 
@@ -1701,6 +1714,13 @@ class LocalDatabase {
           // Deduct variant stock
           variant.stock = Math.max(0, variant.stock - item.quantity);
         }
+      } else if (
+        activeLandingPage &&
+        activeLandingPage.product_id === product.id &&
+        activeLandingPage.offer_price &&
+        activeLandingPage.offer_price > 0
+      ) {
+        unitPrice = activeLandingPage.offer_price;
       }
 
       // Deduct master stock
@@ -1772,9 +1792,14 @@ class LocalDatabase {
     };
 
     this.orders.unshift(newOrder);
+    if (activeLandingPage) {
+      activeLandingPage.orders_count = (activeLandingPage.orders_count || 0) + 1;
+      activeLandingPage.updated_at = new Date().toISOString();
+    }
     this.logActivity(orderData.customer_email || 'guest', 'PLACE_ORDER', 'ORDER', newOrder.order_number, {
       grand_total: grandTotal,
       items_count: orderItems.length,
+      landing_page_slug: activeLandingPage?.slug,
     });
 
     return newOrder;
@@ -2384,6 +2409,191 @@ class LocalDatabase {
     if (!customer) return;
     customer.is_logged_in = false;
     this.recordCustomerActivity(id, 'LOGOUT', 'Signed out of account');
+  }
+
+  // --- Ad Landing Pages (/p/[slug]) ---
+  getLandingPages(): LandingPage[] {
+    return this.landingPages;
+  }
+
+  getLandingPageById(id: string): LandingPage | undefined {
+    return this.landingPages.find((lp) => lp.id === id);
+  }
+
+  getLandingPageBySlug(slug: string): LandingPage | undefined {
+    const clean = slug.trim().toLowerCase();
+    return this.landingPages.find((lp) => lp.slug.toLowerCase() === clean);
+  }
+
+  getLandingPageByProductId(productId: string): LandingPage | undefined {
+    return this.landingPages.find((lp) => lp.product_id === productId);
+  }
+
+  private sanitizeShortSlug(raw: string): string {
+    return raw
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 20);
+  }
+
+  private generateShortLandingSlug(product: Product): string {
+    // Build an ultra-short, memorable 4-8 character slug (e.g. "oraimo", "watch2", "g8k4")
+    const words = (product.name || product.slug || 'deal')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length >= 2);
+
+    const baseRaw = words[0] ? words[0].slice(0, 6) : 'deal';
+    const candidateBase = this.sanitizeShortSlug(baseRaw) || 'deal';
+
+    if (!this.getLandingPageBySlug(candidateBase)) {
+      return candidateBase;
+    }
+
+    // Try short numeric or 2-char alphanumeric suffix
+    for (let i = 1; i <= 99; i++) {
+      const candidate = `${candidateBase}${i}`;
+      if (!this.getLandingPageBySlug(candidate)) return candidate;
+    }
+
+    const randomShort = Math.random().toString(36).slice(2, 6);
+    return `${candidateBase.slice(0, 4)}${randomShort}`;
+  }
+
+  createLandingPageForProduct(
+    productId: string,
+    overrides?: Partial<LandingPage>
+  ): LandingPage {
+    const product = this.getProductById(productId);
+    if (!product) {
+      throw new Error('Selected product not found');
+    }
+
+    const now = new Date().toISOString();
+    let slug = overrides?.slug ? this.sanitizeShortSlug(overrides.slug) : '';
+    if (!slug) {
+      slug = this.generateShortLandingSlug(product);
+    } else if (this.getLandingPageBySlug(slug)) {
+      slug = `${slug}-${Math.random().toString(36).slice(2, 4)}`;
+    }
+
+    const effectiveOfferPrice =
+      overrides?.offer_price !== undefined
+        ? overrides.offer_price
+        : product.sale_price && product.sale_price > 0
+        ? product.sale_price
+        : product.regular_price;
+
+    const autoHighlights: string[] = [];
+    if (product.specifications && product.specifications.length > 0) {
+      for (const spec of product.specifications.slice(0, 5)) {
+        autoHighlights.push(`${spec.key}: ${spec.value}`);
+      }
+    }
+    if (autoHighlights.length < 3) {
+      autoHighlights.push('১০০% অরিজিনাল ইনটেক প্রোডাক্ট গ্যারান্টি');
+      if (product.warranty) {
+        autoHighlights.push(`অফিশিয়াল ওয়ারেন্টি: ${product.warranty}`);
+      }
+      autoHighlights.push('এক টাকাও অগ্রিম ছাড়া হাতে পেয়ে টাকা পরিশোধ (ক্যাশ অন ডেলিভারি)');
+      autoHighlights.push('সমস্যা হলে ৭ দিনের মধ্যে সহজ রিপ্লেসমেন্ট সুবিধা');
+    }
+
+    const displayName = product.name_bn || product.name;
+    const isFreeDelivery =
+      overrides?.free_delivery !== undefined ? Boolean(overrides.free_delivery) : true;
+
+    const newLandingPage: LandingPage = {
+      id: `lp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      slug,
+      product_id: product.id,
+      headline: overrides?.headline?.trim() || `${displayName} — স্পেশাল অফার!`,
+      subheadline:
+        overrides?.subheadline?.trim() ||
+        product.short_description ||
+        'সীমিত সময়ের জন্য বিশেষ ছাড়ে অর্ডার করুন — ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে হোম ডেলিভারি।',
+      offer_badge: overrides?.offer_badge?.trim() || 'সীমিত সময়ের স্পেশাল অফার',
+      offer_price:
+        effectiveOfferPrice && Number(effectiveOfferPrice) > 0
+          ? Number(effectiveOfferPrice)
+          : null,
+      regular_price_override:
+        overrides?.regular_price_override && Number(overrides.regular_price_override) > 0
+          ? Number(overrides.regular_price_override)
+          : product.regular_price > 0
+          ? product.regular_price
+          : null,
+      free_delivery: isFreeDelivery,
+      delivery_banner_text:
+        overrides?.delivery_banner_text?.trim() ||
+        'সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!',
+      cta_text: overrides?.cta_text?.trim() || 'অর্ডার করুন — ক্যাশ অন ডেলিভারি',
+      highlights:
+        Array.isArray(overrides?.highlights) && overrides.highlights.length > 0
+          ? overrides.highlights.filter(Boolean)
+          : autoHighlights.slice(0, 6),
+      countdown_minutes:
+        overrides?.countdown_minutes !== undefined ? Number(overrides.countdown_minutes) : 120,
+      is_active: overrides?.is_active !== undefined ? Boolean(overrides.is_active) : true,
+      views_count: 0,
+      orders_count: 0,
+      created_at: now,
+      updated_at: now,
+    };
+
+    this.landingPages.unshift(newLandingPage);
+    this.logActivity('admin@nstechsphere.store', 'CREATE_LANDING_PAGE', 'LANDING_PAGE', newLandingPage.slug, {
+      product_id: product.id,
+      product_name: product.name,
+    });
+    return newLandingPage;
+  }
+
+  updateLandingPage(id: string, updates: Partial<LandingPage>): LandingPage | null {
+    const idx = this.landingPages.findIndex((lp) => lp.id === id);
+    if (idx === -1) return null;
+    const existing = this.landingPages[idx];
+
+    let nextSlug = existing.slug;
+    if (updates.slug !== undefined) {
+      const cleaned = this.sanitizeShortSlug(updates.slug);
+      if (cleaned) {
+        const collision = this.landingPages.find(
+          (lp) => lp.slug.toLowerCase() === cleaned && lp.id !== id
+        );
+        if (collision) {
+          throw new Error(`Short link "/p/${cleaned}" is already in use`);
+        }
+        nextSlug = cleaned;
+      }
+    }
+
+    this.landingPages[idx] = {
+      ...existing,
+      ...updates,
+      slug: nextSlug,
+      updated_at: new Date().toISOString(),
+    };
+    return this.landingPages[idx];
+  }
+
+  deleteLandingPage(id: string): boolean {
+    const before = this.landingPages.length;
+    this.landingPages = this.landingPages.filter((lp) => lp.id !== id);
+    return this.landingPages.length < before;
+  }
+
+  incrementLandingPageViews(idOrSlug: string): void {
+    const lp =
+      this.landingPages.find((item) => item.id === idOrSlug) ||
+      this.getLandingPageBySlug(idOrSlug);
+    if (!lp) return;
+    lp.views_count = (lp.views_count || 0) + 1;
   }
 
   // --- Activity Logs ---

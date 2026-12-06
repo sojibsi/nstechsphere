@@ -6,17 +6,7 @@ import { useApp } from '@/lib/context/app-context';
 import { formatPrice } from '@/lib/utils';
 import { ShieldCheck, Truck, ArrowRight, Lock, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-
-const BANGLADESH_DIVISIONS = [
-  { value: 'Dhaka', bn: 'ঢাকা' },
-  { value: 'Chittagong', bn: 'চট্টগ্রাম' },
-  { value: 'Rajshahi', bn: 'রাজশাহী' },
-  { value: 'Khulna', bn: 'খুলনা' },
-  { value: 'Sylhet', bn: 'সিলেট' },
-  { value: 'Barisal', bn: 'বরিশাল' },
-  { value: 'Rangpur', bn: 'রংপুর' },
-  { value: 'Mymensingh', bn: 'ময়মনসিংহ' },
-];
+import { BangladeshLocationSelector } from '@/components/checkout/BangladeshLocationSelector';
 
 export default function CheckoutPage() {
   const {
@@ -157,15 +147,24 @@ export default function CheckoutPage() {
 
   return (
     <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      <div className="pb-4 sm:pb-6 border-b border-neutral-200 dark:border-neutral-800">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+      <div className="text-center flex flex-col items-center space-y-1.5 pb-4 sm:pb-5 border-b border-neutral-200 dark:border-neutral-800">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-foreground">
           {isBn ? 'চেকআউট ও অর্ডার নিশ্চিতকরণ' : 'Checkout & Order Confirmation'}
         </h1>
-        <p className="text-xs text-neutral-400 mt-1">
-          {isBn
-            ? 'বাংলাদেশের যেকোনো প্রান্তে দ্রুত ক্যাশ অন ডেলিভারি অর্ডার করুন'
-            : 'Fast guest checkout or registered order processing for Bangladesh'}
-        </p>
+        {cart.shippingCharge === 0 ? (
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-sm sm:text-xs font-black">
+            <Truck className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
+            <span>
+              {isBn ? 'সারা বাংলাদেশে ডেলিভারি সম্পূর্ণ ফ্রি!' : 'FREE DELIVERY NATIONWIDE!'}
+            </span>
+          </div>
+        ) : (
+          <p className="hidden sm:block text-xs text-neutral-400">
+            {isBn
+              ? 'বাংলাদেশের যেকোনো প্রান্তে দ্রুত ক্যাশ অন ডেলিভারি অর্ডার করুন'
+              : 'Fast guest checkout or registered order processing for Bangladesh'}
+          </p>
+        )}
       </div>
 
       {errorMessage && (
@@ -289,53 +288,17 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Address details */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                    {t.division} *
-                  </label>
-                  <select
-                    value={division}
-                    onChange={(e) => setDivision(e.target.value)}
-                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
-                  >
-                    {BANGLADESH_DIVISIONS.map((div) => (
-                      <option key={div.value} value={div.value}>
-                        {isBn ? div.bn : div.value}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                    {t.district} *
-                  </label>
-                  <input
-                    type="text"
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    placeholder={isBn ? 'যেমন: ঢাকা / চট্টগ্রাম' : 'e.g. Dhaka / Chittagong'}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-neutral-500 block mb-1">
-                    {t.area} *
-                  </label>
-                  <input
-                    type="text"
-                    value={area}
-                    onChange={(e) => setArea(e.target.value)}
-                    placeholder={isBn ? 'যেমন: বনানী / মিরপুর ১০' : 'e.g. Banani / Mirpur 10'}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none"
-                    required
-                  />
-                </div>
-              </div>
+              {/* Searchable Bangladesh Division -> District -> Thana/Upazila Selector */}
+              <BangladeshLocationSelector
+                division={division}
+                district={district}
+                thana={area}
+                onDivisionChange={setDivision}
+                onDistrictChange={setDistrict}
+                onThanaChange={setArea}
+                onDeliveryZoneAutoDetect={setDeliveryZone}
+                isBn={isBn}
+              />
 
               <div>
                 <label className="text-xs font-semibold text-neutral-500 block mb-1">

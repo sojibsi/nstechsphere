@@ -273,16 +273,21 @@ export function ExpressDeliveryBanner() {
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
         <div className="relative overflow-hidden rounded-[24px] lg:rounded-[32px] bg-gradient-to-r from-black via-neutral-900 to-neutral-800 text-white px-6 sm:px-10 py-6 sm:py-8 flex flex-col md:flex-row items-center justify-between gap-5 shadow-[0_12px_32px_rgba(0,0,0,0.16)]">
           <div className="space-y-1.5 text-center md:text-left max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-bold text-neutral-200">
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-bold text-neutral-200">
               <Truck className="w-3.5 h-3.5 text-white" />
               <span>{isBn ? '৬৪ জেলায় এক্সপ্রেস হোম ডেলিভারি' : 'Express Delivery Across 64 Districts'}</span>
             </div>
-            <h3 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight">
-              {isBn
-                ? 'দ্রুত হোম ডেলিভারি ও ক্যাশ অন ডেলিভারি সুবিধা'
-                : 'Fast Express Delivery & Cash on Delivery Nationwide'}
+            <h3 className="text-2xl sm:text-2xl lg:text-3xl font-black tracking-tight">
+              <span className="sm:hidden">
+                {isBn ? 'সারা বাংলাদেশে ফ্রি হোম ডেলিভারি অফার!' : 'FREE HOME DELIVERY NATIONWIDE!'}
+              </span>
+              <span className="hidden sm:inline">
+                {isBn
+                  ? 'দ্রুত হোম ডেলিভারি ও ক্যাশ অন ডেলিভারি সুবিধা'
+                  : 'Fast Express Delivery & Cash on Delivery Nationwide'}
+              </span>
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+            <p className="hidden sm:block text-xs sm:text-sm text-neutral-300 leading-relaxed">
               {isBn
                 ? `ঢাকার ভেতরে ২৪–৪৮ ঘণ্টায় এক্সপ্রেস ডেলিভারি (৳${insideFee}) এবং ঢাকার বাইরে সারাদেশে (৳${outsideFee})। ১০০% অরিজিনাল পণ্য ও অফিসিয়াল ওয়ারেন্টি নিশ্চয়তা।`
                 : `24–48h Express Delivery inside Dhaka (৳${insideFee}) and fast courier nationwide (৳${outsideFee}). 100% genuine products backed by official warranty.`}

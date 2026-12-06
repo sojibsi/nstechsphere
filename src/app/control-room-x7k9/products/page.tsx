@@ -27,6 +27,8 @@ import {
   AlertCircle,
   HelpCircle,
   Truck,
+  Zap,
+  ExternalLink,
 } from 'lucide-react';
 
 export default function AdminProductsPage() {
@@ -40,6 +42,33 @@ export default function AdminProductsPage() {
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
   const [busyIds, setBusyIds] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [quickLandingToast, setQuickLandingToast] = useState<{ slug: string; productName: string } | null>(null);
+
+  const handleQuickCreateLanding = async (product: Product) => {
+    setBusyIds((prev) => [...prev, product.id]);
+    try {
+      const res = await fetch('/api/landing-pages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: product.id }),
+      });
+      const data = await res.json();
+      if (res.ok && data.slug) {
+        const shortUrl = `${window.location.origin}/p/${data.slug}`;
+        try {
+          await navigator.clipboard.writeText(shortUrl);
+        } catch {}
+        setQuickLandingToast({ slug: data.slug, productName: product.name });
+        setTimeout(() => setQuickLandingToast(null), 9000);
+      } else {
+        alert(data.error || 'Could not create landing page');
+      }
+    } catch {
+      alert('Network error while creating landing page');
+    } finally {
+      setBusyIds((prev) => prev.filter((id) => id !== product.id));
+    }
+  };
 
   // Modal State for Add / Edit
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -578,7 +607,39 @@ export default function AdminProductsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 max-w-xl w-full">
           {/* Search Box */}
-          <div className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex-1 min-w-[200px]">
+          {quickLandingToast && (
+          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-200">
+              <Zap className="w-4 h-4 shrink-0" />
+              <span>
+                Ad Landing Page ready for <strong>{quickLandingToast.productName}</strong>! Short link copied:{' '}
+                <code className="px-1.5 py-0.5 rounded bg-white dark:bg-black font-mono">
+                  /p/{quickLandingToast.slug}
+                </code>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={`/p/${quickLandingToast.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black text-white dark:bg-white dark:text-black text-[11px] font-extrabold"
+              >
+                <span>Open Live</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setQuickLandingToast(null)}
+                className="p-1 text-emerald-700 hover:text-emerald-900"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex-1 min-w-[200px]">
             <Search className="w-4 h-4 text-neutral-400 ml-2 shrink-0" />
             <input
               type="text"
@@ -805,7 +866,17 @@ export default function AdminProductsPage() {
                           <span>{product.status}</span>
                         </button>
                       </td>
-                      <td className="py-3 px-4 text-right space-x-1.5">
+                      <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickCreateLanding(product)}
+                          disabled={busyIds.includes(product.id)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black text-white dark:bg-white dark:text-black hover:bg-[#B91C1C] dark:hover:bg-[#B91C1C] dark:hover:text-white text-[10px] font-extrabold transition-colors disabled:opacity-40"
+                          title="1-Click Create Meta/Google Ads Landing Page"
+                        >
+                          <Zap className="w-3 h-3" />
+                          <span>Ad Page</span>
+                        </button>
                         <button
                           onClick={() => handleToggleVisibility(product)}
                           className={`p-1.5 rounded-lg transition-colors ${

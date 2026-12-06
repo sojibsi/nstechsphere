@@ -345,7 +345,7 @@ export function ProductDetailsClient({
               </div>
 
               {!isPurchaseDisabled && (
-                <div className="text-xs text-neutral-600 dark:text-neutral-400 flex items-center gap-1.5">
+                <div className="hidden sm:flex text-xs text-neutral-600 dark:text-neutral-400 items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-black dark:text-white shrink-0" />
                   <span>
                     {isBn ? (
@@ -357,6 +357,16 @@ export function ProductDetailsClient({
                         Order within <strong className="text-black dark:text-white">3 hours</strong> for same-day dispatch inside Dhaka
                       </>
                     )}
+                  </span>
+                </div>
+              )}
+
+              {/* Mobile View Bold Free Delivery Highlight (Clean, Zero Clutter) */}
+              {product.free_delivery && (
+                <div className="sm:hidden flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-black text-white dark:bg-white dark:text-black text-[15px] font-black tracking-tight text-center">
+                  <Truck className="w-5 h-5 shrink-0 text-emerald-400 dark:text-emerald-600" />
+                  <span>
+                    {isBn ? 'সারাদেশে ডেলিভারি সম্পূর্ণ ফ্রি!' : 'FREE DELIVERY NATIONWIDE!'}
                   </span>
                 </div>
               )}
