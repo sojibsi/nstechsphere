@@ -426,6 +426,58 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleToggleDeliveryCharge = async (p: Product) => {
+    if (busyIds.includes(p.id)) return;
+    const nextFreeDelivery = !p.free_delivery;
+    setBusyIds((prev) => [...prev, p.id]);
+    try {
+      const res = await fetch(`/api/products/${p.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ free_delivery: nextFreeDelivery }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to update delivery charge setting.');
+        return;
+      }
+      const updated = await res.json();
+      setProducts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    } finally {
+      setBusyIds((prev) => prev.filter((item) => item !== p.id));
+    }
+  };
+
+  const handleBulkDeliveryCharge = async (freeDelivery: boolean) => {
+    if (selectedIds.length === 0 || isBulkProcessing) return;
+    setIsBulkProcessing(true);
+    try {
+      const res = await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update',
+          ids: selectedIds,
+          updates: { free_delivery: freeDelivery },
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err?.error || 'Failed to update delivery charge for selected products.');
+        return;
+      }
+      const data = await res.json();
+      setSelectedIds([]);
+      if (Array.isArray(data?.products)) {
+        setProducts(data.products);
+      } else {
+        await loadData();
+      }
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
   const handleToggleSelect = (id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -714,6 +766,26 @@ export default function AdminProductsPage() {
 
             <button
               disabled={isBulkProcessing}
+              onClick={() => handleBulkDeliveryCharge(false)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 dark:bg-black/10 hover:bg-white/20 dark:hover:bg-black/20 text-xs font-semibold transition-colors disabled:opacity-50"
+              title="Turn Delivery Charge ON for all selected products"
+            >
+              <Truck className="w-3.5 h-3.5" />
+              <span>Delivery ON</span>
+            </button>
+
+            <button
+              disabled={isBulkProcessing}
+              onClick={() => handleBulkDeliveryCharge(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-700 hover:bg-emerald-500/30 text-xs font-semibold transition-colors disabled:opacity-50"
+              title="Turn Delivery Charge OFF (Free Delivery) for all selected products"
+            >
+              <Truck className="w-3.5 h-3.5" />
+              <span>Free Delivery</span>
+            </button>
+
+            <button
+              disabled={isBulkProcessing}
               onClick={handleBulkDelete}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors disabled:opacity-50 shadow-sm"
               title="Delete all selected products"
@@ -837,11 +909,23 @@ export default function AdminProductsPage() {
                             </span>
                           )}
                         </div>
-                        {product.free_delivery && (
-                          <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[9px] font-bold uppercase tracking-wider">
-                            Free Delivery
-                          </span>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleToggleDeliveryCharge(product)}
+                          title={
+                            product.free_delivery
+                              ? 'Delivery Charge is OFF (Free). Click to turn Delivery Charge ON.'
+                              : 'Delivery Charge is ON. Click to make Delivery FREE (৳0).'
+                          }
+                          className={`inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                            product.free_delivery
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                              : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-300 dark:border-neutral-700 hover:border-black dark:hover:border-white'
+                          }`}
+                        >
+                          <Truck className="w-2.5 h-2.5" />
+                          <span>{product.free_delivery ? 'Free Delivery' : 'Charge ON'}</span>
+                        </button>
                       </td>
                       <td className="py-3 px-4">
                         <span
@@ -1043,6 +1127,69 @@ export default function AdminProductsPage() {
                           className="w-full text-xs px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none focus:border-black dark:focus:border-white transition-colors"
                         />
                       </div>
+                    </div>
+
+                    {/* Delivery Charge ON/OFF Switch (Front & Center right below Pricing) */}
+                    <div
+                      onClick={() => setChargeDelivery((prev) => !prev)}
+                      className={`flex items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl border cursor-pointer transition-all select-none ${
+                        chargeDelivery
+                          ? 'border-neutral-300 dark:border-neutral-700 bg-neutral-50/80 dark:bg-neutral-900/50'
+                          : 'border-emerald-400 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/35'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                            chargeDelivery
+                              ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white'
+                              : 'bg-emerald-600 border-emerald-600 text-white'
+                          }`}
+                        >
+                          <Truck className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-foreground">
+                              Delivery Charge (ON / OFF)
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                chargeDelivery
+                                  ? 'bg-black text-white dark:bg-white dark:text-black'
+                                  : 'bg-emerald-600 text-white'
+                              }`}
+                            >
+                              {chargeDelivery ? 'Charge ON' : 'Charge OFF (Free ৳0)'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                            {chargeDelivery
+                              ? 'Standard delivery fee applies (৳70 Inside Dhaka / ৳130 Outside Dhaka). Switch OFF for Free Delivery.'
+                              : 'Delivery charge is OFF! Customers get FREE delivery nationwide at checkout.'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={chargeDelivery}
+                        aria-label="Toggle delivery charge ON or OFF"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setChargeDelivery((prev) => !prev);
+                        }}
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                          chargeDelivery ? 'bg-black dark:bg-white' : 'bg-emerald-500'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-black shadow-sm transition-transform ${
+                            chargeDelivery ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
                     </div>
 
                     {/* Stock & Brand */}
@@ -1379,74 +1526,8 @@ export default function AdminProductsPage() {
                       )}
                     </div>
 
-                    {/* Delivery Charge Toggle & Featured */}
-                    <div className="space-y-3 pt-1">
-                      {/* Delivery Charge Manual Toggle Card */}
-                      <div
-                        onClick={() => setChargeDelivery((prev) => !prev)}
-                        className={`flex items-center justify-between gap-4 p-4 rounded-2xl border cursor-pointer transition-all select-none ${
-                          chargeDelivery
-                            ? 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40'
-                            : 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3">
-                          <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                              chargeDelivery
-                                ? 'bg-white dark:bg-neutral-950 border-neutral-200 dark:border-neutral-800 text-foreground'
-                                : 'bg-emerald-600 border-emerald-600 text-white'
-                            }`}
-                          >
-                            <Truck className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-foreground">
-                                Delivery Charge
-                              </span>
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                  chargeDelivery
-                                    ? 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
-                                    : 'bg-emerald-600 text-white'
-                                }`}
-                              >
-                                {chargeDelivery ? 'Charge ON' : 'Free Delivery (৳0)'}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                              {chargeDelivery
-                                ? 'Standard delivery fee applies (৳70 Inside Dhaka / ৳130 Outside Dhaka).'
-                                : 'No delivery charge! Customers get FREE delivery nationwide at checkout.'}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={chargeDelivery}
-                          aria-label="Toggle delivery charge"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setChargeDelivery((prev) => !prev);
-                          }}
-                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                            chargeDelivery
-                              ? 'bg-black dark:bg-white'
-                              : 'bg-emerald-500'
-                          }`}
-                        >
-                          <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-black shadow-sm transition-transform ${
-                              chargeDelivery ? 'translate-x-6' : 'translate-x-1'
-                            }`}
-                          />
-                        </button>
-                      </div>
-
-                      {/* Featured on Homepage */}
+                    {/* Featured on Homepage */}
+                    <div className="pt-1">
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
