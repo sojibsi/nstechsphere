@@ -179,7 +179,7 @@ export function BentoShowcaseGrid() {
               <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                 {isBn
                   ? 'কিচেন গ্রাইন্ডার, ব্লেন্ডার, স্মার্ট অ্যাক্সেসরিজ থেকে শুরু করে আধুনিক সব হোম ইলেকট্রনিক্স এখন এক জায়গায়।'
-                  : 'From high-power kitchen grinders and smart home essentials to daily tech gear — all verified authentic.'}
+                  : 'From high-power kitchen grinders and smart home essentials to daily tech gear, all verified authentic.'}
               </p>
               <div className="pt-1">
                 <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black group-hover:bg-[#B91C1C] group-hover:text-white text-xs sm:text-sm font-extrabold shadow-md transition-all">
@@ -421,7 +421,7 @@ export function WhyChooseUsBento() {
       title: isBn ? 'ক্যাশ অন ডেলিভারি ও সহজ চেকআউট' : 'Cash on Delivery & Effortless Checkout',
       desc: isBn
         ? 'অ্যাকাউন্ট ছাড়াই মাত্র ৩০ সেকেন্ডে অর্ডার করুন এবং পণ্য হাতে পেয়ে নিশ্চিন্তে টাকা পরিশোধ করুন।'
-        : 'Checkout in under 30 seconds without mandatory sign-up — pay via COD, bKash, or Nagad.',
+        : 'Checkout in under 30 seconds without mandatory sign-up, pay via COD, bKash, or Nagad.',
     },
     {
       icon: MessageCircle,
@@ -516,8 +516,8 @@ export function HomeFaqSection() {
     {
       q: isBn ? 'NS TechSphere-এ কীভাবে অর্ডার করবো?' : 'How do I place an order on NS TechSphere?',
       a: isBn
-        ? 'পছন্দের পণ্যটি সিলেক্ট করে "এখনই কিনুন" বা "কার্টে যোগ করুন" বাটনে ক্লিক করুন। এরপর আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিয়ে অর্ডার নিশ্চিত করুন — কোনো অ্যাকাউন্ট ছাড়াই অর্ডার করা যায়!'
-        : 'Simply pick your product, tap "Buy Now" or "Add to Cart", enter your name, phone number, and delivery address, and confirm — no account required!',
+        ? 'পছন্দের পণ্যটি সিলেক্ট করে "এখনই কিনুন" বা "কার্টে যোগ করুন" বাটনে ক্লিক করুন। এরপর আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিয়ে অর্ডার নিশ্চিত করুন, কোনো অ্যাকাউন্ট ছাড়াই অর্ডার করা যায়!'
+        : 'Simply pick your product, tap "Buy Now" or "Add to Cart", enter your name, phone number, and delivery address, and confirm. No account required!',
     },
     {
       q: isBn ? 'ক্যাশ অন ডেলিভারি (COD) সুবিধা কি আছে?' : 'Do you offer Cash on Delivery across Bangladesh?',
@@ -571,7 +571,7 @@ export function HomeFaqSection() {
       q: isBn ? 'কাস্টমার সাপোর্টের সাথে কীভাবে যোগাযোগ করবো?' : 'How can I reach NS TechSphere customer care?',
       a: isBn
         ? `যেকোনো সহায়তার জন্য সরাসরি কল বা হোয়াটসঅ্যাপ করুন ${phone} নম্বরে অথবা আমাদের "যোগাযোগ করুন" পেজ থেকে মেসেজ পাঠান।`
-        : `You can call or WhatsApp us directly at ${phone}, or send a message through our Contact page — we respond quickly every day.`,
+        : `You can call or WhatsApp us directly at ${phone}, or send a message through our Contact page. We respond quickly every day.`,
     },
   ];
 
@@ -667,8 +667,8 @@ export function CollapsibleSeoAbout() {
               <CheckCircle2 className="w-4 h-4 text-black dark:text-white shrink-0" />
               <span>
                 {isBn
-                  ? 'NS TechSphere — বাংলাদেশে আধুনিক গ্যাজেট ও ইলেকট্রনিক্সের বিশ্বস্ত ঠিকানা'
-                  : 'NS TechSphere — Bangladesh’s Trusted Destination for Smart Gadgets & Electronics'}
+                  ? 'NS TechSphere: বাংলাদেশে আধুনিক গ্যাজেট ও ইলেকট্রনিক্সের বিশ্বস্ত ঠিকানা'
+                  : 'NS TechSphere: Bangladesh’s Trusted Destination for Smart Gadgets & Electronics'}
               </span>
             </h3>
             <p>

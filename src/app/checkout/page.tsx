@@ -380,7 +380,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="text-[11px] text-neutral-400">
                       {isBn
-                        ? 'শীঘ্রই চালু হবে — বর্তমানে ক্যাশ অন ডেলিভারি সচল রয়েছে।'
+                        ? 'শীঘ্রই চালু হবে, বর্তমানে ক্যাশ অন ডেলিভারি সচল রয়েছে।'
                         : 'Merchant credentials required in production.'}
                     </div>
                   </div>

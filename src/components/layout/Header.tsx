@@ -269,8 +269,8 @@ export function Header({
     if (!SpeechRecognitionAPI) {
       showToast(
         isBn
-          ? 'আপনার ব্রাউজারে ভয়েস সার্চ সাপোর্ট নেই — অনুগ্রহ করে টাইপ করে খুঁজুন।'
-          : 'Voice search is not supported in this browser — please type to search.',
+          ? 'আপনার ব্রাউজারে ভয়েস সার্চ সাপোর্ট নেই, অনুগ্রহ করে টাইপ করে খুঁজুন।'
+          : 'Voice search is not supported in this browser, please type to search.',
         'info'
       );
       searchInputRef.current?.focus();

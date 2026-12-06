@@ -37,7 +37,7 @@ const HERO_SLIDES: HeroSlide[] = [
     descEn:
       'Shop 100% genuine electronics, smart home appliances, and premium gadgets with official warranty and express Cash on Delivery across 64 districts.',
     descBn:
-      '১০০% অরিজিনাল ইলেকট্রনিক্স, স্মার্ট হোম অ্যাপ্লায়েন্স এবং প্রিমিয়াম গ্যাজেট — অফিশিয়াল ওয়ারেন্টি ও সারাদেশে ক্যাশ অন ডেলিভারিসহ।',
+      '১০০% অরিজিনাল ইলেকট্রনিক্স, স্মার্ট হোম অ্যাপ্লায়েন্স এবং প্রিমিয়াম গ্যাজেট, অফিশিয়াল ওয়ারেন্টি ও সারাদেশে ক্যাশ অন ডেলিভারিসহ।',
     ctaPrimaryEn: 'Shop All Gadgets',
     ctaPrimaryBn: 'শপ করুন এখনই',
     ctaPrimaryHref: '/products',
@@ -61,7 +61,7 @@ const HERO_SLIDES: HeroSlide[] = [
     descEn:
       'Save big on trending kitchen appliances, wireless audio, smartwatches, and fast charging gear curated for everyday reliability.',
     descBn:
-      'কিচেন অ্যাপ্লায়েন্স, ওয়্যারলেস অডিও, স্মার্টওয়াচ এবং ফাস্ট চার্জিং এক্সেসরিজে দারুণ ছাড় — সাথে থাকছে ৭ দিনের সহজ রিপ্লেসমেন্ট।',
+      'কিচেন অ্যাপ্লায়েন্স, ওয়্যারলেস অডিও, স্মার্টওয়াচ এবং ফাস্ট চার্জিং এক্সেসরিজে দারুণ ছাড়, সাথে থাকছে ৭ দিনের সহজ রিপ্লেসমেন্ট।',
     ctaPrimaryEn: 'Grab Hot Deals',
     ctaPrimaryBn: 'অফারগুলো দেখুন',
     ctaPrimaryHref: '/deals',

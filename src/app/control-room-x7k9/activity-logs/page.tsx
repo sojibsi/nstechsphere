@@ -48,7 +48,7 @@ export default async function AdminActivityLogsPage() {
                   {log.entity_type} ({log.entity_id})
                 </td>
                 <td className="py-3 px-4 text-right font-sans text-neutral-400 text-[11px]">
-                  {log.details ? JSON.stringify(log.details) : '—'}
+                  {log.details ? JSON.stringify(log.details) : 'N/A'}
                 </td>
               </tr>
             ))}

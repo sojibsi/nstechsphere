@@ -167,7 +167,7 @@ function AdminCustomersContent() {
   );
 
   const formatDate = (iso?: string) => {
-    if (!iso) return '—';
+    if (!iso) return 'N/A';
     try {
       return new Date(iso).toLocaleString('en-GB', {
         day: '2-digit',

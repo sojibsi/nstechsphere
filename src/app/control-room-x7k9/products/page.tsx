@@ -1373,7 +1373,7 @@ export default function AdminProductsPage() {
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
                           rows={6}
-                          placeholder="Write or paste product overview, features (প্রধান বৈশিষ্ট্যসমূহ:), specifications (প্রোডাক্ট স্পেসিফিকেশন:), and box contents (প্যাকেজে যা থাকছে:) — it automatically formats into clean cards & spec tables!"
+                          placeholder="Write or paste product overview, features (প্রধান বৈশিষ্ট্যসমূহ:), specifications (প্রোডাক্ট স্পেসিফিকেশন:), and box contents (প্যাকেজে যা থাকছে:). It automatically formats into clean cards & spec tables!"
                           className="w-full text-xs px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-background text-foreground outline-none resize-y leading-relaxed font-bengali focus:border-black dark:focus:border-white transition-colors"
                         />
                       )}

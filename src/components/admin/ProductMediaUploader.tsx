@@ -343,7 +343,7 @@ export function ProductMediaUploader({
           <div>
             <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <Film className="w-3.5 h-3.5 text-neutral-500" />
-              <span>Product Video (Optional — Upload File or Paste Video Link)</span>
+              <span>Product Video (Optional: Upload File or Paste Video Link)</span>
             </label>
             <p className="text-[11px] text-neutral-400">
               Upload MP4 / WebM / MOV video (max 50MB) or paste a YouTube / direct MP4 link.

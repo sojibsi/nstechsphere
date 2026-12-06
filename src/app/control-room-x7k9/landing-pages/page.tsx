@@ -181,7 +181,7 @@ export default function AdminLandingPagesPage() {
     setEditRegularPrice(lp.regular_price_override ? String(lp.regular_price_override) : '');
     setEditFreeDelivery(Boolean(lp.free_delivery));
     setEditDeliveryBannerText(lp.delivery_banner_text || 'সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!');
-    setEditCtaText(lp.cta_text || 'অর্ডার করুন — ক্যাশ অন ডেলিভারি');
+    setEditCtaText(lp.cta_text || 'অর্ডার করুন (ক্যাশ অন ডেলিভারি)');
     setEditCountdown(String(lp.countdown_minutes ?? 120));
     setEditHighlightsText((lp.highlights || []).join('\n'));
   };

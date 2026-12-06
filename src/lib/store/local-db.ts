@@ -1529,7 +1529,7 @@ class LocalDatabase {
       image_url: node.image_url || parent.image_url || root.image_url,
       description:
         node.description ||
-        `${node.name} under ${parent.name} — authentic tech & electronics at NS TechSphere.`,
+        `${node.name} under ${parent.name}, authentic tech & electronics at NS TechSphere.`,
     };
   }
 
@@ -2512,11 +2512,11 @@ class LocalDatabase {
       id: `lp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       slug,
       product_id: product.id,
-      headline: overrides?.headline?.trim() || `${displayName} — স্পেশাল অফার!`,
+      headline: overrides?.headline?.trim() || `${displayName} স্পেশাল অফার!`,
       subheadline:
         overrides?.subheadline?.trim() ||
         product.short_description ||
-        'সীমিত সময়ের জন্য বিশেষ ছাড়ে অর্ডার করুন — ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে হোম ডেলিভারি।',
+        'সীমিত সময়ের জন্য বিশেষ ছাড়ে অর্ডার করুন, ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে হোম ডেলিভারি।',
       offer_badge: overrides?.offer_badge?.trim() || 'সীমিত সময়ের স্পেশাল অফার',
       offer_price:
         effectiveOfferPrice && Number(effectiveOfferPrice) > 0
@@ -2532,7 +2532,7 @@ class LocalDatabase {
       delivery_banner_text:
         overrides?.delivery_banner_text?.trim() ||
         'সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!',
-      cta_text: overrides?.cta_text?.trim() || 'অর্ডার করুন — ক্যাশ অন ডেলিভারি',
+      cta_text: overrides?.cta_text?.trim() || 'অর্ডার করুন (ক্যাশ অন ডেলিভারি)',
       highlights:
         Array.isArray(overrides?.highlights) && overrides.highlights.length > 0
           ? overrides.highlights.filter(Boolean)

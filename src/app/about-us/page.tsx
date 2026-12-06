@@ -72,7 +72,7 @@ export default function AboutUsPage() {
         <p className="text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed">
           {isBn ? (
             <>
-              <strong>NS TechSphere</strong> হলো বাংলাদেশের নির্ভরযোগ্য টেক স্টোর—যেখানে পাবেন ১০০% অরিজিনাল লাইফস্টাইল ইলেকট্রনিক্স, প্রিমিয়াম অডিও, স্মার্ট ওয়্যারেবল এবং কম্পিউটার অ্যাক্সেসরিজ।
+              <strong>NS TechSphere</strong> হলো বাংলাদেশের নির্ভরযোগ্য টেক স্টোর, যেখানে পাবেন ১০০% অরিজিনাল লাইফস্টাইল ইলেকট্রনিক্স, প্রিমিয়াম অডিও, স্মার্ট ওয়্যারেবল এবং কম্পিউটার অ্যাক্সেসরিজ।
             </>
           ) : (
             <>
@@ -116,7 +116,7 @@ export default function AboutUsPage() {
           </p>
           <p>
             {isBn
-              ? 'আপনি কনটেন্ট ক্রিয়েটর হোন, গেমার হোন বা পেশাজীবী—আমাদের প্রতিটি পণ্য কঠোর মান যাচাইয়ের পর আপনার জন্য বাছাই করা হয়।'
+              ? 'আপনি কনটেন্ট ক্রিয়েটর হোন, গেমার হোন বা পেশাজীবী, আমাদের প্রতিটি পণ্য কঠোর মান যাচাইয়ের পর আপনার জন্য বাছাই করা হয়।'
               : 'Whether you are a content creator looking for studio-grade microphones and drones, a gamer seeking mechanical precision, or a professional needing long-lasting fast chargers and smartwatches, we curate only genuine products that pass our strict quality benchmarks.'}
           </p>
           <div className="pt-2 flex items-center gap-3">
